@@ -39,7 +39,7 @@ object VikipedioLinks {
     @Synchronized
     fun page(context: Context, article: Int, section: Int): Uri? =
         (titles ?: try {
-            parse(context.assets.open("vikipedio.txt").bufferedReader().readLines())
+            parse(context.assets.openText("vikipedio.txt").readLines())
         } catch (e: IOException) {
             Log.w(TAG, "Failed to read the Vikipedio links")
             emptyMap()

@@ -73,7 +73,7 @@ object Deveno {
 
     private fun read(context: Context, file: String): List<List<String>> =
         try {
-            context.assets.open(file).bufferedReader().useLines { lines ->
+            context.assets.openText(file).useLines { lines ->
                 lines.filter { !it.startsWith("#") && it.isNotBlank() }
                     .map { it.split('\t') }.filter { it.size >= 2 }
                     .toList()

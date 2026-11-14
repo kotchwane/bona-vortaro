@@ -39,7 +39,7 @@ object RevoFiles {
     /** Disk access, the first time: not on the main thread. */
     @Synchronized
     private fun names(context: Context): List<String> = names ?: try {
-        context.assets.open("articles/files.txt").bufferedReader().readLines()
+        context.assets.openText("articles/files.txt").readLines()
     } catch (e: IOException) {
         Log.w(TAG, "Failed to read the files of the articles")
         emptyList()

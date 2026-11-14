@@ -134,7 +134,7 @@ object SourceLinks {
      * time: not on the main thread. */
     @Synchronized
     fun url(context: Context, number: Int): String? = (urls ?: try {
-        context.assets.open("sources.txt").bufferedReader().readLines()
+        context.assets.openText("sources.txt").readLines()
     } catch (e: IOException) {
         Log.w("bonasources", "Failed to read the addresses of the sources")
         emptyList()
@@ -214,7 +214,7 @@ object ArticleLoader {
 
     @Synchronized
     private fun fieldCodes(context: Context): List<String> = fieldCodes ?: try {
-        context.assets.open("fields.txt").bufferedReader().readLines()
+        context.assets.openText("fields.txt").readLines()
     } catch (e: IOException) {
         Log.w(TAG, "Failed to read the codes of the fields")
         emptyList()
