@@ -37,12 +37,13 @@ with open(os.path.join(ROOT, "data", "vikivortaro-case.tsv"), encoding="utf-8") 
 
 
 def column_of(name):
-    """The column of the Esperanto word: the second in the tables of
-    translations (foreign word, Esperanto word), the first in the others"""
+    """The column of the Esperanto word: the first in the Esperanto tables
+    (eo-eo.tsv too, whose name also ends in -eo.tsv) and the senses, the
+    second in the tables of translations (foreign word, Esperanto word)"""
+    if name.startswith("eo-") or name.endswith("-eo-senses.tsv"):
+        return 0
     if name.endswith(("-eo.tsv", "-eo-advised.tsv", "-eo-not.tsv")):
         return 1
-    if name.endswith("-eo-senses.tsv") or name.startswith("eo-"):
-        return 0
     return None
 
 

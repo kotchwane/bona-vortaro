@@ -1,7 +1,7 @@
 # Esperanto words that the Wiktionaries write with different capitals, written one way in Bona vortaro, so
 # that the search shows them once: small letters, as Esperanto writes common words, languages, nationalities,
 # species and months. Reviewed one by one (2026-11-14); two different words written alike are kept apart
-# (Atena / atena, Noa / noa). Applied by scripts/vikivortaro-case.py. Columns: as a Wiktionary writes it, as
+# (Atena / atena, Noa / noa). The last 11, the user's decisions, follow Reta Vortaro's usual spelling. Applied by scripts/vikivortaro-case.py. Columns: as a Wiktionary writes it, as
 # Bona vortaro writes it.
 Afrik-usonano	afrik-usonano
 Afrikansa lingvo	afrikansa lingvo
@@ -50,3 +50,14 @@ Valizeto	valizeto
 Ĉinia	ĉinia
 Ĝerminalo	ĝerminalo
 Ŝercotago	ŝercotago
+arkeo de Noa	Arkeo de Noa
+D-ro	d-ro
+eterna urbo	Eterna Urbo
+Irlanda maro	Irlanda Maro
+Mortulo	mortulo
+Norda poluso	norda poluso
+Norda Poluso	norda poluso
+Patro Nia	Patro nia
+S-ino	s-ino
+statuo de Libereco	Statuo de Libereco
+statuo de libereco	Statuo de Libereco

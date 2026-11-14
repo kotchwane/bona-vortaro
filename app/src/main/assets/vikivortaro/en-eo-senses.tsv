@@ -177,7 +177,7 @@ Cisjordanio	Cisjordan	territory of Palestine
 Cisjordanio	West Bank	territory
 Cremona	Cremona	village in Alberta, Canada
 Cukujomi	Tsukuyomi	Japanese moon god
-D-ro	Dr	Doctor
+d-ro	Dr	Doctor
 DVD	DVD	digital video disc
 Dagan	Dagon	main god of the Phoenicians
 Dakio	Dacia	ancient kingdom and Roman province
@@ -676,7 +676,7 @@ Nord-Eŭropo	Northern Europe	sociopolitical region of Europe
 Norda Brabanto	North Brabant	province
 Norda Karelio	North Karelia	region and county of Finland
 Norda Stelo	North Star	star near the northern celestial pole — see also Polaris, Thuban
-Norda poluso	North Pole	northernmost point on Earth
+norda poluso	North Pole	northernmost point on Earth
 Nordorienta Anglio	North East	region of England
 Norfolkinsulo	Norfolk Island	external territory of Australia
 Normandio	Normandy	region of France
@@ -6732,7 +6732,7 @@ startigo	boot	the act or process of bootstrapping
 startigo	bootstrap	the process by which the operating system of a computer is loaded into its memory — see also boot
 startigo	startup	act or process of starting a process or machine
 statueto	statuette	a small statue
-statuo de Libereco	Statue of Liberty	large statue in New York harbor
+Statuo de Libereco	Statue of Liberty	large statue in New York harbor
 statusa simbolo	status symbol	visible possession that is a sign of one's personal wealth or social status
 staĝanto	intern	student or recent graduate who works in order to gain experience in their chosen field
 stel-milita	Star Warsy	of, pertaining to, or characteristic of Star Wars

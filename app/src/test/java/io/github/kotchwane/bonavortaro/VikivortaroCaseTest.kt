@@ -31,9 +31,9 @@ class VikivortaroCaseTest {
         .filter { !it.startsWith("#") && '\t' in it }.map { it.split('\t') }.associate { it[0] to it[1] }
 
     /** The Esperanto words of a table: its second column for the tables of
-     * translations, else its first */
+     * translations, else its first (eo-eo.tsv too) */
     private fun esperanto(file: File): List<String> {
-        val column = if (file.name.matches(Regex("..-eo(-advised|-not)?\\.tsv"))) 1 else 0
+        val column = if (!file.name.startsWith("eo-") && file.name.matches(Regex("..-eo(-advised|-not)?\\.tsv"))) 1 else 0
         return file.readLines().filter { !it.startsWith("#") && '\t' in it }.mapNotNull { it.split('\t').getOrNull(column) }
     }
 
@@ -49,6 +49,9 @@ class VikivortaroCaseTest {
         }
         /* And written as the list says */
         assertTrue("kato de Schrödinger" in esperanto(File(tables, "en-eo.tsv")))
+        /* The Esperanto Wiktionary's own words too, so that a definition stays
+         * on the row of its word */
+        assertTrue("s-ino" in esperanto(File(tables, "eo-eo.tsv")))
     }
 
     @Test
