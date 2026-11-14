@@ -553,3 +553,9 @@ if rejected:
         for foreign, esperanto in sorted(rejected):
             f.write(f"{foreign}\t{esperanto}\n")
 print(f"{len(translations)} translations, {len(descriptions)} descriptions, {len(rejected)} pairs and {len(rejected_words)} words left out")
+
+# The Esperanto words the Wiktionaries write with different capitals, written
+# one way (data/vikivortaro-case.tsv): the search shows them once
+import subprocess
+subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "vikivortaro-case.py"), OUT],
+               check=True)
