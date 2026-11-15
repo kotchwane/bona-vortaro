@@ -128,7 +128,7 @@ object BonaLingvo {
 
     private fun load(context: Context): Map<String, BonaLingvoEntry> {
         val lines = try {
-            context.assets.open("bonalingvo/bl.tsv").bufferedReader().useLines { lines ->
+            context.assets.openText("bonalingvo/bl.tsv").useLines { lines ->
                 lines.filter { !it.startsWith("#") && it.isNotBlank() }.map { it.split('\t') }.filter { it.size >= 5 }.toList()
             }
         } catch (e: IOException) {

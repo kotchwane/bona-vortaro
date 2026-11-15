@@ -158,7 +158,7 @@ object Vikivortaro {
         }
 
     private fun lines(context: Context, file: String, optional: Boolean = false): List<Pair<String, String>> = try {
-        context.assets.open("vikivortaro/$file").bufferedReader().useLines { lines ->
+        context.assets.openText("vikivortaro/$file").useLines { lines ->
             lines.filter { !it.startsWith("#") }
                 .mapNotNull { line -> line.split('\t').takeIf { it.size == 2 }?.let { it[0] to it[1] } }
                 .toList()
@@ -243,7 +243,7 @@ object Vikivortaro {
         definitions ?: readDefinitions(context).also { definitions = it }
 
     private fun readDefinitions(context: Context): Map<String, EsperantoDefinition> = try {
-        context.assets.open("vikivortaro/eo-eo.tsv").bufferedReader().useLines { lines ->
+        context.assets.openText("vikivortaro/eo-eo.tsv").useLines { lines ->
             lines.filter { !it.startsWith("#") }
                 .mapNotNull { line ->
                     val fields = line.split('\t')
@@ -940,7 +940,7 @@ object Vikivortaro {
             .mapValues { (_, senses) -> senses.toMap() }
 
     private fun readSenses(context: Context, language: VikiLanguage): Map<String, Map<String, String>> = try {
-        context.assets.open("vikivortaro/${language.code}-eo-senses.tsv").bufferedReader().useLines(::parseSenses)
+        context.assets.openText("vikivortaro/${language.code}-eo-senses.tsv").useLines(::parseSenses)
     } catch (e: IOException) {
         Log.w(TAG, "Failed to read the senses of ${language.code}")
         emptyMap()

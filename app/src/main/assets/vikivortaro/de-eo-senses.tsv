@@ -9,7 +9,7 @@ Abĥazio	Abchasien	am Schwarzen Meer gelegene südkaukasische Republik
 Afganistano	Afghanistan	als Kurzform gebräuchlicher Ländername eines Staates in Zentralasien
 Afrik-Eŭrazio	Afrika-Eurasien	aus Afrika und Eurasien bestehender Superkontinent
 Afrika Unio	Afrikanische Union	2002 gegründeter afrikanischer Staatenverbund mit 54 Mitgliedstaaten
-Afrikansa lingvo	Afrikaans	Sprache der Buren und nichtweißer Volksgruppen in der Republik Südafrika und im heutigen Namibia
+afrikansa lingvo	Afrikaans	Sprache der Buren und nichtweißer Volksgruppen in der Republik Südafrika und im heutigen Namibia
 Akerono	Acheron	Fluss in Nordwestgriechenland
 Akonkagvo	Aconcagua	höchster Gipfel in den Anden
 Alariko	Alarich	männlicher Vorname
@@ -19,7 +19,7 @@ Alsaco	Elsass	Region im Nordosten Frankreichs
 Amrumo	Amrum	Geografie: eine nordfriesische Insel vor der Westküste Schleswig-Holsteins
 Andora Princlando	Fürstentum Andorra	amtlich: Staat in Westeuropa
 Andra-Pradeŝo	Andhra Pradesh	Bundesstaat im Südosten Indiens
-Anglino	Engländerin	Bürgerin von England
+anglino	Engländerin	Bürgerin von England
 Anglosaksa lingvo	Altenglisch	die älteste Form des Englischen (in Gebrauch etwa vom 5. bis zum 12. Jahrhundert)
 Angvilo	Anguilla	Insel in der Karibik, britisches Überseegebiet
 Ankingo	Anqing	Großstadt in Anhui
@@ -72,7 +72,7 @@ Bhutano	Bhutan	asiatisches Land im Himalaya
 Boforta skalo	Beaufort-Skala	internationale 12-gradige Skala zur Einteilung der Windstärken
 Bohemia mezmontaro	Böhmisches Mittelgebirge	Mittelgebirge im tschechischen Nordböhmen
 Bosnio-Hercegovino	Bosnien-Herzegowina	Staat in Südosteuropa
-Boŝmano	Buschmann	Angehöriger eines der Völker, die im südafrikanischen Busch leben
+boŝmano	Buschmann	Angehöriger eines der Völker, die im südafrikanischen Busch leben
 Brandenburgio	Brandenburg	Bundesland in der Bundesrepublik Deutschland
 Brasilio	Brasília	Hauptstadt von Brasilien
 Brasiljo	Brasília	Hauptstadt von Brasilien
@@ -204,7 +204,7 @@ Kalkuto	Kalkutta	bengalische Millionenstadt, Hauptstadt des indischen Bundesstaa
 Kanaano	Kanaan	ehemaliges Gebiet in Vorderasien an der Küste des Mittelländischen Meeres
 Kanalo de Bristol	Bristolkanal	Bucht zwischen England und Wales an der Westküste Großbritanniens
 Kanarioj	Kanarische Inseln	nur Plural: zu Spanien gehörende Inselgruppe im Atlantik westlich von Afrika
-Kanbirdo	Rohrsänger	Gattung der Singvogel
+kanbirdo	Rohrsänger	Gattung der Singvogel
 Kapreo	Capri	italienische Insel im Golf von Neapel
 Karaiba Maro	Karibisches Meer	Nebenmeer des Atlantik, bildet zusammen mit dem Golf von Mexiko das Amerikanische Mittelmeer
 Karaĝo	Karadsch	Stadt in der Provinz Alborz, Iran
@@ -244,7 +244,7 @@ Laplando	Lappland	Landschaft in Skandinavien, die sich über Teile von Norwegen,
 Laponio	Lappland	Landschaft in Skandinavien, die sich über Teile von Norwegen, Schweden und Finnland erstreckt
 Lasvegaso	Las Vegas	Stadt in den USA im Bundesstaat Nevada
 Lateĥo	LaTeX	Softwarepaket (eine Sammlung von Makros) für das Textsatzsystem TeX
-Latina lingvo	Latein	die Sprache der Römer und europäischer Gelehrter
+latina lingvo	Latein	die Sprache der Römer und europäischer Gelehrter
 Leĝo de Murphy	Murphys Gesetz	Lebensweisheit, nach der alles, was misslingen kann, auch misslingen wird, und dies gerne auch noch zum unpassendsten Zeitpunkt
 Libia Araba Granda Popola Socialisma Ĵamahirio	Sozialistische Libysch-Arabische Volks-Dschamahirija	Deutschland, Österreich: ehemals, amtlich: Staat in Nordafrika
 Lodzo	Lodz	eine Stadt in Polen
@@ -313,7 +313,7 @@ Nova-Delhio	Neu-Delhi	südlicher Stadtteil von Delhi, der der Regierungssitz der
 Novfundlando	Neufundland	Insel im Nordatlantik vor der Ostküste Kanadas
 Novzelando	Neuseeland	Inselgruppe mit zwei großen Hauptinseln in Ozeanien (im Südpazifik)
 Novŝtrelico	Neustrelitz	eine Stadt in Mecklenburg-Vorpommern, Deutschland
-Nurenberga	Nürnberger	zu Nürnberg gehörig, aus Nürnberg stammend
+nurenberga	Nürnberger	zu Nürnberg gehörig, aus Nürnberg stammend
 Obama	Obama	Nachname, Familienname
 Obeliks	Obelix	Figur aus der Comicserie Asterix und Obelix von René Goscinny und Albert Uderzo
 Odaŭara	Odawara	Stadt in Japan
@@ -331,7 +331,7 @@ Palka Markolo	Palkstraße	Meerenge zwischen Indien und Sri Lanka
 Panamio	Panama	Staat in Mittelamerika
 Panĝabujo	Punjab	indischer Bundesstaat im Nordwesten Indiens in der Landschaft Pandschab
 Paskolundo	Ostermontag	Christentum: christlicher Feiertag am Montag des Osterfestes
-Patro Nia	Vaterunser	Gebet des Christentums, benannt nach seinen Anfangsworten
+Patro nia	Vaterunser	Gebet des Christentums, benannt nach seinen Anfangsworten
 Pentekosta lundo	Pfingstmontag	christlicher Feiertag am Montag des Pfingstfestes
 Pikaĉu	Pikachu	die bekannteste Pokémon-Spezies, vom Typ Elektro, mit der Nummer 025
 Pjongjango	Pjöngjang	Hauptstadt der Demokratischen Volksrepublik Korea (Nordkoreas)
@@ -6362,7 +6362,7 @@ stari flanke de iu	zu jemandem halten	jemanden stets unterstützen; jemandem In 
 stari por si	durchsetzen	reflexiv: trotz Widerstands seine Ziele erreichen
 stari senfare	herumstehen	(ohne etwas zu tun) dastehen
 starigi ion kiel celon	vornehmen	planen, etwas in der Zukunft zu machen
-statuo de libereco	Freiheitsstatue	eine Statue im New Yorker Hafen auf Liberty Island
+Statuo de Libereco	Freiheitsstatue	eine Statue im New Yorker Hafen auf Liberty Island
 stenografia	stenographisch	die Stenographie betreffend, in Kurzschrift verfasst
 stenotajpistino	Stenotypistin	weibliche Person, die Stenographie beherrscht
 stepiĝi	versteppen	sich als Landschaft von einem Gebiet mit reicher Vegetation in eine baumlose Fläche verwandeln

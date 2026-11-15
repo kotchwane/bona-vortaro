@@ -49,7 +49,7 @@ object Frequency {
      * and word as searched, in lower case */
     @Synchronized
     private fun preferred(context: Context): Map<String, String> = preferred ?: try {
-        context.assets.open("frequency/preferred.tsv").bufferedReader().useLines { lines ->
+        context.assets.openText("frequency/preferred.tsv").useLines { lines ->
             lines.filter { !it.startsWith("#") }
                 .mapNotNull { line -> line.split('\t').takeIf { it.size == 3 }?.let { "${it[0]}\t${it[1].lowercase(Locale.ROOT)}" to it[2] } }
                 .toMap()
@@ -70,7 +70,7 @@ object Frequency {
         /* Line by line, without lists: 30,000 lines, read before the
          * first search's order */
         val found = HashMap<String, Float>(40_000)
-        context.assets.open("frequency/leipzig.tsv").bufferedReader().useLines { lines ->
+        context.assets.openText("frequency/leipzig.tsv").useLines { lines ->
             for (line in lines) {
                 if (line.startsWith("#")) continue
                 val tab = line.indexOf('\t')

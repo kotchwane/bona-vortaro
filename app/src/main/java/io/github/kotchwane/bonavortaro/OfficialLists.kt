@@ -55,7 +55,7 @@ object OfficialLists {
      * main thread. */
     fun get(context: Context): List<OfficialEntry> =
         entries ?: synchronized(this) {
-            entries ?: context.assets.open(FILE).bufferedReader().use { parse(it.readText()) }
+            entries ?: context.assets.openText(FILE).use { parse(it.readText()) }
                 .also { entries = it }
         }
 

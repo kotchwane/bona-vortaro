@@ -6,10 +6,13 @@ android {
 
     compileSdk = 37
 
-    /* The articles, compressed with xz when the dictionary is built:
-     * stored as they are, zip would only make them bigger */
+    /* The articles and the text files, compressed with xz by the build
+     * (buildDictionary, CompressTextAssets below): stored as they are,
+     * zip would only make them bigger. The text files' sources stay
+     * readable in the repository, and out of the APK */
     androidResources {
         noCompress += ['xz']
+        ignoreAssetsPatterns.addAll(['!*.tsv', '!*.txt'])
     }
 
     defaultConfig {
@@ -124,18 +127,66 @@ def buildDictionary = tasks.register('buildDictionary', Exec) {
     doLast {
         def articles = file('src/main/assets/articles')
         articles.listFiles().findAll { it.name ==~ /articles-[0-9a-f]+\.bin/ }.sort { it.name }.each { bin ->
-            def options = new org.tukaani.xz.LZMA2Options(9)
-            options.setDictSize(1 << 20)
-            options.setNiceLen(273)
-            options.setDepthLimit(512)
-            def xz = new File(articles, bin.name.replace('.bin', '.xz'))
-            xz.withOutputStream { out ->
-                def compressed = new org.tukaani.xz.XZOutputStream(out, options, org.tukaani.xz.XZ.CHECK_CRC32)
-                compressed.write(bin.bytes)
-                compressed.finish()
-            }
+            CompressTextAssets.compress(bin.bytes, new File(articles, bin.name.replace('.bin', '.xz')))
             bin.delete()
         }
+    }
+}
+
+/* The text files of the assets (the Wiktionaries, Bona lingvo, the
+ * origins, the frequencies, the lists written by buildDictionary), each
+ * compressed with xz into the assets of the build, as "<path>.xz": read by
+ * TextAssets.kt. About 15 % smaller than zip makes them */
+abstract class CompressTextAssets extends DefaultTask {
+    @Internal
+    abstract DirectoryProperty getSource()
+
+    @InputFiles
+    @PathSensitive(PathSensitivity.RELATIVE)
+    FileTree getText() {
+        source.get().asFileTree.matching { include '**/*.tsv', '**/*.txt' }
+    }
+
+    @OutputDirectory
+    abstract DirectoryProperty getOutputDir()
+
+    /* Settings of "xz -9e", with a dictionary of 1 MiB, more than a file:
+     * the phone needs no more memory to read one */
+    static void compress(byte[] data, File to) {
+        def options = new org.tukaani.xz.LZMA2Options(9)
+        options.setDictSize(1 << 20)
+        options.setNiceLen(273)
+        options.setDepthLimit(512)
+        to.parentFile.mkdirs()
+        to.withOutputStream { out ->
+            def compressed = new org.tukaani.xz.XZOutputStream(out, options, org.tukaani.xz.XZ.CHECK_CRC32)
+            compressed.write(data)
+            compressed.finish()
+        }
+    }
+
+    @TaskAction
+    void run() {
+        def out = outputDir.get().asFile
+        out.deleteDir()
+        text.visit { details ->
+            if (!details.directory) {
+                if (details.file.length() > (1 << 20))
+                    throw new GradleException("${details.relativePath} is bigger than the dictionary of xz (1 MiB)")
+                compress(details.file.bytes, new File(out, details.relativePath.pathString + '.xz'))
+            }
+        }
+    }
+}
+
+def compressTextAssets = tasks.register('compressTextAssets', CompressTextAssets) {
+    dependsOn buildDictionary
+    source = layout.projectDirectory.dir('src/main/assets')
+}
+
+androidComponents {
+    onVariants(selector().all()) { variant ->
+        variant.sources.assets.addGeneratedSourceDirectory(compressTextAssets, { it.outputDir })
     }
 }
 
