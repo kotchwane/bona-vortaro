@@ -3901,12 +3901,14 @@ pdb_db_keeps_space_before (const GString *buf,
   return FALSE;
 }
 
+/* The nodes from [first] to [upto] (not included), siblings, as a
+ * spannable string */
 static gboolean
-pdb_db_parse_spannable_string_upto (PdbDb *db,
-                                    PdbDocElementNode *root_element,
-                                    PdbDocNode *upto,
-                                    PdbDbSpannableString *string,
-                                    GError **error)
+pdb_db_parse_spannable_range (PdbDb *db,
+                              PdbDocNode *first,
+                              PdbDocNode *upto,
+                              PdbDbSpannableString *string,
+                              GError **error)
 {
   PdbDbParseState state;
 
@@ -3922,7 +3924,8 @@ pdb_db_parse_spannable_string_upto (PdbDb *db,
 
   pdb_list_init (&state.spans);
 
-  pdb_db_parse_push_node (&state, root_element->node.first_child);
+  if (first)
+    pdb_db_parse_push_node (&state, first);
 
   while (state.stack->len > 0)
     {
@@ -3998,6 +4001,20 @@ pdb_db_parse_spannable_string_upto (PdbDb *db,
   pdb_span_free_list (&state.spans);
 
   return FALSE;
+}
+
+static gboolean
+pdb_db_parse_spannable_string_upto (PdbDb *db,
+                                    PdbDocElementNode *root_element,
+                                    PdbDocNode *upto,
+                                    PdbDbSpannableString *string,
+                                    GError **error)
+{
+  return pdb_db_parse_spannable_range (db,
+                                       root_element->node.first_child,
+                                       upto,
+                                       string,
+                                       error);
 }
 
 static gboolean
@@ -4185,6 +4202,46 @@ pdb_db_add_drv (PdbDb *db,
   return TRUE;
 }
 
+/* The remarks of a whole article or sub-article, after its <drv>s: a
+ * section with no title, as a sub-article's text, which the remarks
+ * starting at [rim] make up until the next element that isn't one.
+ * Returns the last node of them, in [last], to go on after it */
+static gboolean
+pdb_db_add_remarks (PdbDb *db,
+                    PdbDocElementNode *rim,
+                    GQueue *sections,
+                    PdbDocNode **last,
+                    GError **error)
+{
+  PdbDbSection *section;
+  PdbDocNode *upto;
+
+  *last = &rim->node;
+  for (upto = rim->node.next; upto; upto = upto->next)
+    {
+      if (upto->type == PDB_DOC_NODE_TYPE_ELEMENT &&
+          strcmp (((PdbDocElementNode *) upto)->name, "rim"))
+        break;
+      *last = upto;
+    }
+
+  section = pdb_db_section_new ("eo");
+  section->title.text = g_strdup ("");
+  section->title.length = 0;
+  pdb_list_init (&section->title.spans);
+
+  if (!pdb_db_parse_spannable_range (db, &rim->node, upto, &section->text, error))
+    {
+      pdb_db_destroy_spannable_string (&section->title);
+      g_slice_free (PdbDbSection, section);
+      return FALSE;
+    }
+
+  g_queue_push_tail (sections, section);
+
+  return TRUE;
+}
+
 static gboolean
 pdb_db_parse_subart (PdbDb *db,
                      PdbDbArticle *article,
@@ -4259,12 +4316,16 @@ pdb_db_parse_subart (PdbDb *db,
                                    error))
                 return FALSE;
             }
+          /* Its remarks, after its <drv>s: in "ne", on "ne" as a root
+           * or a prefix */
+          else if (!strcmp (element->name, "rim"))
+            {
+              if (!pdb_db_add_remarks (db, element, sections, &node, error))
+                return FALSE;
+            }
           else if (strcmp (element->name, "adm") &&
                    strcmp (element->name, "trd") &&
-                   strcmp (element->name, "trdgrp") &&
-                   /* FIXME - this probably shouldn't strip out
-                    * <rim> tags here */
-                   strcmp (element->name, "rim"))
+                   strcmp (element->name, "trdgrp"))
             {
               g_set_error (error,
                            PDB_ERROR,
@@ -4484,6 +4545,16 @@ pdb_db_parse_article (PdbDb *db,
                                           element,
                                           &sections,
                                           error))
+                  {
+                    result = FALSE;
+                    break;
+                  }
+              }
+            /* The remarks of the whole article, after its <drv>s:
+             * in "buda", on its forms budao, budho, buddo */
+            else if (!strcmp (element->name, "rim") && sections.head != NULL)
+              {
+                if (!pdb_db_add_remarks (db, element, &sections, &node, error))
                   {
                     result = FALSE;
                     break;
