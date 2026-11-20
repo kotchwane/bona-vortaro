@@ -33,9 +33,29 @@ ENDINGS = (("ojn", "o"), ("ajn", "a"), ("oj", "o"), ("aj", "a"), ("on", "o"), ("
            ("as", "i"), ("is", "i"), ("os", "i"), ("us", "i"))
 
 
-def base(word):
-    """A form of a word as its headword: "hundojn" as "hundo", "kuris" as "kuri" """
+# The words that take a plural or an accusative without being nouns or adjectives: the personal pronouns, and
+# the correlatives in -o, -a and -u ("min" mi, "kion" kio, "ĉiujn" ĉiu)
+DECLINED = ({"mi", "ni", "vi", "ci", "li", "ŝi", "ĝi", "si", "ili", "oni"} |
+            {start + end for start in ("i", "ki", "ti", "ĉi", "neni") for end in "oau"})
+
+
+def base(word, heads=frozenset()):
+    """A form of a word as its headword: "hundojn" as "hundo", "kuris" as "kuri", "min" as "mi", "kiujn" as
+    "kiu". A headword of Reta Vortaro stays itself ("tamen", not "tame"; "neniu", not "nenii"; "plus", not
+    "pli"; "jen", not "je"), unless it is the plural or accusative of another one: "homoj" is "homo", "ĉiuj"
+    "ĉiu", "kien" "kie" """
     word = word.lower()
+    for ending in ("jn", "j", "n"):
+        form = word[:-len(ending)]
+        if word.endswith(ending) and form in DECLINED:
+            return form
+    if word in heads:
+        for ending in ("jn", "j", "n"):
+            form = word[:-len(ending)]
+            if (word.endswith(ending) and form in heads and len(form) >= 3 and
+                    form[-1] in ("oae" if ending == "n" else "oa")):
+                return form
+        return word
     for ending, replacement in ENDINGS:
         if word.endswith(ending) and len(word) > len(ending) + 1:
             return word[:-len(ending)] + replacement
@@ -61,7 +81,9 @@ def headwords():
         for head in re.findall(r"<kap>(.*?)</kap>", article, re.S):
             head = re.sub(r"<fnt>.*?</fnt>|<ofc>.*?</ofc>", "", head, flags=re.S)
             head = re.sub(r"<tld[^>]*/>", root, head)
-            for word in re.split(r"[,/]", text(head)):
+            # The ending after its root's slash belongs to the word: "<rad>buda</rad>/o" is "budao", not
+            # "buda" and "o"
+            for word in re.split(r",", re.sub(r"\s*/\s*", "", text(head))):
                 word = word.strip().lower()
                 if word and " " not in word:
                     words.add(word)
@@ -71,15 +93,15 @@ def headwords():
 def main():
     if len(sys.argv) != 2:
         sys.exit("Usage: scripts/frequency.py <words file>")
+    words = headwords()
     counts = collections.Counter()
     with open(sys.argv[1], encoding="utf-8", errors="replace") as f:
         for line in f:
             fields = line.rstrip("\n").split("\t")
             if len(fields) >= 3 and fields[2].isdigit() and re.fullmatch(r"[a-zĉĝĥĵŝŭA-ZĈĜĤĴŜŬ]+", fields[1]):
-                counts[base(fields[1])] += int(fields[2])
+                counts[base(fields[1], words)] += int(fields[2])
     size = sum(counts.values())
     total = {word: count * 1e6 / size for word, count in counts.items()}
-    words = headwords()
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w", encoding="utf-8") as out:
         out.write("# How often the headwords of Reta Vortaro are used, per million words, from the Esperanto\n")
