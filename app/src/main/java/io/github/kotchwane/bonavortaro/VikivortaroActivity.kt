@@ -307,12 +307,13 @@ private fun VikiPage(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     /* A word of the definition long pressed: its entries, as in Reta
-     * Vortaro's articles (user, 2026-11-10) */
-    var wordFor by remember { mutableStateOf<String?>(null) }
-    wordFor?.let { pressed ->
+     * Vortaro's articles (user, 2026-11-10); a word of another language
+     * too, with its language, as in an article's translations */
+    var wordFor by remember { mutableStateOf<Pair<String, String>?>(null) }
+    wordFor?.let { (pressed, language) ->
         WordActions(
             word = pressed,
-            language = "eo",
+            language = language,
             onDismiss = { wordFor = null },
             onOpen = onOpenEntry,
             onCopy = { SpannedCopy.copyText(context, context.getText(R.string.word_label), pressed) },
@@ -471,10 +472,10 @@ private fun VikiPage(
                                             style = MaterialTheme.typography.bodyLarge,
                                             modifier = Modifier.widthIn(min = 24.dp).padding(end = 6.dp),
                                         )
-                                        SenseLine(sense, onLongPress = { wordFor = it })
+                                        SenseLine(sense, onLongPress = { wordFor = it to "eo" })
                                     }
                                 else
-                                    SenseLine(sense, top, onLongPress = { wordFor = it })
+                                    SenseLine(sense, top, onLongPress = { wordFor = it to "eo" })
                             }
                         }
                     }
@@ -496,28 +497,30 @@ private fun VikiPage(
                                     /* Each word, with the sense its table
                                      * gives under it */
                                     for ((index, foreignWord) in words.withIndex()) {
-                                        Text(
+                                        ForeignLine(
                                             foreignWord,
-                                            style = MaterialTheme.typography.bodyLarge,
-                                            modifier = Modifier.padding(top = if (index > 0) 6.dp else 0.dp),
-                                        )
+                                            MaterialTheme.typography.bodyLarge,
+                                            MaterialTheme.colorScheme.onSurface,
+                                            Modifier.padding(top = if (index > 0) 6.dp else 0.dp),
+                                        ) { wordFor = it to code }
                                         senses[foreignWord]?.let {
-                                            Text(
+                                            ForeignLine(
                                                 it,
-                                                style = MaterialTheme.typography.bodyMedium.copy(fontStyle = FontStyle.Italic),
-                                                color = muted,
-                                            )
+                                                MaterialTheme.typography.bodyMedium.copy(fontStyle = FontStyle.Italic),
+                                                muted,
+                                            ) { pressed -> wordFor = pressed to code }
                                         }
                                     }
                                 else if (words.isNotEmpty())
-                                    Text(words.joinToString(", "), style = MaterialTheme.typography.bodyLarge)
+                                    ForeignLine(words.joinToString(", "), MaterialTheme.typography.bodyLarge,
+                                        MaterialTheme.colorScheme.onSurface) { wordFor = it to code }
                                 description?.let {
-                                    Text(
+                                    ForeignLine(
                                         it,
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = muted,
-                                        modifier = Modifier.padding(top = 4.dp),
-                                    )
+                                        MaterialTheme.typography.bodyMedium,
+                                        muted,
+                                        Modifier.padding(top = 4.dp),
+                                    ) { pressed -> wordFor = pressed to code }
                                 }
                             }
                         }
@@ -750,6 +753,19 @@ private fun SenseLine(sense: String, modifier: Modifier = Modifier, onLongPress:
         onLongPress = { it?.let(onLongPress) },
         modifier = modifier,
     )
+}
+
+/** Words of a Wiktionary in its language, each long pressed looked up in
+ * that language, as an article's translations ("kvarobla": "quadruple") */
+@Composable
+private fun ForeignLine(
+    text: String,
+    style: androidx.compose.ui.text.TextStyle,
+    color: androidx.compose.ui.graphics.Color,
+    modifier: Modifier = Modifier,
+    onLongPress: (String) -> Unit,
+) {
+    SpannedText(text, style = style, color = color, onLongPress = { it?.let(onLongPress) }, modifier = modifier)
 }
 
 /** Words one after the other, the last two joined by [and]: "„X“, „Y“
