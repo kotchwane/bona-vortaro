@@ -30,8 +30,24 @@ class AndroidAssets(private val assets: AssetManager) : Assets {
     override fun list(folder: String): List<String> = assets.list(folder)?.toList().orEmpty()
 }
 
-/** The dictionary's files of the app, for the core's functions */
-val Context.dictionary: Assets get() = AndroidAssets(assets)
+/** The reader's choices, from the settings, read at each use */
+private class AndroidSettings(private val context: Context) : ReaderSettings {
+    override fun searchLanguages() = BonaSettings.getSearchLanguages(context)
+    override fun translationOrder() = BonaSettings.getTranslationOrder(context)
+    override fun translationShown(language: String) = BonaSettings.translationFilter(context)(language)
+}
+
+/** The previews the search list shows, kept in their caches */
+private class AndroidPreviews(private val context: Context) : ArticlePreviews {
+    override fun preview(result: SearchResult, language: String) = SearchPreviews.get(context, result, language)
+    override fun articleTitle(article: Int) = SearchPreviews.title(context, article)
+}
+
+/** The dictionary of the app, for the core's functions: its assets, its
+ * settings and its previews. The application's context, kept by the
+ * caches of the core. */
+val Context.dictionary: Dictionary
+    get() = applicationContext.let { Dictionary(AndroidAssets(it.assets), AndroidSettings(it), AndroidPreviews(it)) }
 
 /** Opens a text file of the assets, [path] as in the sources
  * ("vikivortaro/eo-eo.tsv"): see [Assets.openText] */

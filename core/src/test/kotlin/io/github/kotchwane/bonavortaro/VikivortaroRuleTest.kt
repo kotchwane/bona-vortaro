@@ -33,7 +33,7 @@ import java.io.File
  * BREAKING=<file>, as rows of data/vikivortaro-<language>-rejected.tsv:
  * "*", the word, why. */
 class VikivortaroRuleTest {
-    private val assets = File("src/main/assets/vikivortaro")
+    private val assets = File("../app/src/main/assets/vikivortaro")
 
     private fun words(file: File, column: Int) =
         if (!file.exists()) emptySet()
@@ -41,7 +41,7 @@ class VikivortaroRuleTest {
 
     @Test
     fun aWordOnANewRootHasAnEsperantoDefinition() {
-        val index = File("src/main/assets/indices/index-eo.bin")
+        val index = File("../app/src/main/assets/indices/index-eo.bin")
         assumeTrue("The dictionary hasn't been built", index.exists())
         val esperanto = index.inputStream().use { Trie(it) }
         val defined = words(File(assets, "eo-eo.tsv"), 0)

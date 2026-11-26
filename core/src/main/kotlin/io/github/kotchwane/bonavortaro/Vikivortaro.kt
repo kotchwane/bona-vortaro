@@ -17,8 +17,6 @@
 
 package io.github.kotchwane.bonavortaro
 
-import android.content.Context
-import android.util.Log
 import java.io.IOException
 import java.text.Normalizer
 import java.util.Locale
@@ -120,13 +118,13 @@ object Vikivortaro {
 
     /** Whether the words of a language that Vikivortaro adds are shown: to
      * those who chose to see that language's translations in the articles */
-    fun inArticles(context: Context, language: VikiLanguage): Boolean =
-        BonaSettings.translationFilter(context)(language.code)
+    fun inArticles(dictionary: Dictionary, language: VikiLanguage): Boolean =
+        dictionary.settings.translationShown(language.code)
 
     /** The languages whose words Vikivortaro adds that are shown, see
      * [inArticles] */
-    fun shownLanguages(context: Context): List<VikiLanguage> =
-        BonaSettings.translationFilter(context).let { shown -> readerOrder(context).filter { shown(it.code) } }
+    fun shownLanguages(dictionary: Dictionary): List<VikiLanguage> =
+        dictionary.settings::translationShown.let { shown -> readerOrder(dictionary).filter { shown(it.code) } }
 
     /** The languages of the Wiktionaries in the reader's order: those whose
      * translations they read, in the order of their search tabs, then of
@@ -134,10 +132,10 @@ object Vikivortaro {
      * "anakondo"'s English words, not the French ones (test round 7); one
      * whose tabs say EO, EN, FR gets "marvirino"'s English (user,
      * 2026-11-10). */
-    fun readerOrder(context: Context): List<VikiLanguage> {
-        val tabs = BonaSettings.getSearchLanguages(context)
-        val order = BonaSettings.getTranslationOrder(context)
-        val shown = BonaSettings.translationFilter(context)
+    fun readerOrder(dictionary: Dictionary): List<VikiLanguage> {
+        val tabs = dictionary.settings.searchLanguages()
+        val order = dictionary.settings.translationOrder()
+        val shown = dictionary.settings::translationShown
         fun place(list: List<String>, code: String) = list.indexOf(code).let { if (it < 0) Int.MAX_VALUE else it }
         return VikiLanguage.ALL.sortedWith(
             compareBy({ !shown(it.code) }, { place(tabs, it.code) }, { place(order, it.code) })
@@ -147,34 +145,34 @@ object Vikivortaro {
     /** Reads the data ahead of the first search, which would otherwise
      * wait for it, the reader's languages first. Disk access: not on the
      * main thread. */
-    fun preload(context: Context) {
-        for (language in readerOrder(context))
-            data(context, language)
+    fun preload(dictionary: Dictionary) {
+        for (language in readerOrder(dictionary))
+            data(dictionary, language)
     }
 
-    private fun data(context: Context, language: VikiLanguage): Data =
+    private fun data(dictionary: Dictionary, language: VikiLanguage): Data =
         data[language.code] ?: synchronized(locks.getValue(language.code)) {
-            data[language.code] ?: load(context, language).also { data[language.code] = it }
+            data[language.code] ?: load(dictionary, language).also { data[language.code] = it }
         }
 
-    private fun lines(context: Context, file: String, optional: Boolean = false): List<Pair<String, String>> = try {
-        context.assets.openText("vikivortaro/$file").useLines { lines ->
+    private fun lines(dictionary: Dictionary, file: String, optional: Boolean = false): List<Pair<String, String>> = try {
+        dictionary.openText("vikivortaro/$file").useLines { lines ->
             lines.filter { !it.startsWith("#") }
                 .mapNotNull { line -> line.split('\t').takeIf { it.size == 2 }?.let { it[0] to it[1] } }
                 .toList()
         }
     } catch (e: IOException) {
         if (!optional)
-            Log.w(TAG, "Failed to read $file")
+            warn(TAG, "Failed to read $file")
         emptyList()
     }
 
-    private fun load(context: Context, language: VikiLanguage): Data {
-        val descriptions = lines(context, "eo-${language.code}.tsv").toMap()
+    private fun load(dictionary: Dictionary, language: VikiLanguage): Data {
+        val descriptions = lines(dictionary, "eo-${language.code}.tsv").toMap()
         /* The pairs left out after a review, which the descriptions would
          * give again: "painfully", oj ("Ouch, painfully") */
-        val rejected = lines(context, "${language.code}-eo-not.tsv", optional = true).toHashSet()
-        val translations = lines(context, "${language.code}-eo.tsv").filter { it !in rejected }
+        val rejected = lines(dictionary, "${language.code}-eo-not.tsv", optional = true).toHashSet()
+        val translations = lines(dictionary, "${language.code}-eo.tsv").filter { it !in rejected }
         /* Case aside: the description "Irish wolfhound." of "irlanda
          * lupohundo" gives "irish wolfhound", the table's "Irish
          * wolfhound" (test round 8) */
@@ -191,8 +189,8 @@ object Vikivortaro {
             pairs.indices.map { spelledOut(pairs[it].first) to it }.sortedBy { it.first }
         else emptyList()
         return Data(
-            keyed.map { it.first }, pairs, foreignOf, descriptions, definitions(context),
-            advised = lines(context, "${language.code}-eo-advised.tsv", optional = true).toHashSet(),
+            keyed.map { it.first }, pairs, foreignOf, descriptions, definitions(dictionary),
+            advised = lines(dictionary, "${language.code}-eo-advised.tsv", optional = true).toHashSet(),
             undescribed = if (language.showsUndescribed) foreignOf.keys else emptyList(),
             spelledKeys = spelled.map { it.first },
             spelledIndices = spelled.map { it.second }.toIntArray(),
@@ -208,7 +206,7 @@ object Vikivortaro {
      * words ("de", "pour"…); for a name, only the names ("Cologne", not
      * "ville d’Allemagne"); nor "d’eau" for an adjective, akva, nor what
      * starts with "action", "fait"… ("fait d’acquérir"). */
-    internal fun glossPairs(descriptions: Map<String, String>, language: VikiLanguage = VikiLanguage.FRENCH): List<Pair<String, String>> =
+    fun glossPairs(descriptions: Map<String, String>, language: VikiLanguage = VikiLanguage.FRENCH): List<Pair<String, String>> =
         descriptions.flatMap { (esperanto, description) ->
             val text = description.removeSuffix(".")
             if (text.isEmpty() || esperanto.isEmpty() || '.' in text || text.any { it in GLOSS_UNUSABLE || it.isDigit() })
@@ -239,11 +237,11 @@ object Vikivortaro {
     /* eo-eo.tsv: the word, its senses separated by " ¶ ", its origin. Read
      * once for all the languages */
     @Synchronized
-    private fun definitions(context: Context): Map<String, EsperantoDefinition> =
-        definitions ?: readDefinitions(context).also { definitions = it }
+    private fun definitions(dictionary: Dictionary): Map<String, EsperantoDefinition> =
+        definitions ?: readDefinitions(dictionary).also { definitions = it }
 
-    private fun readDefinitions(context: Context): Map<String, EsperantoDefinition> = try {
-        context.assets.openText("vikivortaro/eo-eo.tsv").useLines { lines ->
+    private fun readDefinitions(dictionary: Dictionary): Map<String, EsperantoDefinition> = try {
+        dictionary.openText("vikivortaro/eo-eo.tsv").useLines { lines ->
             lines.filter { !it.startsWith("#") }
                 .mapNotNull { line ->
                     val fields = line.split('\t')
@@ -253,13 +251,13 @@ object Vikivortaro {
                 .toMap()
         }
     } catch (e: IOException) {
-        Log.w(TAG, "Failed to read eo-eo.tsv")
+        warn(TAG, "Failed to read eo-eo.tsv")
         emptyMap()
     }
 
     /** An Esperanto word's definition in the Esperanto Wiktionary, if it is
      * one of those chosen. Disk access, the first time. */
-    fun definition(context: Context, word: String): EsperantoDefinition? = definitions(context)[word]
+    fun definition(dictionary: Dictionary, word: String): EsperantoDefinition? = definitions(dictionary)[word]
 
     /* eo-parts.tsv: how the English Wiktionary says a word is made, the
      * stems of its parts ("mar·virin") or [BORROWED]. Read once */
@@ -272,8 +270,8 @@ object Vikivortaro {
      * parts, "mar·virin" for marvirino; [BORROWED] for a word taken whole
      * from another language, "oceloto"; null if it doesn't say. Disk
      * access, the first time. */
-    fun madeOf(context: Context, word: String): String? =
-        (parts ?: lines(context, "eo-parts.tsv", optional = true).toMap().also { parts = it })[word]
+    fun madeOf(dictionary: Dictionary, word: String): String? =
+        (parts ?: lines(dictionary, "eo-parts.tsv", optional = true).toMap().also { parts = it })[word]
 
     /** A word as the search compares it: without case, accents, and
      * what Reta Vortaro adds in brackets ("potager (jardin)"); "œ" as "oe",
@@ -291,8 +289,8 @@ object Vikivortaro {
     /** The words of a language starting with the query that Reta Vortaro
      * doesn't have, or not for that Esperanto word, each with its Esperanto
      * word. Disk access: not on the main thread. */
-    fun search(context: Context, language: VikiLanguage, query: String, stopped: () -> Boolean = { false }): List<VikiResult> {
-        val data = data(context, language)
+    fun search(dictionary: Dictionary, language: VikiLanguage, query: String, stopped: () -> Boolean = { false }): List<VikiResult> {
+        val data = data(dictionary, language)
         val prefix = key(query)
         if (prefix.isEmpty())
             return emptyList()
@@ -306,7 +304,7 @@ object Vikivortaro {
         val spelled = germanSpelled(data, query, start until end)
 
         val (esperanto, foreign) = try {
-            TrieCache.getTrie(context.dictionary, "eo") to TrieCache.getTrie(context.dictionary, language.code)
+            TrieCache.getTrie(dictionary, "eo") to TrieCache.getTrie(dictionary, language.code)
         } catch (e: IOException) {
             return emptyList()
         }
@@ -341,13 +339,13 @@ object Vikivortaro {
                 if (revo == null || entries.any { it.article in articles })
                     continue
             }
-            result(context, language, data, esperanto, word, esperantoWord, foreign, revo)?.let { results.add(it) }
+            result(dictionary, language, data, esperanto, word, esperantoWord, foreign, revo)?.let { results.add(it) }
         }
         /* In the order of the keys, the exact matches first; for each word,
          * the Esperanto words built from Reta Vortaro's roots before those
          * made on a root it lacks, unlabelled: "frogmouth" ranbuŝulo
          * before podargo (user, 2026-11-10) */
-        return newRootsLast(esperanto, results, stopped) { BonaLingvo.discouraged(context, it) != null }
+        return newRootsLast(esperanto, results, stopped) { BonaLingvo.discouraged(dictionary, it) != null }
     }
 
     /* Whether each Esperanto word is on a new root, kept for the next
@@ -358,7 +356,7 @@ object Vikivortaro {
 
     /* And a word "Vortoj de la bona lingvo" advises against in that
      * sense, [discouraged], after them all: "glitch" problemo before cimo */
-    internal fun newRootsLast(
+    fun newRootsLast(
         esperanto: Trie,
         results: List<VikiResult>,
         stopped: () -> Boolean = { false },
@@ -386,17 +384,17 @@ object Vikivortaro {
     /** The Esperanto words starting with the query that only Vikivortaro
      * has, with a page of their own: with the words of the first language
      * that has them. Disk access: not on the main thread. */
-    fun searchEsperanto(context: Context, query: String, stopped: () -> Boolean = { false }): List<VikiResult> {
+    fun searchEsperanto(dictionary: Dictionary, query: String, stopped: () -> Boolean = { false }): List<VikiResult> {
         val typed = query.lowercase(Locale.ROOT).trim()
         val prefix = key(typed)
         if (prefix.isEmpty())
             return emptyList()
         val esperanto = try {
-            TrieCache.getTrie(context.dictionary, "eo")
+            TrieCache.getTrie(dictionary, "eo")
         } catch (e: IOException) {
             return emptyList()
         }
-        val languages = readerOrder(context).map { it to data(context, it) }
+        val languages = readerOrder(dictionary).map { it to data(dictionary, it) }
         /* The words of every language once, in the order of their keys:
          * each looked up in Reta Vortaro once, not once per language (the
          * definitions of the Esperanto Wiktionary are in each) */
@@ -421,7 +419,7 @@ object Vikivortaro {
             val (language, data) = languageOf(languages, word)
             val foreign = foreignIndex.getOrPut(language.code) {
                 try {
-                    TrieCache.getTrie(context.dictionary, language.code)
+                    TrieCache.getTrie(dictionary, language.code)
                 } catch (e: IOException) {
                     null
                 }
@@ -437,10 +435,10 @@ object Vikivortaro {
 
     /** An Esperanto word written so that only Vikivortaro has, as the
      * search finds it; null if Reta Vortaro has it, or it isn't there */
-    fun onlyInWiktionary(context: Context, word: String): VikiResult? {
-        val result = esperantoResult(context, word) ?: return null
+    fun onlyInWiktionary(dictionary: Dictionary, word: String): VikiResult? {
+        val result = esperantoResult(dictionary, word) ?: return null
         val esperanto = try {
-            TrieCache.getTrie(context.dictionary, "eo")
+            TrieCache.getTrie(dictionary, "eo")
         } catch (e: IOException) {
             return null
         }
@@ -459,17 +457,17 @@ object Vikivortaro {
     /** The same word with its first letter in the other case, when only
      * Wiktionary has both: "Smurfo" for "smurfo"; null otherwise. Disk
      * access: not on the main thread. */
-    fun otherCase(context: Context, word: String): String? {
+    fun otherCase(dictionary: Dictionary, word: String): String? {
         val first = word.firstOrNull() ?: return null
         val other = (if (first.isUpperCase()) first.lowercaseChar() else first.uppercaseChar()) + word.drop(1)
-        return other.takeIf { it != word && onlyInWiktionary(context, it) != null && onlyInWiktionary(context, word) != null }
+        return other.takeIf { it != word && onlyInWiktionary(dictionary, it) != null && onlyInWiktionary(dictionary, word) != null }
     }
 
     /** An Esperanto word that only Vikivortaro has, found again for the
      * history, with the reader's language that has it; null if an update
      * of the data dropped it. */
-    fun esperantoResult(context: Context, word: String): VikiResult? {
-        val languages = readerOrder(context).map { it to data(context, it) }
+    fun esperantoResult(dictionary: Dictionary, word: String): VikiResult? {
+        val languages = readerOrder(dictionary).map { it to data(dictionary, it) }
         if (languages.none { (language, data) -> word in data.descriptions || word in data.definitions ||
                 (language.showsUndescribed && word in data.foreignOf) })
             return null
@@ -495,7 +493,7 @@ object Vikivortaro {
      * Not another word: "pécheur" isn't "pêcheur", "recueillir" isn't "se
      * recueillir", nor "Réunion" "réunion". In the whole index: its search
      * for what was typed stops at a limit, and may not reach the word. */
-    internal fun inRevo(
+    fun inRevo(
         foreign: Trie,
         word: String,
         esperanto: Trie? = null,
@@ -520,7 +518,7 @@ object Vikivortaro {
     /** Reta Vortaro's entry for a word that Vikivortaro gave, if it has
      * one since, eg. after an update of the dictionary: in its language,
      * written the same ([strict]); in Esperanto, as written */
-    internal fun revoEntry(
+    fun revoEntry(
         index: Trie,
         word: String,
         esperanto: Boolean = false,
@@ -611,7 +609,7 @@ object Vikivortaro {
      * its accents, the case of its first letter, and "se" ("pécheur",
      * "pêcheur"; "Réunion", "réunion"; "recueillir", "se recueillir"); in
      * French "î" and "û" as "i" and "u", which the spelling of 1990 drops */
-    internal fun strict(word: String, language: VikiLanguage = VikiLanguage.FRENCH): String {
+    fun strict(word: String, language: VikiLanguage = VikiLanguage.FRENCH): String {
         val plain = language.respelled(Normalizer.normalize(word.trim().replace(QUALIFIER, "").substringBefore(" ("), Normalizer.Form.NFC)
             .replace('’', '\'').replace('\u00a0', ' ').replace('\u202f', ' ')
             .replace("œ", "oe").replace("Œ", "Oe").replace("æ", "ae").replace("Æ", "Ae"))
@@ -625,7 +623,7 @@ object Vikivortaro {
      * brackets before or after, punctuation and hyphens aside: "Les Alpes"
      * is "Alpes", "(viande de) bœuf" "boeuf", "petit-déjeuner (subst.)"
      * "petit déjeuner", "bravo !" "bravo" */
-    internal fun loose(word: String, language: VikiLanguage = VikiLanguage.FRENCH): String =
+    fun loose(word: String, language: VikiLanguage = VikiLanguage.FRENCH): String =
         key(word.trim().replace(QUALIFIER, ""))
             .replace(language.leading, "")
             .replace('-', ' ')
@@ -635,8 +633,8 @@ object Vikivortaro {
     /** A word of a language's Wiktionary and its Esperanto word, found
      * again for the history; null if an update of the data dropped them.
      * Disk access: not on the main thread. */
-    fun result(context: Context, language: VikiLanguage, foreign: String, word: String): VikiResult? {
-        val data = data(context, language)
+    fun result(dictionary: Dictionary, language: VikiLanguage, foreign: String, word: String): VikiResult? {
+        val data = data(dictionary, language)
         val key = key(foreign)
         var i = data.keys.binarySearch(key).let { if (it < 0) return null else it }
         while (i > 0 && data.keys[i - 1] == key) i--
@@ -644,11 +642,11 @@ object Vikivortaro {
         if (i == data.keys.size || data.keys[i] != key)
             return null
         val (esperanto, foreignIndex) = try {
-            TrieCache.getTrie(context.dictionary, "eo") to TrieCache.getTrie(context.dictionary, language.code)
+            TrieCache.getTrie(dictionary, "eo") to TrieCache.getTrie(dictionary, language.code)
         } catch (e: IOException) {
             return null
         }
-        return result(context, language, data, esperanto, foreign, word, foreignIndex)
+        return result(dictionary, language, data, esperanto, foreign, word, foreignIndex)
     }
 
     /* Nothing to show for a word that has neither an article in Reta
@@ -656,7 +654,7 @@ object Vikivortaro {
      * lingvo" says what to say instead: "cassoulet → kasuleto", prefere
      * "franca fazeolaĵo" */
     private fun result(
-        context: Context,
+        dictionary: Dictionary,
         language: VikiLanguage,
         data: Data,
         esperanto: Trie,
@@ -673,7 +671,7 @@ object Vikivortaro {
          * "seabed → marfundo"; in English, every pair, all reviewed:
          * "dreamcatcher → sonĝkaptilo" (user, 2026-11-10) */
         return if (revo != null || word in data.descriptions || word in data.definitions || language.showsUndescribed ||
-            BonaLingvo.entry(context, word) != null)
+            BonaLingvo.entry(dictionary, word) != null)
             VikiResult(language.code, foreign, word, revo, informative(data, word), advised = (foreign to word) in data.advised,
                 definition = data.definitions[word]?.senses?.firstOrNull())
         else null
@@ -683,7 +681,7 @@ object Vikivortaro {
      * hyphen ("Nov-Zelando"), else without, as the index has an affix
      * ("-ej" as "ej"). Not only without: "Nov-Zelando" isn't "novzelando",
      * and was taken for a word Reta Vortaro doesn't have. */
-    internal fun revoEsperanto(
+    fun revoEsperanto(
         index: Trie,
         word: String,
         foreign: Trie? = null,
@@ -736,16 +734,16 @@ object Vikivortaro {
     /** Whether Reta Vortaro has a word under several entries, which
      * Wiktionary doesn't tell apart: "korveto" the ship and the bird. Its
      * Wiktionary words then go on none of them. Disk access. */
-    fun ambiguous(context: Context, word: String): Boolean {
+    fun ambiguous(dictionary: Dictionary, word: String): Boolean {
         val index = try {
-            TrieCache.getTrie(context.dictionary, "eo")
+            TrieCache.getTrie(dictionary, "eo")
         } catch (e: IOException) {
             return true
         }
         return ambiguous(index, word)
     }
 
-    internal fun ambiguous(index: Trie, word: String): Boolean {
+    fun ambiguous(index: Trie, word: String): Boolean {
         val results = arrayOfNulls<SearchResult>(32)
         val count = index.search(word.lowercase(Locale.ROOT), results)
         /* Two entries of one article too: "miksilo" the whisk and the
@@ -758,7 +756,7 @@ object Vikivortaro {
      * a root it lacks too: "anakondo", "aŭdicio"; not a word built from
      * its roots and affixes ("kaŝpasaĝero"), a name, nor an abbreviation.
      * Such words come after the others ([newRootsLast]), unlabelled. */
-    internal fun newRoot(index: Trie, word: String): Boolean {
+    fun newRoot(index: Trie, word: String): Boolean {
         if (word.isEmpty() || word[0].isUpperCase())
             return false
         val entryOf = IndexEntries(index)
@@ -783,7 +781,7 @@ object Vikivortaro {
 
     /** A word with the suffix -iĉ- of the reform, "katiĉo", for a root Reta
      * Vortaro has, "kato": not a word of the dictionary */
-    internal fun isReformOfRevo(index: Trie, word: String): Boolean {
+    fun isReformOfRevo(index: Trie, word: String): Boolean {
         val stem = REFORM.find(word)?.let { word.removeRange(it.range.first, it.range.first + 2) } ?: return false
         return stem.length > 2 && revoEsperanto(index, stem) != null
     }
@@ -794,7 +792,7 @@ object Vikivortaro {
      * nothing and not "lubie". */
     /** A German word as typed without umlauts nor ß: "mueller" for
      * Müller, "strasse" for Straße; the case and other accents aside */
-    internal fun spelledOut(word: String): String =
+    fun spelledOut(word: String): String =
         key(word.lowercase(Locale.ROOT).replace("ü", "ue").replace("ä", "ae").replace("ö", "oe").replace("ß", "ss"))
 
     /* The indices of the German pairs that the query finds spelled out and
@@ -816,7 +814,7 @@ object Vikivortaro {
 
     private val SPELLED_PAIRS = Regex("ue|ae|oe|ss")
 
-    internal fun matches(typed: String, word: String): Boolean {
+    fun matches(typed: String, word: String): Boolean {
         val typed = typed.replace("œ", "oe").replace("æ", "ae")
         val written = Normalizer.normalize(word.lowercase(Locale.ROOT).replace('’', '\''), Normalizer.Form.NFC)
             .replace("œ", "oe").replace("æ", "ae")
@@ -830,15 +828,15 @@ object Vikivortaro {
     /** The words of a language that its Wiktionary gives for an Esperanto
      * word and that [revo], its translation in Reta Vortaro, doesn't
      * already say, accents aside. Disk access: not on the main thread. */
-    fun foreignFor(context: Context, language: VikiLanguage, word: String, revo: String?): List<String> {
-        val data = data(context, language)
-        return foreignFor(data.foreignOf[word].orEmpty() + otherCase(context, language, data, word), revo, language)
+    fun foreignFor(dictionary: Dictionary, language: VikiLanguage, word: String, revo: String?): List<String> {
+        val data = data(dictionary, language)
+        return foreignFor(data.foreignOf[word].orEmpty() + otherCase(dictionary, language, data, word), revo, language)
     }
 
     /* Wiktionary's words for an Esperanto word of Reta Vortaro that
      * Wiktionary writes with the other case, the same word: "Latino" for
      * "latino" */
-    private fun otherCase(context: Context, language: VikiLanguage, data: Data, word: String): List<String> {
+    private fun otherCase(dictionary: Dictionary, language: VikiLanguage, data: Data, word: String): List<String> {
         if (word.isEmpty())
             return emptyList()
         val first = word.substring(0, 1)
@@ -846,7 +844,7 @@ object Vikivortaro {
             word.substring(1)
         val foreign = data.foreignOf[other] ?: return emptyList()
         val (esperanto, foreignIndex) = try {
-            TrieCache.getTrie(context.dictionary, "eo") to TrieCache.getTrie(context.dictionary, language.code)
+            TrieCache.getTrie(dictionary, "eo") to TrieCache.getTrie(dictionary, language.code)
         } catch (e: IOException) {
             return emptyList()
         }
@@ -855,7 +853,7 @@ object Vikivortaro {
     }
 
     /** The rest of [foreignFor], on Wiktionary's words for the word */
-    internal fun foreignFor(foreign: List<String>, revo: String?, language: VikiLanguage = VikiLanguage.FRENCH): List<String> {
+    fun foreignFor(foreign: List<String>, revo: String?, language: VikiLanguage = VikiLanguage.FRENCH): List<String> {
         /* Without the numbers of the senses, which the translations have
          * when they differ by sense: "(1) Seeland, Sélande; (2) Zélande" */
         val said = revo?.replace(SENSES, "")?.split(',', ';')?.map { it.trim() }?.filter { key(it).isNotEmpty() }.orEmpty()
@@ -869,7 +867,7 @@ object Vikivortaro {
      * ("faire face", "faire face à"); but not a name and a word ("clair",
      * "Claire"), nor a word in another ("vers" in "envers"), nor a feminine,
      * which is often another word ("golf", "golfe") */
-    internal fun sameWord(a: String, b: String, language: VikiLanguage = VikiLanguage.FRENCH): Boolean {
+    fun sameWord(a: String, b: String, language: VikiLanguage = VikiLanguage.FRENCH): Boolean {
         val (ka, kb) = loose(a, language) to loose(b, language)
         if (ka == kb)
             return true
@@ -904,21 +902,21 @@ object Vikivortaro {
      * Reta Vortaro that has no translation in it there, "bonvolu" ("s'il
      * vous plaît"), and that [revo], the translation of its word, doesn't
      * already say. Disk access: not on the main thread. */
-    fun foreignForExample(context: Context, language: VikiLanguage, example: String, revo: String?): List<String> {
-        val data = data(context, language)
+    fun foreignForExample(dictionary: Dictionary, language: VikiLanguage, example: String, revo: String?): List<String> {
+        val data = data(dictionary, language)
         val plain = example.trim().trimEnd('!', '?', '.', ' ')
         return foreignFor(data.foreignOf[example].orEmpty() + data.foreignOf[plain].orEmpty(), revo, language)
     }
 
     /** The words of a language that its Wiktionary translates by an
      * Esperanto word */
-    fun foreignOf(context: Context, language: VikiLanguage, word: String): List<String> =
-        data(context, language).foreignOf[word].orEmpty().distinctBy { key(it) }
+    fun foreignOf(dictionary: Dictionary, language: VikiLanguage, word: String): List<String> =
+        data(dictionary, language).foreignOf[word].orEmpty().distinctBy { key(it) }
 
     /** Whether a Wiktionary translates a word of its language by an
      * Esperanto word */
-    fun anyForeignOf(context: Context, word: String): Boolean =
-        VikiLanguage.ALL.any { foreignOf(context, it, word).isNotEmpty() }
+    fun anyForeignOf(dictionary: Dictionary, word: String): Boolean =
+        VikiLanguage.ALL.any { foreignOf(dictionary, it, word).isNotEmpty() }
 
     /** For an Esperanto word that nothing describes, the sense of the
      * table each word of a language is translated in, in that language:
@@ -926,35 +924,35 @@ object Vikivortaro {
      * gegenüberliegenden Festland" for belto (user, 2026-11-11). Read once
      * per language, the first time a page needs it (about 8,000 lines in
      * English or German). Disk access: not on the main thread. */
-    fun senses(context: Context, language: VikiLanguage, word: String): Map<String, String> =
+    fun senses(dictionary: Dictionary, language: VikiLanguage, word: String): Map<String, String> =
         (senses[language.code] ?: synchronized(locks.getValue(language.code)) {
-            senses[language.code] ?: readSenses(context, language).also { senses[language.code] = it }
+            senses[language.code] ?: readSenses(dictionary, language).also { senses[language.code] = it }
         })[word].orEmpty()
 
     /** The lines of a senses file, "belto", "Belt", its sense, by
      * Esperanto word then word of the language */
-    internal fun parseSenses(lines: Sequence<String>): Map<String, Map<String, String>> =
+    fun parseSenses(lines: Sequence<String>): Map<String, Map<String, String>> =
         lines.filter { !it.startsWith("#") }
             .mapNotNull { line -> line.split('\t').takeIf { it.size == 3 } }
             .groupBy({ it[0] }, { it[1] to it[2] })
             .mapValues { (_, senses) -> senses.toMap() }
 
-    private fun readSenses(context: Context, language: VikiLanguage): Map<String, Map<String, String>> = try {
-        context.assets.openText("vikivortaro/${language.code}-eo-senses.tsv").useLines(::parseSenses)
+    private fun readSenses(dictionary: Dictionary, language: VikiLanguage): Map<String, Map<String, String>> = try {
+        dictionary.openText("vikivortaro/${language.code}-eo-senses.tsv").useLines(::parseSenses)
     } catch (e: IOException) {
-        Log.w(TAG, "Failed to read the senses of ${language.code}")
+        warn(TAG, "Failed to read the senses of ${language.code}")
         emptyMap()
     }
 
     /** A Wiktionary's description of an Esperanto word, in its language, if
      * it says more than the words translated by it. Disk access: not on the
      * main thread. */
-    fun description(context: Context, language: VikiLanguage, word: String): String? = informative(data(context, language), word)
+    fun description(dictionary: Dictionary, language: VikiLanguage, word: String): String? = informative(data(dictionary, language), word)
 
     /** Whether a Wiktionary has a page of its own for an Esperanto word: a
      * description, even one only repeating its words ("spicisto",
      * "Épicier."). Disk access: not on the main thread. */
-    fun hasPage(context: Context, language: VikiLanguage, word: String): Boolean = word in data(context, language).descriptions
+    fun hasPage(dictionary: Dictionary, language: VikiLanguage, word: String): Boolean = word in data(dictionary, language).descriptions
 
     /* Two descriptions in three only repeat a word: "spicisto", "Épicier." */
     private fun informative(data: Data, word: String): String? {

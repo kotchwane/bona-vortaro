@@ -27,7 +27,7 @@ import org.junit.Test
 
 class WordLookupTest {
     private fun firstFound(word: String): String? {
-        val file = File("src/main/assets/indices/index-eo.bin")
+        val file = File("../app/src/main/assets/indices/index-eo.bin")
         assumeTrue("The dictionary hasn't been built", file.exists())
         val trie = file.inputStream().use { Trie(it) }
         val results = arrayOfNulls<SearchResult>(32)

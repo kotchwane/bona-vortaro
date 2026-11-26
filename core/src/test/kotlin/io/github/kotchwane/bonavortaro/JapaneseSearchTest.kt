@@ -42,7 +42,7 @@ class JapaneseSearchTest {
     }
 
     private fun found(query: String, limit: Int = 32): List<String> {
-        val file = File("src/main/assets/indices/index-ja.bin")
+        val file = File("../app/src/main/assets/indices/index-ja.bin")
         assumeTrue("The dictionary hasn't been built", file.exists())
         val trie = file.inputStream().use { Trie(it) }
         val results = arrayOfNulls<SearchResult>(limit)

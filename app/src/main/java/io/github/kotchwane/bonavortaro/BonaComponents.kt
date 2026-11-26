@@ -71,21 +71,6 @@ import androidx.compose.ui.unit.dp
 import java.util.Locale
 import kotlin.math.roundToInt
 
-/** Normalises what was typed in a search field: trimmed, lowercase, and
- * x-system converted (cx → ĉ), unless [xSystem] is false: in the other
- * languages, "ux" is a word's ("heureux", "luxury"), not a "ŭ". */
-fun normaliseQuery(query: String, xSystem: Boolean = true): String =
-    query.trim().let { if (xSystem) Hats.removeHats(it) else it }.lowercase(Locale.ROOT)
-
-/** Whether the language matches a normalised filter: the start of any
- * word of its name, or its exact code. */
-fun Language.matches(filter: String): Boolean {
-    if (code == filter)
-        return true
-
-    return name.split(' ', '(', ')', '-').any { it.startsWith(filter) }
-}
-
 /** The rounded search field used on every screen, with a clear button and
  * optionally more buttons after it. */
 @Composable

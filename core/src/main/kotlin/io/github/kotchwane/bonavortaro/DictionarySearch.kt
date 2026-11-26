@@ -18,8 +18,6 @@
 
 package io.github.kotchwane.bonavortaro
 
-import android.content.Context
-import android.util.Log
 import java.io.IOException
 import java.util.Locale
 import java.text.Normalizer
@@ -80,7 +78,7 @@ class SearchOutcome(
 /** Puts each word of [others] among [words] in alphabetical order, accents
  * and case aside, without changing the order of [words], which the search
  * already gives in that order; [others] too. */
-internal fun <T> mixed(
+fun <T> mixed(
     words: List<T>,
     others: List<T>,
     query: String,
@@ -103,7 +101,7 @@ internal fun <T> mixed(
  * starts with what was searched, under which the index has it, eg.
  * "comédie" in "jouer la comédie" for "come"; after that word itself, as
  * the search lists them: "voyager en auto-stop" after "auto-stop". */
-internal fun orderKey(word: String, searched: String, esperanto: Boolean): String {
+fun orderKey(word: String, searched: String, esperanto: Boolean): String {
     val key = sortKey(word, esperanto)
     /* A Japanese word found by its reading, by its reading: "いぬ" puts
      * "犬（いぬ）" before "イヌイット" */
@@ -120,7 +118,7 @@ internal fun orderKey(word: String, searched: String, esperanto: Boolean): Strin
 /** A word as the search orders it, as Trie.searchIgnoringAccents does:
  * accents and case aside; but in Esperanto, a letter with an accent right
  * after the one without, ĉ ĝ ĥ ĵ ŝ ŭ after c g h j s u */
-internal fun sortKey(word: String, esperanto: Boolean): String {
+fun sortKey(word: String, esperanto: Boolean): String {
     /* Without the reading of a Japanese or Chinese word, in full-width
      * brackets: "犬（いぬ）" before "犬の（いぬの）", as "犬" before "犬の" */
     /* In hiragana, the long vowel ー as the vowel it lengthens: "コーヒー"
@@ -145,7 +143,7 @@ private fun hiragana(letter: Char): Char = if (letter in '\u30a1'..'\u30f6') let
 /** Whether a word comes after the last of the results that a search kept,
  * as they stop at a limit: by the word an entry is filed under ("jouer la
  * comédie" under "comédie"), as they are ordered */
-internal fun isBeyond(word: String, last: String, query: String, esperanto: Boolean): Boolean {
+fun isBeyond(word: String, last: String, query: String, esperanto: Boolean): Boolean {
     val searched = sortKey(query, esperanto)
     return orderKey(word, searched, esperanto) > orderKey(last, searched, esperanto)
 }
@@ -154,7 +152,7 @@ internal fun isBeyond(word: String, last: String, query: String, esperanto: Bool
  * by other words, accents and case aside: "malva" keeps "malvo"'s "malva"
  * but not "malvacoj"; "valet" keeps "valet d'écurie". A Japanese word by
  * its reading too, in either script: "いぬ" keeps "犬（いぬ）" and "イヌ" */
-internal fun isWholeWord(word: String, filter: String): Boolean {
+fun isWholeWord(word: String, filter: String): Boolean {
     val key = Vikivortaro.key(filter).map(::hiragana).joinToString("")
     return listOf(word, word.substringAfter('（', "").substringBefore('）')).any { w ->
         Vikivortaro.key(w).map(::hiragana).joinToString("").let {
@@ -166,7 +164,7 @@ internal fun isWholeWord(word: String, filter: String): Boolean {
 /** Half-width katakana, from some keyboards or pasted, as the index
  * writes them, "ｶﾞｷ" as "ガキ"; nothing else: the index has full-width
  * letters and digits, "３０分", "ｘ線写真" */
-internal fun withFullWidthKana(text: String): String {
+fun withFullWidthKana(text: String): String {
     val out = StringBuilder(text.length)
     var i = 0
     while (i < text.length) {
@@ -211,7 +209,7 @@ fun searchFilter(query: String, language: String): String {
  * "tiujn" tiu); with another ending, if the form is long or its entry of
  * a root ("ama" ami, but not "pre" pro or "pros" pri, words of their own,
  * with no root and ending) */
-internal fun isFormOf(typed: String, form: String, hasRoot: () -> Boolean): Boolean =
+fun isFormOf(typed: String, form: String, hasRoot: () -> Boolean): Boolean =
     typed.startsWith(form) && typed.substring(form.length) in PLURAL_AND_ACCUSATIVE ||
         form.length > 3 || hasRoot()
 
@@ -241,7 +239,7 @@ object DictionarySearch {
      * so does a full stop or a comma after it, "hundo.". This does disk
      * access, so it shouldn't run on the main thread. */
     fun search(
-        context: Context,
+        dictionary: Dictionary,
         languages: List<String>,
         query: String,
         /** Whether the search isn't wanted any more, another key typed:
@@ -253,11 +251,11 @@ object DictionarySearch {
         for ((index, language) in languages.withIndex()) {
             val filter = searchFilter(query, language)
             val trie = try {
-                TrieCache.getTrie(context.dictionary, language)
+                TrieCache.getTrie(dictionary, language)
             } catch (e: IOException) {
                 /* Skip the language instead of crashing, in case it has
                  * disappeared in an update of the dictionary data */
-                Log.w(TAG, "Failed to load the index for $language")
+                warn(TAG, "Failed to load the index for $language")
                 continue
             }
             val esperanto = language == "eo"
@@ -269,7 +267,7 @@ object DictionarySearch {
             for ((n, typed) in tried.withIndex()) {
                 if (stopped())
                     return SearchOutcome(emptyList(), 0)
-                val outcome = searchAs(context, trie, typed, language, esperanto, whole, stopped)
+                val outcome = searchAs(dictionary, trie, typed, language, esperanto, whole, stopped)
                 if (outcome.isEmpty)
                     continue
                 /* A word typed with its final ー that the index only has
@@ -277,7 +275,7 @@ object DictionarySearch {
                  * where it has "コンピュータ" and "コンピューターサイエンス" */
                 if (n == 0 && tried.size == 2 && tried[1] == typed.dropLast(1) &&
                     lacksTypedWord(typed, outcome.results.map { it.word })) {
-                    val shorter = searchAs(context, trie, tried[1], language, esperanto, whole, stopped)
+                    val shorter = searchAs(dictionary, trie, tried[1], language, esperanto, whole, stopped)
                     if (!shorter.isEmpty)
                         return SearchOutcome(shorter.results, index, shorter.wiktionary, tried[1], esperanto, language, shorter.lemmas, shorter.bonaLingvo, shorter.proposedInstead)
                 }
@@ -301,10 +299,10 @@ object DictionarySearch {
 
     /** Whether none of the words found is the word typed itself, as the
      * search orders words: "コンピューターサイエンス" for "コンピューター" */
-    internal fun lacksTypedWord(typed: String, words: List<String>): Boolean =
+    fun lacksTypedWord(typed: String, words: List<String>): Boolean =
         words.none { sortKey(it, esperanto = false) == sortKey(typed, esperanto = false) }
 
-    internal fun spellings(filter: String): List<String> = when {
+    fun spellings(filter: String): List<String> = when {
         /* A pattern is whole words, as typed: "*ター" isn't "*タ" */
         isPattern(filter) -> listOf(filter)
         /* A Japanese word with its final long vowel, as typed, then
@@ -317,7 +315,7 @@ object DictionarySearch {
     }
 
     private fun searchAs(
-        context: Context,
+        dictionary: Dictionary,
         trie: Trie,
         filter: String,
         language: String,
@@ -371,7 +369,7 @@ object DictionarySearch {
          * "élève"; "valet " keeps "valet d'écurie" */
         val wanted = { word: String -> !whole || isPattern(filter) || isWholeWord(word, filter) }
         val found = all.filter { wanted(it.word) }.let {
-            if (esperanto || isPattern(filter)) it else lesserLast(context, it, language, stopped)
+            if (esperanto || isPattern(filter)) it else lesserLast(dictionary, it, language, stopped)
         }
         /* What Reta Vortaro lacks, from Vikivortaro: in a language whose
          * Wiktionary it has; in Esperanto, its words, for everyone: the same
@@ -380,8 +378,8 @@ object DictionarySearch {
         val viki = VikiLanguage.of(language)
         val wiktionary = when {
             isPattern(filter) -> emptyList()
-            viki != null -> Vikivortaro.search(context, viki, filter, stopped)
-            esperanto -> Vikivortaro.searchEsperanto(context, filter, stopped)
+            viki != null -> Vikivortaro.search(dictionary, viki, filter, stopped)
+            esperanto -> Vikivortaro.searchEsperanto(dictionary, filter, stopped)
             else -> emptyList()
         }
             .filter { wanted(it.word) }
@@ -393,7 +391,7 @@ object DictionarySearch {
         /* In Esperanto, the words of "Vortoj de la bona lingvo" that
          * neither has, "eskalatoro": advised against, what to say instead */
         val bonaLingvo = if (esperanto && !isPattern(filter))
-            BonaLingvo.search(context, filter, trie, stopped)
+            BonaLingvo.search(dictionary, filter, trie, stopped)
                 .filter { entry -> wiktionary.none { it.word == entry.word } }
                 .filter { wanted(it.word) }
                 .filter { count < limit || all.isEmpty() || !isBeyond(it.word, all.last().word, filter, esperanto) }
@@ -409,14 +407,14 @@ object DictionarySearch {
             bonaLingvo.any { it.word.lowercase(Locale.ROOT) == typed }
         if (esperanto && !isPattern(filter) && !exact &&
             ((found.isEmpty() && wiktionary.isEmpty()) || INFLECTED.matches(typed) || typed in PRONOUNS)) {
-            val lemmas = inflected(context, trie, filter)
+            val lemmas = inflected(dictionary, trie, filter)
             if (lemmas.isNotEmpty())
                 return Found(found, wiktionary.filter { viki -> lemmas.none { it.word == viki.word } }, lemmas, bonaLingvo)
         }
         /* A word typed in full that only the list proposes, "uato": what
          * it is proposed instead of, rather than nothing */
         val proposedInstead = if (esperanto && !isPattern(filter) && !exact)
-            BonaLingvo.proposing(context, filter.trim(), trie)
+            BonaLingvo.proposing(dictionary, filter.trim(), trie)
         else emptyList()
         return Found(found, wiktionary, bonaLingvo = bonaLingvo, proposedInstead = proposedInstead)
     }
@@ -433,7 +431,7 @@ object DictionarySearch {
      * saying nothing of them. Only for the first results, which are seen,
      * as it reads their articles. See [ordered] */
     private fun lesserLast(
-        context: Context,
+        dictionary: Dictionary,
         results: List<SearchResult>,
         language: String,
         stopped: () -> Boolean,
@@ -451,7 +449,7 @@ object DictionarySearch {
                 if (stopped())
                     return results
                 val group = sorted.subList(i, end)
-                val reordered = ordered(context, group.toList(), language)
+                val reordered = ordered(dictionary, group.toList(), language)
                 for (k in reordered.indices) group[k] = reordered[k]
             }
             i = end
@@ -465,8 +463,8 @@ object DictionarySearch {
      * [results] all of that word, in the order the search gives them: the
      * long press on "water" lists akvo first, as the search does. Disk
      * access. */
-    internal fun inSearchOrder(context: Context, results: List<SearchResult>, language: String): List<SearchResult> =
-        lesserLast(context, results, language) { false }
+    fun inSearchOrder(dictionary: Dictionary, results: List<SearchResult>, language: String): List<SearchResult> =
+        lesserLast(dictionary, results, language) { false }
 
     /* A word's Esperanto translations, [group]:
      * 1. those that are rare, archaic or to avoid, "(malofte) uvo", or
@@ -490,18 +488,18 @@ object DictionarySearch {
      *    alfabeto then aboco;
      * 6. but a word of the hand-made list first, where the frequency is
      *    wrong, mostly for very common grammatical words: "aus" el, not de */
-    private fun ordered(context: Context, group: List<SearchResult>, language: String): List<SearchResult> {
-        val (lesser, others) = group.partition { !it.isExample && isLesser(context, it, language) }
+    private fun ordered(dictionary: Dictionary, group: List<SearchResult>, language: String): List<SearchResult> {
+        val (lesser, others) = group.partition { !it.isExample && isLesser(dictionary, it, language) }
         val foreign = group.first().word
         val viki = VikiLanguage.of(language)
         val esperanto = others.associateWith { result ->
             if (result.isExample) null
-            else SearchPreviews.get(context, result, language)?.title?.split(',')?.firstOrNull()
+            else dictionary.previews.preview(result, language)?.title?.split(',')?.firstOrNull()
                 ?.filter { it.isLetter() || it == ' ' || it == '-' }?.trim()?.takeIf { it.isNotEmpty() }
         }
         val inWiktionary = { result: SearchResult ->
             viki != null && esperanto[result]?.let { word ->
-                Vikivortaro.foreignOf(context, viki, word).any { Vikivortaro.key(it) == Vikivortaro.key(foreign) }
+                Vikivortaro.foreignOf(dictionary, viki, word).any { Vikivortaro.key(it) == Vikivortaro.key(foreign) }
             } == true
         }
         val ordered = others.sortedBy { if (inWiktionary(it)) 0 else 1 }.toMutableList()
@@ -509,7 +507,7 @@ object DictionarySearch {
         val top = ordered.firstOrNull { esperanto[it] != null }
         val topWord = top?.let { esperanto[it] }
         if (topWord != null && ' ' !in foreign.trim() && '(' !in foreign && '\'' !in foreign) {
-            val frequency = { result: SearchResult -> esperanto[result]?.let { Frequency.of(context.dictionary, it) } ?: 0f }
+            val frequency = { result: SearchResult -> esperanto[result]?.let { Frequency.of(dictionary, it) } ?: 0f }
             val best = ordered.filter { esperanto[it] != null }.maxByOrNull(frequency)
             val bestWord = best?.let { esperanto[it] }
             if (best != null && best !== top && bestWord != null &&
@@ -528,7 +526,7 @@ object DictionarySearch {
             ordered.firstOrNull { it !== result && esperanto[it]?.lowercase(Locale.ROOT) in proposed }
         }
         for (result in ordered.toList()) {
-            val entry = esperanto[result]?.let { BonaLingvo.entry(context, it) }?.takeIf { it.discouraged } ?: continue
+            val entry = esperanto[result]?.let { BonaLingvo.entry(dictionary, it) }?.takeIf { it.discouraged } ?: continue
             val better = proposedIn(entry, result) ?: continue
             if (ordered.indexOf(better) > ordered.indexOf(result)) {
                 ordered.remove(better)
@@ -536,14 +534,14 @@ object DictionarySearch {
             }
         }
         ordered.firstOrNull { esperanto[it] != null }?.let { first ->
-            val entry = esperanto[first]?.let { BonaLingvo.entry(context, it) }?.takeIf { !it.discouraged } ?: return@let
+            val entry = esperanto[first]?.let { BonaLingvo.entry(dictionary, it) }?.takeIf { !it.discouraged } ?: return@let
             val simpler = proposedIn(entry, first) ?: return@let
-            val frequency = { result: SearchResult -> esperanto[result]?.let { Frequency.of(context.dictionary, it) } ?: 0f }
+            val frequency = { result: SearchResult -> esperanto[result]?.let { Frequency.of(dictionary, it) } ?: 0f }
             ordered.remove(simpler)
             val at = ordered.indexOf(first)
             ordered.add(if (frequency(simpler) >= SIMPLER_USED * frequency(first)) at else at + 1, simpler)
         }
-        Frequency.preferred(context.dictionary, language, foreign)?.let { word ->
+        Frequency.preferred(dictionary, language, foreign)?.let { word ->
             ordered.firstOrNull { esperanto[it] == word }?.let { ordered.remove(it); ordered.add(0, it) }
         }
         return ordered + lesser
@@ -558,10 +556,10 @@ object DictionarySearch {
      * compared with the first word, to come before it */
     private const val SIMPLER_USED = 0.05f
 
-    private fun isLesser(context: Context, result: SearchResult, language: String): Boolean {
-        val preview = SearchPreviews.get(context, result, language) ?: return false
+    private fun isLesser(dictionary: Dictionary, result: SearchResult, language: String): Boolean {
+        val preview = dictionary.previews.preview(result, language) ?: return false
         return preview.isLesserStyle ||
-            preview.title.split(',').map { it.trim() }.any { it.isNotEmpty() && BonaLingvo.discouraged(context, it) != null }
+            preview.title.split(',').map { it.trim() }.any { it.isNotEmpty() && BonaLingvo.discouraged(dictionary, it) != null }
     }
 
     /* Each entry once: by its word, case aside, its article and its mark */
@@ -591,14 +589,14 @@ object DictionarySearch {
 
     /* Whether an article is of a root and its endings, "am/i", rather
      * than of a word of its own, "pro" */
-    private fun hasRoot(context: Context, article: Int): Boolean =
-        SearchPreviews.title(context, article)?.contains('/') == true
+    private fun hasRoot(dictionary: Dictionary, article: Int): Boolean =
+        dictionary.previews.articleTitle(article)?.contains('/') == true
 
     /** The entries of the likeliest form of an Esperanto word, other than
      * as typed, in Reta Vortaro or Vikivortaro: "hundoj" as "hundo";
      * "abortigoj" as Vikivortaro's "abortigo" before Reta Vortaro's
      * "abortigi" */
-    private fun inflected(context: Context, trie: Trie, word: String): List<FoundWord> {
+    private fun inflected(dictionary: Dictionary, trie: Trie, word: String): List<FoundWord> {
         val results = arrayOfNulls<SearchResult>(16)
         val typed = word.lowercase(Locale.ROOT)
         for (form in WordLookup.candidates(word).drop(1)) {
@@ -606,9 +604,9 @@ object DictionarySearch {
             /* The word itself before its examples in other articles */
             val revo = results.take(count).filterNotNull().filter { it.word.lowercase(Locale.ROOT) == form }
                 .distinctBy { Triple(it.word, it.article, it.mark) }.sortedBy { it.isExample }
-                .filter { isFormOf(typed, form) { hasRoot(context, it.article) } }
+                .filter { isFormOf(typed, form) { hasRoot(dictionary, it.article) } }
             /* That word only, not a whole search for each form (test round 7) */
-            val viki = if (revo.isNotEmpty()) emptyList() else listOfNotNull(Vikivortaro.onlyInWiktionary(context, form))
+            val viki = if (revo.isNotEmpty()) emptyList() else listOfNotNull(Vikivortaro.onlyInWiktionary(dictionary, form))
             if (revo.isNotEmpty() || viki.isNotEmpty())
                 return revo.map { FoundWord.InRevo(it) } + viki.map { FoundWord.InWiktionary(it) }
         }

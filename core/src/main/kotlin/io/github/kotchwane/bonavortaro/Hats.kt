@@ -18,6 +18,8 @@
 
 package io.github.kotchwane.bonavortaro
 
+import java.util.Locale
+
 object Hats {
     private val HATTED = mapOf(
         'c' to 'ĉ', 'C' to 'Ĉ', 'g' to 'ĝ', 'G' to 'Ĝ', 'h' to 'ĥ', 'H' to 'Ĥ',
@@ -47,4 +49,19 @@ object Hats {
 
         return result.toString()
     }
+}
+
+/** Normalises what was typed in a search field: trimmed, lowercase, and
+ * x-system converted (cx → ĉ), unless [xSystem] is false: in the other
+ * languages, "ux" is a word's ("heureux", "luxury"), not a "ŭ". */
+fun normaliseQuery(query: String, xSystem: Boolean = true): String =
+    query.trim().let { if (xSystem) Hats.removeHats(it) else it }.lowercase(Locale.ROOT)
+
+/** Whether the language matches a normalised filter: the start of any
+ * word of its name, or its exact code. */
+fun Language.matches(filter: String): Boolean {
+    if (code == filter)
+        return true
+
+    return name.split(' ', '(', ')', '-').any { it.startsWith(filter) }
 }

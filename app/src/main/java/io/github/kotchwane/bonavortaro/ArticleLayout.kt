@@ -644,12 +644,6 @@ private fun CharSequence.trimEndPunctuation(): CharSequence {
     return subSequence(0, end)
 }
 
-/** A short preview of a word for the list of search results: its title
- * and the start of its definition. */
-/** [severalSenses]: whether the word has numbered senses, of which the
- * definition is the first one's */
-class WordPreview(val title: String, val definition: String, val severalSenses: Boolean = false)
-
 private val SENSE_NUMBER = Regex("""^(\d+\.|[a-z]\))\s*""")
 
 /**
@@ -722,26 +716,11 @@ fun previewOf(article: Article, mark: Int, sense: String? = null): WordPreview? 
 internal fun withWordStyles(paragraphs: List<String>, definition: String): String {
     val styles = paragraphs.map { it.trim() }
         .takeWhile { it.startsWith("(") && it.endsWith(")") && !NUMBERED.containsMatchIn(it) }
-        .flatMap { paragraph -> STYLE.findAll(paragraph).map { it.value } }
+        .flatMap { paragraph -> STYLE_LABEL.findAll(paragraph).map { it.value } }
         .filter { !definition.startsWith(it) }
         .distinct()
     return if (styles.isEmpty() || definition.isEmpty()) definition else styles.joinToString(" ") + " " + definition
 }
-
-/* The styles of Reta Vortaro, as prevodb writes them */
-private const val STYLES = "komune|figure|arkaismo|evitinde|frazaĵo|vulgare|malofte|poezie|neologismo"
-private val STYLE = Regex("""\(($STYLES)\)""")
-private val LEADING_STYLES = Regex("""^(\(($STYLES)\)\s*)+""")
-
-/* The styles that make a word a lesser choice */
-private val LESSER_STYLES = setOf("malofte", "arkaismo", "evitinde")
-
-/** Whether a preview says its word is rare, archaic or to avoid, in the
- * styles before its definition: "(malofte) Vinberoj" */
-val WordPreview.isLesserStyle: Boolean
-    get() = LEADING_STYLES.find(definition)?.let { prefix ->
-        STYLE.findAll(prefix.value).any { it.groupValues[1] in LESSER_STYLES }
-    } ?: false
 
 private val NUMBERED = Regex("""^\s*\d+\.(\s|$)""")
 

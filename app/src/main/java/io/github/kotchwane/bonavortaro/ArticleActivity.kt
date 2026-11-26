@@ -274,7 +274,7 @@ class ArticleActivity : BonaActivity() {
         textSize = BonaSettings.getTextSize(this)
         unfoldExamples = BonaSettings.getUnfoldExamples(this)
         preferredLanguages = BonaSettings.getTranslationOrder(this)
-        vikiLanguages = Vikivortaro.shownLanguages(this)
+        vikiLanguages = Vikivortaro.shownLanguages(this.dictionary)
         showOrigins = BonaSettings.getShowOrigins(this)
         extraLanguage = exampleLanguage?.takeIf { it != "eo" && !BonaSettings.translationFilter(this)(it) }
 
@@ -565,7 +565,7 @@ private fun ArticleScreen(
      * for those of this one: they add lines above the word opened */
     val bonaLingvoFor by produceState<Pair<ArticleLayout?, Map<Int, CharSequence>>>(null to emptyMap(), revoLayout, articleNumber) {
         value = revoLayout to (revoLayout?.let {
-            withContext(Dispatchers.IO) { BonaLingvo.remarks(context, it, RevoFiles.fileOf(context, articleNumber)) }
+            withContext(Dispatchers.IO) { BonaLingvoRemarks.remarks(context, it, RevoFiles.fileOf(context, articleNumber)) }
         } ?: emptyMap())
     }
     val bonaLingvo = bonaLingvoFor.second
@@ -905,7 +905,7 @@ internal fun WordActions(
     /* null while it is looked up */
     val entries by produceState<List<Pair<SearchResult, WordPreview?>>?>(null, word, language) {
         value = withContext(Dispatchers.IO) {
-            WordLookup.find(context, word, language).map { it to SearchPreviews.get(context, it) }
+            WordLookup.find(context.dictionary, word, language).map { it to SearchPreviews.get(context, it) }
         }
     }
     /* A word of another language that only its Wiktionary has, as the
@@ -914,7 +914,7 @@ internal fun WordActions(
      * rows (review, 2026-11-11) */
     val wiktionary by produceState<List<VikiResult>?>(null, word, language) {
         value = if (language == "eo") emptyList()
-        else withContext(Dispatchers.IO) { WordLookup.findInWiktionary(context, word, language) }
+        else withContext(Dispatchers.IO) { WordLookup.findInWiktionary(context.dictionary, word, language) }
     }
     /* A word of Esperanto missing from the dictionary: how it may be built.
      * Not with a capital, most often a name ("Paris", "Seneca"), even if

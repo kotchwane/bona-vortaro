@@ -1136,12 +1136,12 @@ fun vikiWordsOf(
     /* Not a form Reta Vortaro has under several entries, whose sense
      * Wiktionary doesn't tell: "korveto", the ship and the bird */
     val forms = entry.title.toString().split(',').map { it.trim() }.filter { it.isNotEmpty() }
-        .filterNot { Vikivortaro.ambiguous(context, it) }
+        .filterNot { Vikivortaro.ambiguous(context.dictionary, it) }
     return languages.associate { language ->
         /* Its examples' too: "bonjour!" for "saluton!" */
         val revo = entry.translations.filter { it.language == language.code }
             .joinToString(", ") { (listOf(it.text) + it.examples.map { e -> e.text }).joinToString(", ") }
-        val words = forms.flatMap { Vikivortaro.foreignFor(context, language, it, revo) }
+        val words = forms.flatMap { Vikivortaro.foreignFor(context.dictionary, language, it, revo) }
         val searched = vikiSearch?.takeIf { s -> s.language == language.code && forms.any { it == s.esperanto } }
         language.code to (listOfNotNull(searched?.foreign) + words).distinctBy { Vikivortaro.key(it) }
     }.filterValues { it.isNotEmpty() }
@@ -1164,7 +1164,7 @@ fun vikiExamplesOf(
         listOfNotNull(example?.takeIf { it.language == "eo" }?.example)).distinct()
         .filter { it !in said }
         .mapNotNull { phrase ->
-            Vikivortaro.foreignForExample(context, language, phrase, revo).takeIf { it.isNotEmpty() }
+            Vikivortaro.foreignForExample(context.dictionary, language, phrase, revo).takeIf { it.isNotEmpty() }
                 ?.let { VikiExample(language.code, phrase, it) }
         }
 }

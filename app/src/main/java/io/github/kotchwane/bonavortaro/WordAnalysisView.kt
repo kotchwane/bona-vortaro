@@ -86,7 +86,7 @@ object WordAnalyses {
     fun forWiktionaryWord(context: Context, word: String, foreign: List<String>, discouraged: Boolean): ShownAnalysis? {
         if (discouraged)
             return null
-        val made = Vikivortaro.madeOf(context, word)
+        val made = Vikivortaro.madeOf(context.dictionary, word)
         if (made == Vikivortaro.BORROWED)
             return null
         val shown = find(context, word, needsEnding = true) ?: return null

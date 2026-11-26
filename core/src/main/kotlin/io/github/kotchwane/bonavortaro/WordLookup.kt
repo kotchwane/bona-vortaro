@@ -18,8 +18,6 @@
 
 package io.github.kotchwane.bonavortaro
 
-import android.content.Context
-import android.util.Log
 import java.io.IOException
 import java.util.Locale
 
@@ -27,7 +25,7 @@ import java.util.Locale
  * there: "arbojn" is found as "arbo", "kuris" as "kuri". */
 object WordLookup {
     private const val TAG = "bonaword"
-    internal const val MAX_ENTRIES = 4
+    const val MAX_ENTRIES = 4
 
     /* The endings of the verbs, and of the participles before their own
      * ending (-anta, -inte…) */
@@ -38,7 +36,7 @@ object WordLookup {
     /** The forms under which an Esperanto word may be in the dictionary,
      * the likeliest first: the word itself, then without the plural and
      * the accusative, then with the other endings of its root. */
-    internal fun candidates(word: String): List<String> {
+    fun candidates(word: String): List<String> {
         val forms = mutableListOf<String>()
         val lower = word.lowercase(Locale.ROOT)
         forms.add(lower)
@@ -73,11 +71,11 @@ object WordLookup {
     /** The entries of a word in the index of a language: in Esperanto,
      * those of its likeliest forms; in another language, the word as it
      * is. Disk access: not on the main thread. */
-    fun find(context: Context, word: String, language: String): List<SearchResult> {
+    fun find(dictionary: Dictionary, word: String, language: String): List<SearchResult> {
         val trie = try {
-            TrieCache.getTrie(context.dictionary, language)
+            TrieCache.getTrie(dictionary, language)
         } catch (e: IOException) {
-            Log.w(TAG, "Failed to load the index for $language")
+            warn(TAG, "Failed to load the index for $language")
             return emptyList()
         }
         val forms = if (language == "eo") candidates(word) else listOf(word.lowercase(Locale.ROOT))
@@ -92,7 +90,7 @@ object WordLookup {
         }.distinctBy { it.article to it.mark }
         /* A word of another language: its translations in the order of the
          * search, before keeping the first ones */
-        return (if (language == "eo") found else DictionarySearch.inSearchOrder(context, found, language))
+        return (if (language == "eo") found else DictionarySearch.inSearchOrder(dictionary, found, language))
             .take(MAX_ENTRIES)
     }
 
@@ -101,15 +99,15 @@ object WordLookup {
      * a translation the articles show among Reta Vortaro's (test round 10).
      * The word as a whole, case and accents aside. Disk access: not on the
      * main thread. */
-    fun findInWiktionary(context: Context, word: String, language: String): List<VikiResult> {
+    fun findInWiktionary(dictionary: Dictionary, word: String, language: String): List<VikiResult> {
         val viki = VikiLanguage.of(language) ?: return emptyList()
-        return sameWord(Vikivortaro.search(context, viki, word), word)
+        return sameWord(Vikivortaro.search(dictionary, viki, word), word)
     }
 
     /** Of the results of a search, those of the word itself, case and
      * accents aside, not the longer words it begins: "Einhergehen" finds
      * "einhergehen", not "einhergehend" */
-    internal fun sameWord(results: List<VikiResult>, word: String): List<VikiResult> {
+    fun sameWord(results: List<VikiResult>, word: String): List<VikiResult> {
         val key = Vikivortaro.key(word)
         return results.filter { Vikivortaro.key(it.word) == key }.take(MAX_ENTRIES)
     }

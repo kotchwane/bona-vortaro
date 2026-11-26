@@ -85,8 +85,8 @@ fun findRecentSearches(context: Context, entries: List<HistoryEntry>): List<Rece
             )
                 ?.let { RecentSearch(entry, FoundWord.InRevo(it)) }
                 ?: (
-                    if (entry.language == "eo") Vikivortaro.esperantoResult(context, entry.word)
-                    else VikiLanguage.of(entry.language)?.let { Vikivortaro.result(context, it, entry.word, entry.wiktionary) }
+                    if (entry.language == "eo") Vikivortaro.esperantoResult(context.dictionary, entry.word)
+                    else VikiLanguage.of(entry.language)?.let { Vikivortaro.result(context.dictionary, it, entry.word, entry.wiktionary) }
                 )?.let { RecentSearch(entry, FoundWord.InWiktionary(it)) }
         fun find(key: String): List<SearchResult> {
             val count = trie.search(key, results)
@@ -100,7 +100,7 @@ fun findRecentSearches(context: Context, entries: List<HistoryEntry>): List<Rece
             ?: found.firstOrNull { !it.isExample } ?: found.firstOrNull())
             ?.let { RecentSearch(entry, FoundWord.InRevo(it)) }
             /* A word only "Vortoj de la bona lingvo" has */
-            ?: entry.takeIf { it.language == "eo" }?.let { BonaLingvo.entry(context, it.word) }
+            ?: entry.takeIf { it.language == "eo" }?.let { BonaLingvo.entry(context.dictionary, it.word) }
                 ?.let { RecentSearch(entry, FoundWord.InBonaLingvo(it)) }
     }
 }

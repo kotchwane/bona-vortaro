@@ -26,7 +26,7 @@ import java.io.File
  * written one way in the tables (data/vikivortaro-case.tsv): the search
  * shows "kato de Schrödinger" once, not also "Kato de Schrödinger" */
 class VikivortaroCaseTest {
-    private val tables = File("src/main/assets/vikivortaro")
+    private val tables = File("../app/src/main/assets/vikivortaro")
     private val case = File("../data/vikivortaro-case.tsv").readLines()
         .filter { !it.startsWith("#") && '\t' in it }.map { it.split('\t') }.associate { it[0] to it[1] }
 

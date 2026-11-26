@@ -52,7 +52,7 @@ object SearchPreviews {
             return null
         /* A Wiktionary's words for an example Reta Vortaro doesn't
          * translate into its language, for those who read it */
-        val viki = Vikivortaro.shownLanguages(context)
+        val viki = Vikivortaro.shownLanguages(context.dictionary)
         val key = "${result.article}/${result.mark}/$language/${result.word}/$readerLanguages/${viki.map { it.code }}"
         examples.get(key)?.let { return it.example }
         val (layout, title) = layouts.get(result.article) ?: try {
@@ -68,7 +68,7 @@ object SearchPreviews {
         val entry = layout.words.firstOrNull { it.section == result.mark }
         val example = entry?.let {
             exampleOf(it, result.word, language, readerLanguages, title) { code, example ->
-                viki.firstOrNull { it.code == code }?.let { Vikivortaro.foreignForExample(context, it, example, null) }.orEmpty()
+                viki.firstOrNull { it.code == code }?.let { Vikivortaro.foreignForExample(context.dictionary, it, example, null) }.orEmpty()
             }
         }
         examples.put(key, Found(example))

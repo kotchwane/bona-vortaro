@@ -17,14 +17,6 @@
 
 package io.github.kotchwane.bonavortaro
 
-import android.content.Context
-import android.graphics.Typeface
-import android.text.SpannableStringBuilder
-import android.text.Spanned
-import android.text.style.ClickableSpan
-import android.text.style.StyleSpan
-import android.util.Log
-import android.view.View
 import java.io.IOException
 import java.util.Locale
 
@@ -113,26 +105,26 @@ object BonaLingvo {
 
     /** Reads the list ahead of the first search. Disk access: not on the
      * main thread. */
-    fun preload(context: Context) {
-        data(context)
+    fun preload(dictionary: Dictionary) {
+        data(dictionary)
     }
 
     @Synchronized
-    private fun data(context: Context): Data = data ?: load(context).let { byWord ->
+    private fun data(dictionary: Dictionary): Data = data ?: load(dictionary).let { byWord ->
         /* Each key made once, not at each comparison of the sort */
         val keyed = byWord.values.distinct().map { Vikivortaro.key(it.word) to it }.sortedBy { it.first }
         Data(byWord, keyed.map { it.first }, keyed.map { it.second })
     }.also { data = it }
 
-    private fun entries(context: Context): Map<String, BonaLingvoEntry> = data(context).byWord
+    private fun entries(dictionary: Dictionary): Map<String, BonaLingvoEntry> = data(dictionary).byWord
 
-    private fun load(context: Context): Map<String, BonaLingvoEntry> {
+    private fun load(dictionary: Dictionary): Map<String, BonaLingvoEntry> {
         val lines = try {
-            context.assets.openText("bonalingvo/bl.tsv").useLines { lines ->
+            dictionary.openText("bonalingvo/bl.tsv").useLines { lines ->
                 lines.filter { !it.startsWith("#") && it.isNotBlank() }.map { it.split('\t') }.filter { it.size >= 5 }.toList()
             }
         } catch (e: IOException) {
-            Log.w(TAG, "Failed to read the list")
+            warn(TAG, "Failed to read the list")
             return emptyMap()
         }
         /* The lines of a word follow each other, in the group's order */
@@ -159,68 +151,17 @@ object BonaLingvo {
         return found
     }
 
+    /** The entry of a word as written, without trying it in small
+     * letters: "Xyz" the name isn't the list's "xyz". Disk access: not on
+     * the main thread. */
+    fun exactEntry(dictionary: Dictionary, word: String): BonaLingvoEntry? = entries(dictionary)[word]
+
     /** The entry of a word: as written, else in small letters ("Alta
      * Adiĝo"). Disk access: not on the main thread. */
-    fun entry(context: Context, word: String): BonaLingvoEntry? {
-        val all = entries(context)
+    fun entry(dictionary: Dictionary, word: String): BonaLingvoEntry? {
+        val all = entries(dictionary)
         return all[word] ?: all[word.lowercase(Locale.ROOT)]
     }
-
-    /** For the words of an article that Reta Vortaro's remarks don't say
-     * anything of from the list, by their section: what the list says,
-     * "Laŭ Vortoj de la bona lingvo: prefere diru akvokondukilo.", the
-     * words to say links: to their article when Reta Vortaro has them, else
-     * to their search.
-     * About 1,750 of its words have such a remark already ("Laŭ BL…"). Disk
-     * access: not on the main thread. */
-    fun remarks(context: Context, layout: ArticleLayout, file: String?): Map<Int, CharSequence> {
-        val index = try {
-            TrieCache.getTrie(context.dictionary, "eo")
-        } catch (e: IOException) {
-            null
-        }
-        return layout.words.mapNotNull { word ->
-            if (word.blocks.any { it is ContentBlock.Note && (it.text.contains("bona lingvo", ignoreCase = true) || it.text.contains("BL:")) })
-                return@mapNotNull null
-            /* Each of its headwords: "faraĉi, fuŝfari" */
-            val headwords = word.title.toString().split(",").map { it.trim() }.filter { it.isNotEmpty() }
-            /* As written: "Xyz" the name isn't the list's "xyz" */
-            val found = headwords.mapNotNull { headword ->
-                entries(context)[headword]?.takeIf { it.word == headword }?.let { entry ->
-                    /* Of a word that heads several articles, what is about this one */
-                    val here = entry.simplifications.filter { it.article == null || it.article == file }
-                    if (here.isEmpty()) null else headword to BonaLingvoEntry(entry.word, entry.context, here)
-                }
-            }
-            if (found.isEmpty())
-                null
-            else
-                word.section to SpannableStringBuilder().apply {
-                    append(credit(context))
-                    /* The list named once; when the word has several
-                     * headwords, what it says of each on its own line */
-                    if (headwords.size > 1) {
-                        append(":")
-                        for ((words, entry, extras) in merged(found)) {
-                            append("\n" + words.joinToString(", ") { "„$it“" })
-                            append(remark(context, entry, index, extras))
-                        }
-                    } else
-                        append(remark(context, found[0].second, index))
-                }
-        }.toMap()
-    }
-
-    /* "Laŭ Vortoj de la bona lingvo" */
-    private fun credit(context: Context): CharSequence =
-        SpannableStringBuilder().apply {
-            val according = context.getString(R.string.bl_according, "\u0000")
-            append(according.substringBefore('\u0000'))
-            val name = context.getString(R.string.bl_name)
-            append(name)
-            setSpan(StyleSpan(Typeface.ITALIC), length - name.length, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-            append(according.substringAfter('\u0000'))
-        }
 
     /* A proposed word without what the list says of it in brackets:
      * "(kristana) monaĥestro" → "monaĥestro" */
@@ -228,106 +169,12 @@ object BonaLingvo {
     private val BRACKETS = Regex("\\([^)]*\\)")
     private val SPACES = Regex("\\s+")
 
-    /** Opens the search on a word that Reta Vortaro doesn't have */
-    private class SearchSpan(private val word: String) : ClickableSpan() {
-        override fun onClick(view: View) = Screens.searchFor(view.context, word)
-    }
-
-    /* The headwords of a card whose advice is nearly the same, as for the
-     * spellings of a word, on one line: their shared words to say once, then
-     * those of each one alone. "dizajno", "dezajno": "fasono, aspekto…; por
-     * „dezajno“ ankaŭ modelo". Only advice without contexts, which then says
-     * nothing more than the separate lines did; any other on its own line */
-    private fun merged(found: List<Pair<String, BonaLingvoEntry>>): List<Triple<List<String>, BonaLingvoEntry, List<Pair<String, List<String>>>>> {
-        val lines = mutableListOf<MutableList<Pair<String, BonaLingvoEntry>>>()
-        val plain = { entry: BonaLingvoEntry -> entry.context.isEmpty() && entry.preferred.all { it.context.isEmpty() } }
-        val words = { entry: BonaLingvoEntry -> entry.preferred.map { it.word } }
-        for (headword in found) {
-            val (_, entry) = headword
-            val line = if (!plain(entry)) null else lines.firstOrNull { line ->
-                val first = line[0].second
-                plain(first) && first.discouraged == entry.discouraged &&
-                    (words(first).toSet() intersect words(entry).toSet()).size * 2 >= (words(first) + words(entry)).toSet().size
-            }
-            if (line != null) line.add(headword) else lines.add(mutableListOf(headword))
-        }
-        return lines.map { line ->
-            if (line.size == 1)
-                return@map Triple(listOf(line[0].first), line[0].second, emptyList())
-            val shared = line.map { words(it.second).toSet() }.reduce { a, b -> a intersect b }
-            val first = line[0].second
-            val entry = BonaLingvoEntry(first.word, first.context, first.simplifications.filter {
-                it.discouraged != first.discouraged || it.word in shared
-            })
-            val extras = line.map { (headword, entry) -> headword to words(entry).filter { it !in shared } }
-                .filter { it.second.isNotEmpty() }
-            Triple(line.map { it.first }, entry, extras)
-        }
-    }
-
-    /* " (en la senco de …): prefere diru akvokondukilo." With [extras], the
-     * words to say for one headword only: "; por „dezajno“ ankaŭ modelo" */
-    private fun remark(
-        context: Context,
-        entry: BonaLingvoEntry,
-        index: Trie?,
-        extras: List<Pair<String, List<String>>> = emptyList(),
-    ): CharSequence =
-        SpannableStringBuilder().apply {
-            if (entry.context.isNotEmpty())
-                append(" ${entry.context}")
-            append(": ")
-            append(context.getString(if (entry.discouraged) R.string.bl_say_instead else R.string.bl_also_say))
-            append(" ")
-            entry.groups.forEachIndexed { group, (words, wordsContext) ->
-                if (group > 0)
-                    append("; ")
-                words.forEachIndexed { number, word ->
-                    if (number > 0)
-                        append(", ")
-                    appendWord(word, index)
-                }
-                if (wordsContext.isNotEmpty())
-                    append(" $wordsContext")
-            }
-            for ((headword, words) in extras) {
-                append("; ")
-                append(context.getString(R.string.bl_also_for, headword))
-                append(" ")
-                words.forEachIndexed { number, word ->
-                    if (number > 0)
-                        append(", ")
-                    appendWord(word, index)
-                }
-            }
-            append(".")
-        }
-
-    /* A word to say, as a link: to the word itself when Reta Vortaro has
-     * it, else to its search */
-    private fun SpannableStringBuilder.appendWord(word: String, index: Trie?) {
-        val start = length
-        append(word)
-        /* A link, to the word itself when Reta Vortaro has it,
-         * else to its search: what the list says of it, and how
-         * it is built; what is in brackets is said of it, not
-         * part of it: "(kristana) monaĥestro" */
-        val bare = withoutBrackets(word)
-        val at = word.indexOf(bare).takeIf { bare.isNotEmpty() && it >= 0 }
-        val found = index?.let { index -> Vikivortaro.revoEsperanto(index, bare) }
-        val link = if (found != null) ReferenceSpan(found.article, found.mark) else SearchSpan(bare.ifEmpty { word })
-        if (at != null)
-            setSpan(link, start + at, start + at + bare.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-        else
-            setSpan(link, start, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-    }
-
     /** The words of the list starting with the query that neither Reta
      * Vortaro nor Vikivortaro has (their rows say what the list says of
      * theirs), in the order of the search in Esperanto. Disk access: not on
      * the main thread. */
-    fun search(context: Context, query: String, index: Trie, stopped: () -> Boolean = { false }): List<BonaLingvoEntry> {
-        val data = data(context)
+    fun search(dictionary: Dictionary, query: String, index: Trie, stopped: () -> Boolean = { false }): List<BonaLingvoEntry> {
+        val data = data(dictionary)
         val typed = query.lowercase(Locale.ROOT).trim()
         val prefix = Vikivortaro.key(typed)
         if (prefix.isEmpty())
@@ -352,16 +199,16 @@ object BonaLingvo {
      * list as its own word: the words it is proposed instead of, each with
      * its entry in Reta Vortaro if it has one; empty for any other word.
      * Disk access: not on the main thread. */
-    fun proposing(context: Context, word: String, index: Trie): List<Pair<BonaLingvoEntry, SearchResult?>> {
+    fun proposing(dictionary: Dictionary, word: String, index: Trie): List<Pair<BonaLingvoEntry, SearchResult?>> {
         /* "de (": not a word, though the list proposes "de" */
         if ('(' in word || ')' in word)
             return emptyList()
-        val by = data(context).byPreferred[Vikivortaro.key(word)] ?: return emptyList()
+        val by = data(dictionary).byPreferred[Vikivortaro.key(word)] ?: return emptyList()
         /* As the list writes it: "ambau" typed is its "ambaŭ", which Reta
          * Vortaro has; not a word only the list proposes */
         val written = proposedWord(by, word)
-        if (entry(context, written) != null || Vikivortaro.revoEsperanto(index, written) != null ||
-            Vikivortaro.esperantoResult(context, written) != null || Vikivortaro.anyForeignOf(context, written))
+        if (entry(dictionary, written) != null || Vikivortaro.revoEsperanto(index, written) != null ||
+            Vikivortaro.esperantoResult(dictionary, written) != null || Vikivortaro.anyForeignOf(dictionary, written))
             return emptyList()
         return by.map { it to Vikivortaro.revoEsperanto(index, it.word) }
     }
@@ -374,12 +221,12 @@ object BonaLingvo {
 
     /** The entry of a word, if the group advises against it. Disk access:
      * not on the main thread. */
-    fun discouraged(context: Context, word: String): BonaLingvoEntry? = entry(context, word)?.takeIf { it.discouragedEverywhere }
+    fun discouraged(dictionary: Dictionary, word: String): BonaLingvoEntry? = entry(dictionary, word)?.takeIf { it.discouragedEverywhere }
 
     /** The same for a translation from Wiktionary: also when the group
      * advises against the word in some senses only, if the translation is
      * of one of them ([VikiResult.advised]): "glitch → cimo" */
-    fun discouraged(context: Context, result: VikiResult): BonaLingvoEntry? =
+    fun discouraged(dictionary: Dictionary, result: VikiResult): BonaLingvoEntry? =
         /* As written: "Haŭso", a Hausa, isn't haŭso, a boom (test round 10) */
-        entries(context)[result.esperanto]?.takeIf { it.discouragedEverywhere || (it.discouraged && result.advised) }
+        entries(dictionary)[result.esperanto]?.takeIf { it.discouragedEverywhere || (it.discouraged && result.advised) }
 }
