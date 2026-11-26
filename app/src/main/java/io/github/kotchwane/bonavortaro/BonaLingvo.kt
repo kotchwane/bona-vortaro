@@ -175,7 +175,7 @@ object BonaLingvo {
      * access: not on the main thread. */
     fun remarks(context: Context, layout: ArticleLayout, file: String?): Map<Int, CharSequence> {
         val index = try {
-            TrieCache.getTrie(context, "eo")
+            TrieCache.getTrie(context.dictionary, "eo")
         } catch (e: IOException) {
             null
         }

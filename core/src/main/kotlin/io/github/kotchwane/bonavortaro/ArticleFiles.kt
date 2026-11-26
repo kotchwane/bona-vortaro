@@ -17,7 +17,6 @@
 
 package io.github.kotchwane.bonavortaro
 
-import android.content.Context
 import java.io.IOException
 import java.io.InputStream
 import org.tukaani.xz.XZInputStream
@@ -65,9 +64,9 @@ object ArticleFiles {
     fun block(input: InputStream): Block = parseBlock(XZInputStream(input.buffered()).use { it.readBytes() })
 
     @Throws(IOException::class)
-    private fun block(context: Context, file: Int): Block {
+    private fun block(assets: Assets, file: Int): Block {
         cached?.let { if (it.number == file) return it.block }
-        val block = context.assets.open(fileName(file)).use { block(it) }
+        val block = assets.open(fileName(file)).use { block(it) }
         cached = Cached(file, block)
         return block
     }
@@ -75,8 +74,8 @@ object ArticleFiles {
     /** The article n. Disk access, but not for an article of the file of
      * the article read before. */
     @Throws(IOException::class)
-    fun article(context: Context, number: Int): ArticleData {
-        val block = block(context, number / PER_FILE)
+    fun article(assets: Assets, number: Int): ArticleData {
+        val block = block(assets, number / PER_FILE)
         val at = number % PER_FILE
         if (at >= block.count)
             throw IOException("No article $number")
@@ -86,11 +85,11 @@ object ArticleFiles {
     /** The number of articles: the files before the last one are full.
      * Disk access. */
     @Throws(IOException::class)
-    fun count(context: Context): Int {
-        val files = context.assets.list("articles")?.count { it.startsWith("articles-") && it.endsWith(".xz") } ?: 0
+    fun count(assets: Assets): Int {
+        val files = assets.list("articles").count { it.startsWith("articles-") && it.endsWith(".xz") }
         if (files == 0)
             return 0
-        return (files - 1) * PER_FILE + block(context, files - 1).count
+        return (files - 1) * PER_FILE + block(assets, files - 1).count
     }
 
     /** Reads the numbers of the data */

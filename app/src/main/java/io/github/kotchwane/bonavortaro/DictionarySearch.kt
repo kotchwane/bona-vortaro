@@ -253,7 +253,7 @@ object DictionarySearch {
         for ((index, language) in languages.withIndex()) {
             val filter = searchFilter(query, language)
             val trie = try {
-                TrieCache.getTrie(context, language)
+                TrieCache.getTrie(context.dictionary, language)
             } catch (e: IOException) {
                 /* Skip the language instead of crashing, in case it has
                  * disappeared in an update of the dictionary data */
@@ -509,7 +509,7 @@ object DictionarySearch {
         val top = ordered.firstOrNull { esperanto[it] != null }
         val topWord = top?.let { esperanto[it] }
         if (topWord != null && ' ' !in foreign.trim() && '(' !in foreign && '\'' !in foreign) {
-            val frequency = { result: SearchResult -> esperanto[result]?.let { Frequency.of(context, it) } ?: 0f }
+            val frequency = { result: SearchResult -> esperanto[result]?.let { Frequency.of(context.dictionary, it) } ?: 0f }
             val best = ordered.filter { esperanto[it] != null }.maxByOrNull(frequency)
             val bestWord = best?.let { esperanto[it] }
             if (best != null && best !== top && bestWord != null &&
@@ -538,12 +538,12 @@ object DictionarySearch {
         ordered.firstOrNull { esperanto[it] != null }?.let { first ->
             val entry = esperanto[first]?.let { BonaLingvo.entry(context, it) }?.takeIf { !it.discouraged } ?: return@let
             val simpler = proposedIn(entry, first) ?: return@let
-            val frequency = { result: SearchResult -> esperanto[result]?.let { Frequency.of(context, it) } ?: 0f }
+            val frequency = { result: SearchResult -> esperanto[result]?.let { Frequency.of(context.dictionary, it) } ?: 0f }
             ordered.remove(simpler)
             val at = ordered.indexOf(first)
             ordered.add(if (frequency(simpler) >= SIMPLER_USED * frequency(first)) at else at + 1, simpler)
         }
-        Frequency.preferred(context, language, foreign)?.let { word ->
+        Frequency.preferred(context.dictionary, language, foreign)?.let { word ->
             ordered.firstOrNull { esperanto[it] == word }?.let { ordered.remove(it); ordered.add(0, it) }
         }
         return ordered + lesser

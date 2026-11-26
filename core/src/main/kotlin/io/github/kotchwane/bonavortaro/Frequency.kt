@@ -17,8 +17,6 @@
 
 package io.github.kotchwane.bonavortaro
 
-import android.content.Context
-import android.util.Log
 import java.io.IOException
 import java.text.Normalizer
 import java.util.Locale
@@ -38,9 +36,9 @@ object Frequency {
 
     /** Reads the frequencies ahead of the first search. Disk access: not on
      * the main thread. */
-    fun preload(context: Context) {
-        data(context)
-        preferred(context)
+    fun preload(assets: Assets) {
+        data(assets)
+        preferred(assets)
     }
 
     @Volatile private var preferred: Map<String, String>? = null
@@ -48,29 +46,29 @@ object Frequency {
     /* The hand-made exceptions, assets/frequency/preferred.tsv, by language
      * and word as searched, in lower case */
     @Synchronized
-    private fun preferred(context: Context): Map<String, String> = preferred ?: try {
-        context.assets.openText("frequency/preferred.tsv").useLines { lines ->
+    private fun preferred(assets: Assets): Map<String, String> = preferred ?: try {
+        assets.openText("frequency/preferred.tsv").useLines { lines ->
             lines.filter { !it.startsWith("#") }
                 .mapNotNull { line -> line.split('\t').takeIf { it.size == 3 }?.let { "${it[0]}\t${it[1].lowercase(Locale.ROOT)}" to it[2] } }
                 .toMap()
         }
     } catch (e: IOException) {
-        Log.w(TAG, "Failed to read the preferred words")
+        warn(TAG, "Failed to read the preferred words")
         emptyMap()
     }.also { preferred = it }
 
     /** The Esperanto word that comes first for a word of [language], where
      * the order by frequency puts a worse one first ("aus": el, not de), or
      * null. Disk access, the first time. */
-    fun preferred(context: Context, language: String, word: String): String? =
-        preferred(context)["$language\t${word.trim().lowercase(Locale.ROOT)}"]
+    fun preferred(assets: Assets, language: String, word: String): String? =
+        preferred(assets)["$language\t${word.trim().lowercase(Locale.ROOT)}"]
 
     @Synchronized
-    private fun data(context: Context): Map<String, Float> = data ?: try {
+    private fun data(assets: Assets): Map<String, Float> = data ?: try {
         /* Line by line, without lists: 30,000 lines, read before the
          * first search's order */
         val found = HashMap<String, Float>(40_000)
-        context.assets.openText("frequency/leipzig.tsv").useLines { lines ->
+        assets.openText("frequency/leipzig.tsv").useLines { lines ->
             for (line in lines) {
                 if (line.startsWith("#")) continue
                 val tab = line.indexOf('\t')
@@ -80,14 +78,14 @@ object Frequency {
         }
         found
     } catch (e: IOException) {
-        Log.w(TAG, "Failed to read the frequencies")
+        warn(TAG, "Failed to read the frequencies")
         emptyMap()
     }.also { data = it }
 
     /** How often a word is used, per million words; 0 for a word of several
      * words, or one the corpus doesn't have. Disk access, the first time. */
-    fun of(context: Context, word: String): Float =
-        if (' ' in word.trim()) 0f else data(context)[word.trim().lowercase(Locale.ROOT)] ?: 0f
+    fun of(assets: Assets, word: String): Float =
+        if (' ' in word.trim()) 0f else data(assets)[word.trim().lowercase(Locale.ROOT)] ?: 0f
 
     /** Whether an Esperanto word looks like the word it translates, as
      * "agrabla" like "agréable", "Moldavio" like "Moldavie": the likely

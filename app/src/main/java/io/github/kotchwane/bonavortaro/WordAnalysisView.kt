@@ -122,7 +122,7 @@ object WordAnalyses {
 
     private fun index(context: Context): IndexEntries? = entries ?: try {
         val levels = OfficialLists.articleLevels(OfficialLists.get(context))
-        IndexEntries(TrieCache.getTrie(context, "eo")) { levels[it] }.also { entries = it }
+        IndexEntries(TrieCache.getTrie(context.dictionary, "eo")) { levels[it] }.also { entries = it }
     } catch (e: IOException) {
         Log.w(TAG, "Failed to load the index of Esperanto")
         null
@@ -130,13 +130,14 @@ object WordAnalyses {
 
     private fun shownPieces(context: Context, index: IndexEntries, analysis: WordAnalysis) =
         analysis.pieces.mapNotNull { piece ->
+            val entry = piece.entry
             when {
-                piece.entry != null -> index.result(piece.entry)?.let {
+                entry != null -> index.result(entry)?.let {
                     /* A suffix by its word, like "ulo", even when that word
                      * says nothing on its own (ejo) or only by the suffix
                      * (igi): the word as label, the suffix's definition */
                     val label = SUFFIX_WORDS[piece.text]?.takeIf { word -> index.result(word) != null }
-                    ShownPiece(label ?: piece.entry, it, SearchPreviews.get(context, it)?.definition)
+                    ShownPiece(label ?: entry, it, SearchPreviews.get(context, it)?.definition)
                 }
                 piece.kind == WordPiece.Kind.ENDING && piece.text in VERB_ENDINGS ->
                     ShownPiece("-${piece.text}", null, null, ending = piece.text)

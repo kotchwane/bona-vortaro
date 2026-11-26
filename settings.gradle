@@ -1,1 +1,4 @@
 include ':app'
+/* The dictionary's data and search, without Android: used by the app, and
+ * by the tools that export it (the website) */
+include ':core'

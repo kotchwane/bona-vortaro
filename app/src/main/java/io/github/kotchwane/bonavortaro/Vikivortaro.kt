@@ -306,7 +306,7 @@ object Vikivortaro {
         val spelled = germanSpelled(data, query, start until end)
 
         val (esperanto, foreign) = try {
-            TrieCache.getTrie(context, "eo") to TrieCache.getTrie(context, language.code)
+            TrieCache.getTrie(context.dictionary, "eo") to TrieCache.getTrie(context.dictionary, language.code)
         } catch (e: IOException) {
             return emptyList()
         }
@@ -392,7 +392,7 @@ object Vikivortaro {
         if (prefix.isEmpty())
             return emptyList()
         val esperanto = try {
-            TrieCache.getTrie(context, "eo")
+            TrieCache.getTrie(context.dictionary, "eo")
         } catch (e: IOException) {
             return emptyList()
         }
@@ -421,7 +421,7 @@ object Vikivortaro {
             val (language, data) = languageOf(languages, word)
             val foreign = foreignIndex.getOrPut(language.code) {
                 try {
-                    TrieCache.getTrie(context, language.code)
+                    TrieCache.getTrie(context.dictionary, language.code)
                 } catch (e: IOException) {
                     null
                 }
@@ -440,7 +440,7 @@ object Vikivortaro {
     fun onlyInWiktionary(context: Context, word: String): VikiResult? {
         val result = esperantoResult(context, word) ?: return null
         val esperanto = try {
-            TrieCache.getTrie(context, "eo")
+            TrieCache.getTrie(context.dictionary, "eo")
         } catch (e: IOException) {
             return null
         }
@@ -644,7 +644,7 @@ object Vikivortaro {
         if (i == data.keys.size || data.keys[i] != key)
             return null
         val (esperanto, foreignIndex) = try {
-            TrieCache.getTrie(context, "eo") to TrieCache.getTrie(context, language.code)
+            TrieCache.getTrie(context.dictionary, "eo") to TrieCache.getTrie(context.dictionary, language.code)
         } catch (e: IOException) {
             return null
         }
@@ -738,7 +738,7 @@ object Vikivortaro {
      * Wiktionary words then go on none of them. Disk access. */
     fun ambiguous(context: Context, word: String): Boolean {
         val index = try {
-            TrieCache.getTrie(context, "eo")
+            TrieCache.getTrie(context.dictionary, "eo")
         } catch (e: IOException) {
             return true
         }
@@ -846,7 +846,7 @@ object Vikivortaro {
             word.substring(1)
         val foreign = data.foreignOf[other] ?: return emptyList()
         val (esperanto, foreignIndex) = try {
-            TrieCache.getTrie(context, "eo") to TrieCache.getTrie(context, language.code)
+            TrieCache.getTrie(context.dictionary, "eo") to TrieCache.getTrie(context.dictionary, language.code)
         } catch (e: IOException) {
             return emptyList()
         }

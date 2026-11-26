@@ -32,7 +32,7 @@ class TriePatternTest {
 
     @Before
     fun load() {
-        val file = File("src/main/assets/indices/index-eo.bin")
+        val file = File("../app/src/main/assets/indices/index-eo.bin")
         assumeTrue("The dictionary hasn't been built", file.exists())
         trie = file.inputStream().use { Trie(it) }
     }
@@ -94,7 +94,7 @@ class TriePatternTest {
 
     @Test
     fun germanIsFoundWithoutItsUmlautsNorSharpS() {
-        val file = File("src/main/assets/indices/index-de.bin")
+        val file = File("../app/src/main/assets/indices/index-de.bin")
         assumeTrue("the dictionary isn't built", file.exists())
         val trie = file.inputStream().use { Trie(it) }
         fun results(typed: String): List<SearchResult> {

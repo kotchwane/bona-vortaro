@@ -1,0 +1,25 @@
+/* The dictionary's data and search, in plain Kotlin: no Android, so that
+ * the app and the tools of the website use the same code. Kept free of
+ * Android to become Kotlin Multiplatform for iOS one day. */
+apply plugin: 'org.jetbrains.kotlin.jvm'
+
+/* The app's Java version (Java 11 bytecode, AGP's default), without a
+ * toolchain: one would make F-Droid's build download a JDK */
+java {
+    sourceCompatibility = JavaVersion.VERSION_11
+    targetCompatibility = JavaVersion.VERSION_11
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_11
+    }
+}
+
+dependencies {
+    /* Reads the articles and the text files, compressed with xz (0BSD):
+     * the app's version */
+    implementation 'org.tukaani:xz:1.10'
+
+    testImplementation 'junit:junit:4.13.2'
+}

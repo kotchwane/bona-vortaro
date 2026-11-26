@@ -604,7 +604,7 @@ private class PageSources(
         fun read(context: Context, word: String): PageSources {
             val advice = BonaLingvo.entry(context, word)
             val index = try {
-                TrieCache.getTrie(context, "eo")
+                TrieCache.getTrie(context.dictionary, "eo")
             } catch (e: IOException) {
                 null
             }

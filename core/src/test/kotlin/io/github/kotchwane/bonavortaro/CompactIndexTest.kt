@@ -30,7 +30,7 @@ import kotlin.random.Random
  * prevodb-build/raw-indices: byte for byte, and so the same results for
  * any search */
 class CompactIndexTest {
-    private val compact = File("src/main/assets/indices")
+    private val compact = File("../app/src/main/assets/indices")
     private val raw = File("../prevodb-build/raw-indices")
 
     private fun pairs(): List<Pair<File, File>> {

@@ -67,7 +67,7 @@ fun findRecentSearches(context: Context, entries: List<HistoryEntry>): List<Rece
 
     return entries.mapNotNull { entry ->
         val trie = try {
-            TrieCache.getTrie(context, entry.language)
+            TrieCache.getTrie(context.dictionary, entry.language)
         } catch (e: IOException) {
             Log.w(TAG, "Failed to load the index for ${entry.language}")
             return@mapNotNull null
@@ -77,7 +77,7 @@ fun findRecentSearches(context: Context, entries: List<HistoryEntry>): List<Rece
             return@mapNotNull Vikivortaro.revoEntry(
                 trie, entry.word, esperanto = entry.language == "eo", language = VikiLanguage.of(entry.language) ?: VikiLanguage.FRENCH,
                 esperantoIndex = try {
-                    TrieCache.getTrie(context, "eo")
+                    TrieCache.getTrie(context.dictionary, "eo")
                 } catch (e: IOException) {
                     null
                 },

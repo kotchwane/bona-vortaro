@@ -17,22 +17,23 @@
 
 package io.github.kotchwane.bonavortaro
 
+import android.content.Context
 import android.content.res.AssetManager
-import org.tukaani.xz.XZInputStream
 import java.io.BufferedReader
 import java.io.IOException
+import java.io.InputStream
+
+/** The dictionary's files for the core: the app's assets */
+class AndroidAssets(private val assets: AssetManager) : Assets {
+    override fun open(path: String): InputStream = assets.open(path)
+
+    override fun list(folder: String): List<String> = assets.list(folder)?.toList().orEmpty()
+}
+
+/** The dictionary's files of the app, for the core's functions */
+val Context.dictionary: Assets get() = AndroidAssets(assets)
 
 /** Opens a text file of the assets, [path] as in the sources
- * ("vikivortaro/eo-eo.tsv"): the build stores each compressed with xz, as
- * "<path>.xz", and leaves the text out (app/build.gradle,
- * CompressTextAssets). */
+ * ("vikivortaro/eo-eo.tsv"): see [Assets.openText] */
 @Throws(IOException::class)
-fun AssetManager.openText(path: String): BufferedReader {
-    val input = open("$path.xz")
-    return try {
-        XZInputStream(input.buffered()).bufferedReader()
-    } catch (e: IOException) {
-        input.close()
-        throw e
-    }
-}
+fun AssetManager.openText(path: String): BufferedReader = AndroidAssets(this).openText(path)

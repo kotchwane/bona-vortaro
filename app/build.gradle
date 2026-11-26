@@ -86,6 +86,8 @@ android {
 }
 
 dependencies {
+    /* The dictionary's data and search, shared with the tools of the website */
+    implementation project(':core')
     /* Reads the articles, compressed with xz (0BSD); the same version
      * compresses them, in the build script */
     implementation 'org.tukaani:xz:1.10'

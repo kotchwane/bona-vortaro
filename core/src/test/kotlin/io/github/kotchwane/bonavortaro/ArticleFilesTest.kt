@@ -29,7 +29,7 @@ import java.io.IOException
  * wrote them before: scripts/generate-dictionary.sh also writes them in
  * the old format into prevodb-build/raw-articles */
 class ArticleFilesTest {
-    private val compact = File("src/main/assets/articles")
+    private val compact = File("../app/src/main/assets/articles")
     private val raw = File("../prevodb-build/raw-articles")
 
     /** The articles of the old format, 16 to a file: each its length (4

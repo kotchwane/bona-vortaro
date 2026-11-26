@@ -18,7 +18,6 @@
 
 package io.github.kotchwane.bonavortaro
 
-import android.content.Context
 import java.io.IOException
 
 /** The indices loaded, the last five languages used */
@@ -30,13 +29,13 @@ object TrieCache {
 
     @JvmStatic
     @Throws(IOException::class)
-    fun getTrie(context: Context, language: String): Trie {
+    fun getTrie(assets: Assets, language: String): Trie {
         synchronized(entries) {
             val at = entries.indexOfFirst { it.first == language }
             val entry = if (at >= 0)
                 entries.removeAt(at)
             else {
-                val trie = context.assets.open("indices/index-$language.bin").use { Trie(it) }
+                val trie = assets.open("indices/index-$language.bin").use { Trie(it) }
                 if (entries.size >= CACHE_LENGTH)
                     entries.removeLast()
                 language to trie

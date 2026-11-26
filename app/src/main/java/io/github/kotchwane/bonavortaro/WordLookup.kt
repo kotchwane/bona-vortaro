@@ -75,7 +75,7 @@ object WordLookup {
      * is. Disk access: not on the main thread. */
     fun find(context: Context, word: String, language: String): List<SearchResult> {
         val trie = try {
-            TrieCache.getTrie(context, language)
+            TrieCache.getTrie(context.dictionary, language)
         } catch (e: IOException) {
             Log.w(TAG, "Failed to load the index for $language")
             return emptyList()

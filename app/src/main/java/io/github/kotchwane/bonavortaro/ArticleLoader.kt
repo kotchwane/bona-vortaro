@@ -239,7 +239,7 @@ object ArticleLoader {
          * the settings say */
         sources: Boolean? = null,
     ): Article {
-        val data = ArticleFiles.article(context, articleNumber)
+        val data = ArticleFiles.article(context.dictionary, articleNumber)
         val reader = SpanReader(
             articleNumber, onShowSection, quoteColor,
             fieldCodes(context), sources ?: BonaSettings.getShowSources(context),
