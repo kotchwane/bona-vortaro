@@ -1,0 +1,106 @@
+/* Bona vortaro's website: the colours of the app ("papero", "stelnokto") */
+:root {
+  --fono: #f4edde;
+  --karto: #fffaef;
+  --teksto: #2b2418;
+  --pala: #6e5f49;
+  --ligilo: #1f5132;
+  --akcento: #8a4b2a;
+  --linio: #d9cdb4;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fono: #0c1834;
+    --karto: #101e3e;
+    --teksto: #ede6d6;
+    --pala: #afbbc8;
+    --ligilo: #8fd19e;
+    --akcento: #e2b07a;
+    --linio: #2c3a5c;
+  }
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--fono);
+  color: var(--teksto);
+  font: 17px/1.55 system-ui, sans-serif;
+}
+a { color: var(--ligilo); }
+header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--linio);
+}
+header .nomo { font-weight: 700; font-size: 1.2em; text-decoration: none; }
+header form { display: flex; flex-wrap: wrap; gap: 8px; flex: 1 1 280px; min-width: 0; }
+header input[type=search] { flex: 1 1 160px; min-width: 0; }
+header select { flex: 1 1 0; min-width: 0; max-width: 12em; }
+/* On a phone: the word on its own line, the language and the button under it */
+@media (max-width: 560px) {
+  header input[type=search] { flex-basis: 100%; }
+}
+input, select, button {
+  font: inherit;
+  padding: 6px 10px;
+  border: 1px solid var(--linio);
+  border-radius: 8px;
+  background: var(--karto);
+  color: var(--teksto);
+}
+button { cursor: pointer; }
+main { max-width: 760px; margin: 0 auto; padding: 16px; }
+
+/* The articles */
+h1 { font-size: 1.6em; margin: 8px 0 16px; }
+article section, article details {
+  background: var(--karto);
+  border: 1px solid var(--linio);
+  border-radius: 12px;
+  padding: 12px 16px;
+  margin: 0 0 12px;
+}
+article section:target, article details:target { outline: 2px solid var(--akcento); }
+article h2 { font-size: 1.25em; margin: 0 0 8px; }
+.enhavo { white-space: pre-line; overflow-wrap: anywhere; }
+.fako, .gram { color: var(--pala); font-variant: small-caps; }
+.ref-tipo { color: var(--pala); }
+abbr { text-decoration: none; color: var(--pala); }
+.ekz { display: block; margin: 4px 0 4px 16px; }
+.fonto { font-style: normal; font-size: 0.85em; color: var(--pala); }
+a.fonto { text-decoration-color: var(--linio); }
+.mis { font-style: italic; }
+i .mis, .ekz .mis { font-style: normal; }
+.rim { display: block; margin: 8px 0; padding-left: 12px; border-left: 3px solid var(--linio); }
+.tradukoj { background: none !important; border: none !important; padding: 0 !important; }
+.tradukoj .ekz { display: inline; margin: 0; font-style: italic; }
+summary { cursor: pointer; font-weight: 600; }
+.deveno { color: var(--pala); font-size: 0.85em; }
+
+/* The search */
+.lingvoj { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; padding: 0; list-style: none; }
+.lingvoj a, .lingvoj strong {
+  display: inline-block;
+  padding: 2px 12px;
+  border: 1px solid var(--linio);
+  border-radius: 999px;
+  text-decoration: none;
+}
+.lingvoj strong { background: var(--karto); border-color: var(--akcento); }
+.rezultoj { list-style: none; margin: 0; padding: 0; }
+.rezultoj li {
+  background: var(--karto);
+  border: 1px solid var(--linio);
+  border-radius: 12px;
+  margin: 0 0 8px;
+}
+.rezultoj a { display: block; padding: 10px 16px; text-decoration: none; color: inherit; }
+.rezultoj .vorto { color: var(--ligilo); font-weight: 600; }
+.rezultoj .difino { display: block; color: var(--pala); font-size: 0.92em; }
+.rezultoj .ekzemplo { font-style: italic; }
+.averto { color: var(--pala); }

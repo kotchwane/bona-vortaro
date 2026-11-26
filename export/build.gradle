@@ -1,0 +1,31 @@
+/* The website's export: the articles as HTML pages and the search index
+ * as SQL for MariaDB, made from the dictionary's files with the core.
+ * Run at build time on a computer: ./gradlew :export:run --args="<folder>" */
+apply plugin: 'org.jetbrains.kotlin.jvm'
+apply plugin: 'application'
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_11
+    targetCompatibility = JavaVersion.VERSION_11
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_11
+    }
+}
+
+application {
+    mainClass = 'io.github.kotchwane.bonavortaro.export.ExportKt'
+}
+
+/* Relative paths given to it are from the repository's root */
+tasks.named('run') {
+    workingDir = rootProject.projectDir
+}
+
+dependencies {
+    implementation project(':core')
+
+    testImplementation 'junit:junit:4.13.2'
+}
