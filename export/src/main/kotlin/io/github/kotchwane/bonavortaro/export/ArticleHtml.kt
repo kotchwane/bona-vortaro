@@ -20,6 +20,7 @@ package io.github.kotchwane.bonavortaro.export
 import io.github.kotchwane.bonavortaro.ArticleData
 import io.github.kotchwane.bonavortaro.SectionData
 import io.github.kotchwane.bonavortaro.TextData
+import java.util.Locale
 
 /* The types of the spans, as prevodb writes them (ArticleLoader's SPAN_*) */
 internal object Span {
@@ -61,6 +62,8 @@ class Links(
     private val sources: List<String>,
     /** The codes of assets/fields.txt, from 1 */
     private val fields: List<String>,
+    /** The fields that have an icon (the app's), in fakoj/<code>.png */
+    private val icons: Set<String> = emptySet(),
 ) {
     fun file(article: Int): String? = files.getOrNull(article)
 
@@ -70,6 +73,8 @@ class Links(
     fun source(number: Int): String? = sources.getOrNull(number - 1)
 
     fun field(number: Int): String? = fields.getOrNull(number - 1)
+
+    fun hasIcon(code: String): Boolean = code in icons
 }
 
 
@@ -98,7 +103,13 @@ private val LINK_KINDS = listOf(
  * app, the symbol of a type of link is shown as its word ("↘" partoj), and
  * the ";" after an example is left out: each example is a block.
  */
-fun textHtml(data: TextData, links: Links, article: Int): String {
+fun textHtml(
+    data: TextData,
+    links: Links,
+    article: Int,
+    /** The way to the site's root, for the icons of the fields */
+    root: String = "../",
+): String {
     class Tag(val start: Int, val end: Int, val open: String, val close: String)
 
     val text = data.text
@@ -118,7 +129,15 @@ fun textHtml(data: TextData, links: Links, article: Int): String {
             Span.BOLD -> tag("<b>", "</b>")
             Span.NOTE -> tag("<span class=\"rim\">", "</span>")
             Span.GRAMMAR -> tag("<span class=\"gram\">", "</span>")
-            Span.FIELD -> tag("<span class=\"fako\"${links.field(span.data1)?.let { " data-fako=\"${escapeHtml(it)}\"" }.orEmpty()}>", "</span>")
+            Span.FIELD -> {
+                val code = links.field(span.data1)
+                /* Its icon, a mask in the colour of the text, as in the app */
+                val icon = code?.takeIf { links.hasIcon(it) }?.let {
+                    val url = escapeHtml("${root}fakoj/${it.lowercase(Locale.ROOT)}.png")
+                    "<span class=\"fako-ikono\" style=\"-webkit-mask-image:url($url);mask-image:url($url)\" aria-hidden=\"true\"></span>"
+                }.orEmpty()
+                tag("<span class=\"fako\"${code?.let { " data-fako=\"${escapeHtml(it)}\"" }.orEmpty()}>$icon", "</span>")
+            }
             Span.EXAMPLE -> {
                 if (text[end - 1] == ';') skipped.add(end - 1)
                 else if (end < text.length && text[end] == ';') skipped.add(end)
@@ -253,15 +272,28 @@ private val SENSE = Regex("""\s(\d+)$""")
  * part starting with a link to the word it translates. What isn't after
  * such a link stays only in the list of all translations.
  */
-private fun translationsByWord(data: ArticleData, number: Int): Map<Int, List<WordTranslation>> {
+private class Translations(
+    val byWord: Map<Int, List<WordTranslation>>,
+    /** What isn't a word's, by section of translations */
+    val others: Map<Int, TextData>,
+)
+
+private fun translationsByWord(data: ArticleData, number: Int): Translations {
     val byWord = LinkedHashMap<Int, MutableList<WordTranslation>>()
-    for (section in data.sections) {
+    val others = LinkedHashMap<Int, TextData>()
+    for ((index, section) in data.sections.withIndex()) {
         if (section.language == "eo")
             continue
         val content = section.content
         val starts = content.spans
             .filter { it.type == Span.REFERENCE && it.data1 == number && it.start >= 0 && it.start + it.length <= content.text.length }
             .sortedBy { it.start }
+        /* Before the first word's translations */
+        var before = starts.firstOrNull()?.start ?: content.text.length
+        while (before > 0 && (content.text[before - 1] == ';' || content.text[before - 1].isWhitespace()))
+            before--
+        if (content.text.substring(0, before).isNotBlank())
+            others[index] = content.part(0, before)
         for ((i, reference) in starts.withIndex()) {
             val to = starts.getOrNull(i + 1)?.start ?: content.text.length
             var from = reference.start + reference.length
@@ -279,7 +311,7 @@ private fun translationsByWord(data: ArticleData, number: Int): Map<Int, List<Wo
             )
         }
     }
-    return byWord
+    return Translations(byWord, others)
 }
 
 /** The box of a word's translations, one line by language: the script of
@@ -297,10 +329,13 @@ private fun translationBox(
         append("</span> <span class=\"teksto\" lang=\"${escapeHtml(language)}\">")
         /* The word's translations, then those of its examples */
         val (examples, words) = inLanguage.partition { it.example }
-        append((words + examples).joinToString("; ") { translation ->
+        append(words.joinToString("; ") { translation ->
             (if (translation.sense.isEmpty()) "" else "<span class=\"senco\">${escapeHtml(translation.sense)}</span> ") +
                 textHtml(translation.text, links, number)
         })
+        /* Each example on its own line: the example, then its translation */
+        for (example in examples)
+            append("<span class=\"ekz-traduko\">${textHtml(example.text, links, number)}</span>")
         append("</span></p>")
     }
     append("</div>")
@@ -315,11 +350,15 @@ fun articlePage(
     languageNames: Map<String, String>,
     /** The languages whose translations the page has */
     shown: (String) -> Boolean = { true },
+    /** Where the words come from, by section, as HTML (Origins) */
+    origins: Map<Int, String> = emptyMap(),
 ): String {
     val words = data.sections.withIndex().filter { it.value.language == "eo" }
-    val translations = data.sections.withIndex().filter { it.value.language != "eo" && shown(it.value.language) }
-        .sortedBy { languageNames[it.value.language] ?: it.value.language }
-    val byWord = translationsByWord(data, number)
+    val found = translationsByWord(data, number)
+    val byWord = found.byWord
+    /* The translations that aren't a word's: the cards have the others */
+    val others = found.others.entries.filter { shown(data.sections[it.key].language) }
+        .sortedBy { languageNames[data.sections[it.key].language] ?: data.sections[it.key].language }
     /* The article's title: "kial", not the "I." of its first part */
     val title = plainTitle(data.title)
 
@@ -329,35 +368,49 @@ fun articlePage(
         for ((index, section) in words) {
             /* A part of the article, "I.", "II.", without text of its own:
              * a heading over its words, not a card, as in the app */
-            if (section.content.text.isBlank() && byWord[index].isNullOrEmpty()) {
+            if (section.content.text.isBlank() && byWord[index].isNullOrEmpty() && index !in origins) {
                 append("<h2 class=\"subartikolo\" id=\"s$index\">${escapeHtml(withoutMarks(section.header))}</h2>\n")
                 continue
             }
             append("<section class=\"vorto\" id=\"s$index\"><h2><span class=\"kapvorto\">${escapeHtml(withoutMarks(section.header))}</span>${officialBadge(section.header)}</h2>")
+            origins[index]?.let { append("<p class=\"deveno\"><span class=\"deveno-etikedo\">deveno</span> $it</p>") }
             append("<div class=\"enhavo\">${textHtml(section.content, links, number)}</div>")
             byWord[index]?.filter { shown(it.language) }?.takeIf { it.isNotEmpty() }
                 ?.let { append(translationBox(it, links, number, languageNames)) }
             append("</section>\n")
         }
-        if (translations.isNotEmpty()) {
-            append("<details class=\"ciuj-tradukoj\"><summary>Ĉiuj tradukoj laŭ lingvo</summary>\n")
-            for ((index, translation) in translations) {
+        if (others.isNotEmpty()) {
+            append("<details class=\"aliaj-tradukoj\"><summary>Aliaj tradukoj</summary>\n")
+            for ((index, text) in others) {
+                val translation = data.sections[index]
                 append("<section id=\"s$index\" data-lingvo=\"${escapeHtml(translation.language)}\"><h3>")
                 append(textHtml(translation.header, links, number))
                 append("</h3><div class=\"enhavo\" lang=\"${escapeHtml(translation.language)}\">")
-                append(textHtml(translation.content, links, number))
+                append(textHtml(text, links, number))
                 append("</div></section>\n")
             }
             append("</details>\n")
         }
         links.file(number)?.let {
-            append("<p class=\"deveno\">El <a href=\"https://reta-vortaro.de/revo/art/${escapeHtml(it)}.html\">Reta Vortaro</a>, ")
-            append("<a href=\"https://www.gnu.org/licenses/old-licenses/gpl-2.0.html\">GPL 2</a>.</p>\n")
+            append("<p class=\"fonto-artikolo\">El <a href=\"https://reta-vortaro.de/revo/art/${escapeHtml(it)}.html\">Reta Vortaro</a>, ")
+            append("<a href=\"https://www.gnu.org/licenses/old-licenses/gpl-2.0.html\">GPL 2</a>.")
+            /* The origins' sources and their licences */
+            if (origins.isNotEmpty())
+                append(" <span class=\"deveno\">La devenoj: <a href=\"https://archive.org/details/EsperantoEtymologicalDictionary\">Rajki</a> (CC0), " +
+                    "<a href=\"https://eo.wiktionary.org/\">Vikivortaro</a> (<a href=\"https://creativecommons.org/licenses/by-sa/4.0/deed.eo\">CC BY-SA 4.0</a>).</span>")
+            append("</p>\n")
         }
         append("</article>\n")
         append(pageEnd())
     }
 }
+
+/* Before the page is drawn: the reader's choices of what to show, kept in
+ * the browser (serco.js), so that nothing appears then disappears */
+const val HEAD_SCRIPT = """<script>(function(){var c=document.documentElement.classList;c.add('js');try{var a=JSON.parse(localStorage.getItem('bonavortaro-agordoj')||'{}');if(a.deveno===false)c.add('sen-deveno');if(a.fontoj===false)c.add('sen-fontoj')}catch(e){}})()</script>"""
+
+/* The button of the settings, a gear as in the app; serco.js opens them */
+const val SETTINGS_BUTTON = """<button type="button" class="agordoj-butono" aria-label="Agordoj" title="Agordoj" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.14 12.94c.04-.3.06-.61.06-.94s-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.48.48 0 0 0-.59.22L2.74 8.87a.47.47 0 0 0 .12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.47.47 0 0 0-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg></button>"""
 
 /* The magnifying glass of the search field */
 private const val MAGNIFIER = """<svg class="lupeo" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>"""
@@ -372,13 +425,13 @@ fun pageStart(title: String, root: String, query: String = ""): String = """<!do
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>$title – Bona vortaro</title>
 <link rel="stylesheet" href="${root}stilo.css">
-<script>document.documentElement.classList.add('js')</script>
+$HEAD_SCRIPT
 <script src="${root}serco.js" defer></script>
 </head>
 <body>
 <header class="supro">
-<p class="marko"><a class="nomo" href="${root}">Bona vortaro<span class="stelo" aria-hidden="true">★</span></a><span class="lau">laŭ Reta Vortaro</span></p>
-<form class="serco" id="serco" action="${root}" method="get" role="search">$MAGNIFIER<input type="search" name="q" value="$query" placeholder="Serĉi vorton…" aria-label="Serĉi vorton" autocomplete="off" spellcheck="false"><button type="button" class="vakigi" aria-label="Vakigi" hidden>×</button></form>
+<p class="marko"><a class="nomo" href="${root}">Bona vortaro<span class="stelo" aria-hidden="true">★</span></a><a class="lau" href="https://reta-vortaro.de/">laŭ Reta Vortaro</a></p>
+<div class="serco-linio"><form class="serco" id="serco" action="${root}" method="get" role="search">$MAGNIFIER<input type="search" name="q" value="$query" placeholder="Serĉi vorton…" aria-label="Serĉi vorton" autocomplete="off" spellcheck="false"><button type="button" class="vakigi" aria-label="Vakigi" hidden>×</button></form>$SETTINGS_BUTTON</div>
 </header>
 <main>
 """

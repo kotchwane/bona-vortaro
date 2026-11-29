@@ -30,9 +30,24 @@ const PLEJ_MULTE = 60;
 $lingvoj = require __DIR__ . '/lingvoj.php';
 
 $serco = trim((string)($_GET['q'] ?? ''));
-$alia = (string)($_GET['l'] ?? 'fr');
-if ($alia === 'eo' || !isset($lingvoj[$alia]))
-    $alia = isset($lingvoj['fr']) ? 'fr' : (string)array_key_last($lingvoj);
+/** The languages of a list ("fr,en", or the browser's "fr-FR,fr;q=0.9,en;q=0.8")
+ * that the dictionary has, once each, without Esperanto, searched first */
+function lingvoj_de(string $listo, array $lingvoj): array
+{
+    $kodoj = [];
+    foreach (explode(',', $listo) as $ero) {
+        $kodo = strtolower(trim(explode('-', explode(';', $ero)[0])[0]));
+        if ($kodo !== 'eo' && isset($lingvoj[$kodo]) && !in_array($kodo, $kodoj, true))
+            $kodoj[] = $kodo;
+    }
+    return array_slice($kodoj, 0, 5);
+}
+
+/* The reader's languages, the search's tabs after Esperanto: those of the
+ * settings (serco.js sends them), else the browser's, else English */
+$miaj = lingvoj_de((string)($_GET['l'] ?? ''), $lingvoj)
+    ?: lingvoj_de((string)($_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? ''), $lingvoj)
+    ?: (isset($lingvoj['en']) ? ['en'] : []);
 /* Only the results, for the search as one types (serco.js) */
 $parto = isset($_GET['parto']);
 /* A language asked for: no other is tried */
@@ -139,7 +154,7 @@ if ($serco !== '') {
             PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
             PDO::ATTR_EMULATE_PREPARES => false,
         ]);
-        foreach ($nur !== null ? [$nur] : ['eo', $alia] as $lingvo) {
+        foreach ($nur !== null ? [$nur] : ['eo', ...$miaj] as $lingvo) {
             $rezultoj = sercxi($db, $lingvo, $serco);
             $trovita = $lingvo;
             if ($rezultoj)
@@ -151,9 +166,9 @@ if ($serco !== '') {
     }
 }
 
-function ligilo(string $serco, string $alia, ?string $en): string
+function ligilo(string $serco, array $miaj, ?string $en): string
 {
-    $parametroj = ['q' => $serco, 'l' => $alia];
+    $parametroj = ['q' => $serco, 'l' => implode(',', $miaj)];
     if ($en !== null)
         $parametroj['en'] = $en;
     return '?' . http_build_query($parametroj);
@@ -171,25 +186,20 @@ $langeto = $trovita ?? 'eo';
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title><?= $serco !== '' ? h($serco) . ' – ' : '' ?>Bona vortaro</title>
 <link rel="stylesheet" href="stilo.css">
-<script>document.documentElement.classList.add('js')</script>
+<script>(function(){var c=document.documentElement.classList;c.add('js');try{var a=JSON.parse(localStorage.getItem('bonavortaro-agordoj')||'{}');if(a.deveno===false)c.add('sen-deveno');if(a.fontoj===false)c.add('sen-fontoj')}catch(e){}})()</script>
 <script src="serco.js" defer></script>
 </head>
 <body>
 <header class="supro">
-<p class="marko"><a class="nomo" href="./">Bona vortaro<span class="stelo" aria-hidden="true">★</span></a><span class="lau">laŭ Reta Vortaro</span></p>
-<form class="serco" id="serco" action="./" method="get" role="search"><svg class="lupeo" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg><input type="search" name="q" value="<?= h($serco) ?>" placeholder="Serĉi vorton…" aria-label="Serĉi vorton" autocomplete="off" spellcheck="false"<?= $serco === '' ? ' autofocus' : '' ?>><button type="button" class="vakigi" aria-label="Vakigi"<?= $serco === '' ? ' hidden' : '' ?>>×</button></form>
+<p class="marko"><a class="nomo" href="./">Bona vortaro<span class="stelo" aria-hidden="true">★</span></a><a class="lau" href="https://reta-vortaro.de/">laŭ Reta Vortaro</a></p>
+<div class="serco-linio"><form class="serco" id="serco" action="./" method="get" role="search"><svg class="lupeo" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg><input type="search" name="q" value="<?= h($serco) ?>" placeholder="Serĉi vorton…" aria-label="Serĉi vorton" autocomplete="off" spellcheck="false"<?= $serco === '' ? ' autofocus' : '' ?>><button type="button" class="vakigi" aria-label="Vakigi"<?= $serco === '' ? ' hidden' : '' ?>>×</button></form><button type="button" class="agordoj-butono" aria-label="Agordoj" title="Agordoj" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.14 12.94c.04-.3.06-.61.06-.94s-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.48.48 0 0 0-.59.22L2.74 8.87a.47.47 0 0 0 .12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.47.47 0 0 0-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg></button></div>
 </header>
 <main>
 <?php endif ?>
 <nav class="langetoj" aria-label="Lingvo de la serĉo">
-<?php foreach (array_unique(['eo', $alia]) as $lingvo): ?>
-<?php if ($lingvo === $langeto): ?><strong title="<?= h($lingvoj[$lingvo]) ?>"><?= h(strtoupper($lingvo)) ?></strong><?php else: ?><a href="<?= h(ligilo($serco, $alia, $lingvo)) ?>" title="<?= h($lingvoj[$lingvo]) ?>"><?= h(strtoupper($lingvo)) ?></a><?php endif ?>
+<?php foreach (['eo', ...$miaj] as $lingvo): ?>
+<?php if ($lingvo === $langeto): ?><strong title="<?= h($lingvoj[$lingvo]) ?>"><?= h(strtoupper($lingvo)) ?></strong><?php else: ?><a href="<?= h(ligilo($serco, $miaj, $lingvo)) ?>" title="<?= h($lingvoj[$lingvo]) ?>"><?= h(strtoupper($lingvo)) ?></a><?php endif ?>
 <?php endforeach ?>
-<select name="l" form="serco" aria-label="Via lingvo">
-<?php foreach ($lingvoj as $kodo => $nomo): if ($kodo === 'eo') continue; ?>
-<option value="<?= h($kodo) ?>"<?= $kodo === $alia ? ' selected' : '' ?>><?= h($nomo) ?></option>
-<?php endforeach ?>
-</select>
 </nav>
 <?php if ($serco === ''): ?>
 <p class="enkonduko">Serĉu vorton en Esperanto aŭ en via lingvo. La artikoloj venas el <a href="https://reta-vortaro.de">Reta Vortaro</a>.</p>

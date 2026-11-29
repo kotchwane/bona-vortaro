@@ -70,11 +70,20 @@ fun main(args: Array<String>) {
 }
 
 private class Export(val assets: Assets, val folder: File, val kept: (String) -> Boolean) {
+    /* The icons of the fields, the app's: masks it tints in the colour of
+     * the text (scripts/generate-field-icons.py), at its largest size but
+     * one, 72 pixels high */
+    val icons = File("app/src/main/res/drawable-xxhdpi").listFiles { file -> file.name.matches(Regex("fako_[a-z]+\\.png")) }
+        .orEmpty().associateBy { it.name.removePrefix("fako_").removeSuffix(".png").uppercase(Locale.ROOT) }
+
     val links = Links(
         assets.openText("articles/files.txt").readLines(),
         assets.openText("sources.txt").readLines(),
         assets.openText("fields.txt").readLines(),
+        icons.keys,
     )
+
+    val origins = Origins(assets)
 
     /* The Esperanto sections of each article, by their number */
     val words = ArrayList<IntArray>()
@@ -122,7 +131,8 @@ private class Export(val assets: Assets, val folder: File, val kept: (String) ->
                 for (section in data.sections)
                     if (section.language != "eo" && section.language !in languageNames)
                         languageNames[section.language] = section.header.text.trim()
-                File(pages, "$file.html").writeText(articlePage(data, number, links, languageNames, kept))
+                val notes = origins.notes(eo.map { it.index to plainTitle(it.value.header) }, file)
+                File(pages, "$file.html").writeText(articlePage(data, number, links, languageNames, kept, notes))
                 articleRows.add("$number, ${quote(file)}, ${quote(eo.firstOrNull()?.let { plainTitle(it.value.header) } ?: plainTitle(data.title))}")
                 for ((index, section) in eo) {
                     val preview = WordPreview(plainTitle(section.header), definitionOf(section.content))
@@ -152,6 +162,7 @@ private class Export(val assets: Assets, val folder: File, val kept: (String) ->
             }
         }
         writeLanguages()
+        copyIcons()
         copyWeb()
         println("Written in $folder")
     }
@@ -191,6 +202,18 @@ private class Export(val assets: Assets, val folder: File, val kept: (String) ->
                 out.write("    '${phpString(code)}' => '${phpString(name)}',\n")
             out.write("];\n")
         }
+        /* The same for the settings of the pages (serco.js) */
+        File(folder, "lingvoj.json").writeText(
+            languageNames.entries.filter { it.key in indexed && it.key != "eo" }.sortedBy { it.value }
+                .joinToString(",\n", "{\n", "\n}\n") { (code, name) -> "  \"${jsonString(code)}\": \"${jsonString(name)}\"" },
+        )
+    }
+
+    fun copyIcons() {
+        val target = File(folder, "fakoj")
+        target.mkdirs()
+        for ((code, file) in icons)
+            file.copyTo(File(target, "${code.lowercase(Locale.ROOT)}.png"), overwrite = true)
     }
 
     /** The search page and the style, from web/ */
@@ -201,6 +224,8 @@ private class Export(val assets: Assets, val folder: File, val kept: (String) ->
         }
     }
 }
+
+private fun jsonString(text: String) = text.replace("\\", "\\\\").replace("\"", "\\\"")
 
 private fun phpString(text: String) = text.replace("\\", "\\\\").replace("'", "\\'")
 

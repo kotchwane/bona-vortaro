@@ -20,10 +20,11 @@
  * - the search as one types, as in the app: the results are fetched again
  *   at each pause in the typing (index.php?parto=1 gives them alone) and
  *   take the place of the page, an article's too; the address follows;
- * - the reader's language, kept in the browser: the search's second tab,
- *   and the language of the translations shown in the articles' cards.
- * Without JavaScript, the form searches when it is sent, and the cards
- * show all their translations.
+ * - the settings, as the app's, kept in this browser only: the languages
+ *   of the search and of the translations (by default the browser's), and
+ *   whether to show the origins of the words and the sources of examples.
+ * Without JavaScript, the form searches when it is sent, in the browser's
+ * languages, and the cards show all their translations.
  */
 (() => {
   const form = document.getElementById('serco');
@@ -32,6 +33,8 @@
     return;
   const word = form.elements.q;
   const clear = form.querySelector('.vakigi');
+  const gear = document.querySelector('.agordoj-butono');
+  const root = document.documentElement;
   /* The search page, from any page: "./" or "../" */
   const searchPage = new URL(form.getAttribute('action'), location.href);
   /* An article: emptying the field brings it back */
@@ -39,25 +42,172 @@
 
   /* Waits for a pause in the typing: one search, not one per letter */
   const PAUSE = 150;
-  const LANGUAGE = 'bonavortaro-lingvo';
+  const KEY = 'bonavortaro-agordoj';
   let timer = null;
   let running = null;
 
-  function stored() {
-    try { return localStorage.getItem(LANGUAGE); } catch (e) { return null; }
+  /* ---- The settings ---- */
+
+  /* The browser's languages, "fr-FR" as "fr" */
+  function browserLanguages() {
+    const codes = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en'])
+      .map(language => language.toLowerCase().split('-')[0])
+      .filter(code => code && code !== 'eo');
+    return [...new Set(codes)].slice(0, 5).concat(codes.length ? [] : ['en']);
   }
 
-  function store(language) {
-    try { localStorage.setItem(LANGUAGE, language); } catch (e) { /* kept for this page only */ }
+  function readSettings() {
+    let kept = {};
+    try { kept = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { /* none */ }
+    return {
+      serco: Array.isArray(kept.serco) ? kept.serco : browserLanguages(),
+      tradukoj: Array.isArray(kept.tradukoj) ? kept.tradukoj : browserLanguages(),
+      deveno: kept.deveno !== false,
+      fontoj: kept.fontoj !== false,
+      kept: Object.keys(kept).length > 0,
+    };
   }
 
-  /* The language menu of the search page, which the results replace */
-  const menu = () => document.querySelector('select[name=l]');
+  let settings = readSettings();
 
-  /* The reader's language: the menu's, else the one kept, else French */
-  function language() {
-    return menu()?.value || stored() || 'fr';
+  function saveSettings() {
+    const { kept, ...saved } = settings;
+    try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) { /* for this page only */ }
+    settings.kept = true;
   }
+
+  /* What the settings change in the page itself */
+  function applySettings() {
+    root.classList.toggle('sen-deveno', !settings.deveno);
+    root.classList.toggle('sen-fontoj', !settings.fontoj);
+    showTranslations();
+  }
+
+  /* In each card of an article, the translations in the reader's languages,
+   * in their order, with a button for the others */
+  function showTranslations() {
+    const chosen = settings.tradukoj;
+    for (const box of main.querySelectorAll('.tradukoj')) {
+      box.querySelector('.pliaj-lingvoj')?.remove();
+      const lines = [...box.querySelectorAll('.traduko')];
+      const rank = line => { const at = chosen.indexOf(line.dataset.lingvo); return at < 0 ? chosen.length : at; };
+      const sorted = lines.map((line, at) => ({ line, at })).sort((a, b) => rank(a.line) - rank(b.line) || a.at - b.at).map(it => it.line);
+      for (const line of sorted) {
+        line.classList.toggle('kasxita', !chosen.includes(line.dataset.lingvo));
+        box.append(line);
+      }
+      const others = sorted.filter(line => !chosen.includes(line.dataset.lingvo));
+      if (others.length === 0)
+        continue;
+      const more = document.createElement('button');
+      more.type = 'button';
+      more.className = 'pliaj-lingvoj';
+      const languages = `${others.length} ${others.length === 1 ? 'lingvo' : 'lingvoj'}`;
+      more.textContent = others.length < lines.length ? `+ ${languages}` : `Montri la tradukojn (${languages})`;
+      more.addEventListener('click', () => {
+        for (const line of others)
+          line.classList.remove('kasxita');
+        more.remove();
+      });
+      box.append(more);
+    }
+  }
+
+  /* The names of the languages, written by the export */
+  let names = null;
+  function languageNames() {
+    names = names || fetch(new URL('lingvoj.json', searchPage)).then(answer => answer.json()).catch(() => ({}));
+    return names;
+  }
+
+  function element(tag, attributes = {}, ...children) {
+    const made = document.createElement(tag);
+    for (const [name, value] of Object.entries(attributes))
+      if (name === 'class') made.className = value;
+      else if (name.startsWith('on')) made.addEventListener(name.slice(2), value);
+      else made.setAttribute(name, value);
+    made.append(...children);
+    return made;
+  }
+
+  /* A list of languages to order, remove from and add to */
+  function languageList(key, all, changed) {
+    const list = element('ol', { class: 'lingvo-listo' });
+    const add = element('select', { 'aria-label': 'Aldoni lingvon' });
+    function draw() {
+      const chosen = settings[key].filter(code => code in all);
+      list.replaceChildren(...chosen.map((code, at) => element('li', {},
+        element('span', { class: 'nomo-de-lingvo' }, all[code]),
+        element('button', { type: 'button', class: 'ikono', 'aria-label': `${all[code]}: supren`, title: 'Supren',
+          onclick: () => { move(at, -1); } }, '↑'),
+        element('button', { type: 'button', class: 'ikono', 'aria-label': `${all[code]}: malsupren`, title: 'Malsupren',
+          onclick: () => { move(at, 1); } }, '↓'),
+        element('button', { type: 'button', class: 'ikono', 'aria-label': `Forigi ${all[code]}`, title: 'Forigi',
+          onclick: () => { settings[key] = chosen.filter(it => it !== code); done(); } }, '×'))));
+      if (chosen.length === 0)
+        list.append(element('li', { class: 'malplena' }, 'Neniu lingvo'));
+      add.replaceChildren(element('option', { value: '' }, '+ Aldoni lingvon…'),
+        ...Object.entries(all).filter(([code]) => !chosen.includes(code)).map(([code, name]) => element('option', { value: code }, name)));
+      function move(at, by) {
+        const to = at + by;
+        if (to < 0 || to >= chosen.length)
+          return;
+        [chosen[at], chosen[to]] = [chosen[to], chosen[at]];
+        settings[key] = chosen;
+        done();
+      }
+    }
+    function done() {
+      saveSettings();
+      draw();
+      changed();
+    }
+    add.addEventListener('change', () => {
+      if (add.value) {
+        settings[key] = settings[key].filter(code => code in all).concat([add.value]);
+        done();
+      }
+    });
+    draw();
+    return [list, add];
+  }
+
+  function checkbox(key, label) {
+    const box = element('input', { type: 'checkbox' });
+    box.checked = settings[key];
+    box.addEventListener('change', () => {
+      settings[key] = box.checked;
+      saveSettings();
+      applySettings();
+    });
+    return element('label', { class: 'elekto' }, box, ' ', label);
+  }
+
+  let dialog = null;
+  async function openSettings() {
+    const all = await languageNames();
+    dialog?.remove();
+    dialog = element('dialog', { class: 'agordoj', 'aria-labelledby': 'agordoj-titolo' },
+      element('form', { method: 'dialog' },
+        element('h2', { id: 'agordoj-titolo' }, 'Agordoj'),
+        element('section', {},
+          element('h3', {}, 'La lingvoj de la serĉo'),
+          element('p', { class: 'klarigo' }, 'Post Esperanto, la serĉo provas ĉi tiujn lingvojn, laŭ ilia ordo.'),
+          ...languageList('serco', all, () => { if (!article || word.value.trim() !== '') search(); })),
+        element('section', {},
+          element('h3', {}, 'Tradukoj en la artikoloj'),
+          element('p', { class: 'klarigo' }, 'La tradukoj en ĉi tiuj lingvoj aperas sub ĉiu vorto; „+ N lingvoj“ montras la aliajn.'),
+          ...languageList('tradukoj', all, showTranslations)),
+        element('section', {},
+          checkbox('deveno', 'Montri la devenon de la vortoj'),
+          checkbox('fontoj', 'Montri la fontojn de la ekzemploj')),
+        element('p', { class: 'klarigo' }, 'La agordoj restas nur en ĉi tiu retumilo.'),
+        element('button', { class: 'fermi', value: 'fermi' }, 'Fermi')));
+    document.body.append(dialog);
+    dialog.showModal();
+  }
+
+  /* ---- The search ---- */
 
   function showClear() {
     if (clear)
@@ -77,9 +227,8 @@
       showTranslations();
       return;
     }
-    const parameters = new URLSearchParams({ q: typed, l: language() });
-    const address = new URL(typed ? '?' + parameters : '', searchPage);
-    history.replaceState(null, '', address);
+    const parameters = new URLSearchParams({ q: typed, l: settings.serco.join(',') });
+    history.replaceState(null, '', new URL(typed ? '?' + parameters : '', searchPage));
     document.title = (typed ? typed + ' – ' : '') + 'Bona vortaro';
     /* An answer to an older word must not replace the newer one */
     running = new AbortController();
@@ -96,33 +245,6 @@
       .catch(error => { if (error.name !== 'AbortError') console.warn('Bona vortaro:', error); });
   }
 
-  /* In each card of an article, the translations in the reader's language
-   * only, with a button for the others */
-  function showTranslations() {
-    const chosen = language();
-    for (const box of main.querySelectorAll('.tradukoj')) {
-      box.querySelector('.pliaj-lingvoj')?.remove();
-      const lines = [...box.querySelectorAll('.traduko')];
-      const others = lines.filter(line => line.dataset.lingvo !== chosen);
-      for (const line of lines)
-        line.classList.toggle('kasxita', line.dataset.lingvo !== chosen);
-      if (others.length === 0)
-        continue;
-      const more = document.createElement('button');
-      more.type = 'button';
-      more.className = 'pliaj-lingvoj';
-      more.textContent = others.length < lines.length
-        ? `+ ${others.length} ${others.length === 1 ? 'alia lingvo' : 'aliaj lingvoj'}`
-        : `Montri la tradukojn (${others.length} ${others.length === 1 ? 'lingvo' : 'lingvoj'})`;
-      more.addEventListener('click', () => {
-        for (const line of others)
-          line.classList.remove('kasxita');
-        more.remove();
-      });
-      box.append(more);
-    }
-  }
-
   word.addEventListener('input', () => {
     showClear();
     clearTimeout(timer);
@@ -133,23 +255,19 @@
     search();
     word.focus();
   });
-  /* The menu is in the results, replaced at each search */
-  document.addEventListener('change', event => {
-    if (event.target === menu()) {
-      store(event.target.value);
-      search();
-    }
-  });
-
-  /* The language kept, when the address doesn't say one */
-  const kept = stored();
-  const select = menu();
-  if (select && kept && !new URLSearchParams(location.search).has('l') && select.value !== kept &&
-      [...select.options].some(option => option.value === kept)) {
-    select.value = kept;
-    if (word.value.trim() !== '')
-      search();
+  /* The form, sent with Enter, in the languages of the settings too */
+  const languagesField = element('input', { type: 'hidden', name: 'l' });
+  form.append(languagesField);
+  form.addEventListener('submit', () => { languagesField.value = settings.serco.join(','); });
+  if (gear) {
+    gear.hidden = false;
+    gear.addEventListener('click', openSettings);
   }
+
+  /* The search page, sent by the form or opened from a link: in the
+   * languages of the settings, if the reader chose them */
+  if (!article && settings.kept && !new URLSearchParams(location.search).has('l'))
+    search();
   showClear();
-  showTranslations();
+  applySettings();
 })();

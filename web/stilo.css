@@ -96,7 +96,8 @@ main { max-width: 720px; margin: 0 auto; padding: 8px 16px 48px; }
 .marko { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 0 14px; }
 .nomo { color: var(--kapvorto); font-size: 1.75rem; font-weight: 700; text-decoration: none; letter-spacing: -0.01em; }
 .stelo { color: var(--stelo); font-size: 0.7em; margin-left: 0.3em; }
-.lau { color: var(--pala); font-style: italic; font-size: 0.9rem; }
+.lau { color: var(--pala); font-style: italic; font-size: 0.9rem; text-decoration: none; }
+.lau:hover { text-decoration: underline; }
 .serco {
   display: flex;
   align-items: center;
@@ -258,11 +259,11 @@ i .mis, .ekz .mis { font-style: normal; }
 .pliaj-lingvoj { margin-top: 4px; padding: 0; border: 0; background: none; color: var(--ligilo); font: inherit; font-size: 0.9rem; cursor: pointer; }
 
 /* All the translations by language, at the end, folded */
-.ciuj-tradukoj { margin: 8px 0 16px; padding: 10px 16px; border: 1px solid var(--linio); border-radius: 14px; }
-.ciuj-tradukoj summary { color: var(--ligilo); cursor: pointer; }
-.ciuj-tradukoj h3 { margin: 12px 0 2px; color: var(--pala); font-size: 1rem; font-style: italic; font-weight: 400; }
-.ciuj-tradukoj .ekz { display: inline; margin: 0; padding: 0; border: 0; font-style: italic; }
-.deveno { color: var(--pala); font-size: 0.85rem; font-style: italic; }
+.aliaj-tradukoj { margin: 8px 0 16px; padding: 10px 16px; border: 1px solid var(--linio); border-radius: 14px; }
+.aliaj-tradukoj summary { color: var(--ligilo); cursor: pointer; }
+.aliaj-tradukoj h3 { margin: 12px 0 2px; color: var(--pala); font-size: 1rem; font-style: italic; font-weight: 400; }
+.aliaj-tradukoj .ekz { display: inline; margin: 0; padding: 0; border: 0; font-style: italic; }
+.fonto-artikolo { color: var(--pala); font-size: 0.85rem; font-style: italic; }
 
 @media (max-width: 480px) {
   body { font-size: 17px; }
@@ -273,3 +274,59 @@ i .mis, .ekz .mis { font-style: normal; }
 
 /* A part of an article, "I.", over its words */
 .subartikolo { margin: 20px 4px 8px; color: var(--pala); font-size: 1.2rem; font-weight: 700; letter-spacing: 0.05em; }
+
+/* The search field and the gear of the settings, as in the app */
+.serco-linio { display: flex; align-items: center; gap: 8px; }
+.serco-linio .serco { flex: 1; min-width: 0; }
+.agordoj-butono { flex: none; width: 44px; height: 44px; padding: 8px; border: 0; border-radius: 50%; background: none; cursor: pointer; }
+.agordoj-butono svg { width: 28px; height: 28px; fill: var(--pala); }
+.agordoj-butono:hover { background: var(--peceto); }
+.agordoj-butono[hidden] { display: none; }
+
+/* The icon of a field, the app's, in the colour of the text */
+.fako-ikono {
+  display: inline-block;
+  width: 1.15em;
+  height: 1.15em;
+  margin-right: 0.35em;
+  vertical-align: -0.2em;
+  background: currentColor;
+  -webkit-mask: no-repeat center / contain;
+  mask: no-repeat center / contain;
+}
+
+/* Where the word comes from: "deveno" and its line, paler */
+.vorto .deveno { margin: 0 0 8px; color: var(--pala); font-size: 0.95rem; line-height: 1.5; }
+.fonto-artikolo .deveno { display: inline; }
+.deveno-etikedo { display: inline-block; margin-right: 0.4em; padding: 0 8px; border: 1px solid var(--strio); border-radius: 999px; font-size: 0.85em; line-height: 1.5; }
+.sen-deveno .deveno { display: none; }
+.sen-fontoj .ekz .fonto { display: none; }
+
+/* The settings */
+.agordoj {
+  width: min(560px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  padding: 20px 24px;
+  border: 1px solid var(--linio);
+  border-radius: 16px;
+  background: var(--karto);
+  color: var(--teksto);
+}
+.agordoj::backdrop { background: rgba(0, 0, 0, 0.45); }
+.agordoj h2 { margin: 0 0 8px; color: var(--kapvorto); font-size: 1.5rem; }
+.agordoj h3 { margin: 18px 0 2px; color: var(--ligilo); font-size: 0.85rem; letter-spacing: 0.08em; text-transform: uppercase; }
+.agordoj .klarigo { margin: 0 0 8px; color: var(--pala); font-size: 0.9rem; font-style: italic; }
+.lingvo-listo { margin: 0 0 8px; padding: 0; list-style: none; border: 1px solid var(--linio); border-radius: 12px; }
+.lingvo-listo li { display: flex; align-items: center; gap: 4px; padding: 4px 6px 4px 14px; }
+.lingvo-listo li + li { border-top: 1px solid var(--linio); }
+.lingvo-listo .malplena { color: var(--pala); font-style: italic; padding: 8px 14px; }
+.nomo-de-lingvo { flex: 1; }
+.agordoj .ikono { width: 36px; height: 36px; border: 0; border-radius: 50%; background: none; color: var(--pala); font: inherit; cursor: pointer; }
+.agordoj .ikono:hover { background: var(--peceto); color: var(--teksto); }
+.agordoj select { width: 100%; padding: 8px 10px; border: 1px solid var(--linio); border-radius: 10px; background: var(--karto); color: var(--teksto); font: inherit; }
+.elekto { display: flex; align-items: center; gap: 8px; margin: 10px 0; cursor: pointer; }
+.elekto input { width: 20px; height: 20px; accent-color: var(--ligilo); }
+.agordoj .fermi { display: block; margin: 16px 0 0 auto; padding: 8px 20px; border: 0; border-radius: 999px; background: var(--ligilo); color: var(--sur-ligilo); font: inherit; font-weight: 700; cursor: pointer; }
+.ekz-traduko { display: block; margin-top: 2px; font-size: 0.92em; }
+.ekz-traduko .ekz { margin-right: 0.4em; color: var(--pala); }
+.ekz-traduko .ekz::after { content: " →"; font-style: normal; }
