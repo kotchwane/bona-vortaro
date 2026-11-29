@@ -83,8 +83,6 @@ private class Export(val assets: Assets, val folder: File, val kept: (String) ->
         icons.keys,
     )
 
-    val origins = Origins(assets)
-
     /* The Esperanto sections of each article, by their number */
     val words = ArrayList<IntArray>()
 
@@ -132,7 +130,7 @@ private class Export(val assets: Assets, val folder: File, val kept: (String) ->
                 for (section in data.sections)
                     if (section.language != "eo" && section.language !in languageNames)
                         languageNames[section.language] = section.header.text.trim()
-                val notes = origins.notes(eo.map { it.index to plainTitle(it.value.header) }, file)
+                val notes = originNotes(assets, eo.map { it.index to plainTitle(it.value.header) }, file)
                 File(pages, "$file.html").writeText(articlePage(data, number, links, languageNames, kept, notes))
                 articleRows.add("$number, ${quote(file)}, ${quote(eo.firstOrNull()?.let { plainTitle(it.value.header) } ?: plainTitle(data.title))}")
                 for ((index, section) in eo) {
