@@ -115,11 +115,15 @@ function sercxi(PDO $db, string $lingvo, string $serco): array
         WHERE v.lingvo = ? AND ';
     $akcentoj = fn($r) => akcentoj_kongruas($serco, $r['vorto']);
 
-    $prefikso = addcslashes($serco, '%_\\') . '%';
+    $sxirmita = addcslashes($serco, '%_\\');
+    /* The word itself first, then its senses with a qualifier, "raison
+     * (cause)", as the app; then the longer words */
     $peto = $db->prepare($elekto . 'v.vorto LIKE ?
-        ORDER BY v.vorto = ? DESC, v.ekzemplo, CHAR_LENGTH(v.vorto), v.vorto, v.rango LIMIT ' . PLEJ_MULTE);
-    $peto->execute([$lingvo, $prefikso, $serco]);
-    $komencantaj = array_values(array_filter($peto->fetchAll(PDO::FETCH_ASSOC), $akcentoj));
+        ORDER BY v.vorto = ? DESC, v.vorto LIKE ? DESC, v.ekzemplo, CHAR_LENGTH(v.vorto), v.vorto, v.rango LIMIT ' . PLEJ_MULTE);
+    $peto->execute([$lingvo, $sxirmita . '%', $serco, $sxirmita . ' (%']);
+    $trovitaj = $peto->fetchAll(PDO::FETCH_ASSOC);
+    $GLOBALS['plenaj'] = count($trovitaj) >= PLEJ_MULTE;
+    $komencantaj = array_values(array_filter($trovitaj, $akcentoj));
     $samaj = array_filter($komencantaj, fn($r) => mb_strlen($r['vorto'], 'UTF-8') === mb_strlen($serco, 'UTF-8'));
 
     $radikaj = [];
@@ -143,11 +147,23 @@ function sercxi(PDO $db, string $lingvo, string $serco): array
     }));
 }
 
+/** The word as searched in a language, as the app does (searchFilter):
+ * the x-system in Esperanto only ("deux" isn't "deŭ"); the curly
+ * apostrophe as the straight one, and the non-breaking spaces as spaces */
+function serco_en(string $serco, string $lingvo): string
+{
+    $serco = strtr($serco, ['’' => "'", "\u{00A0}" => ' ', "\u{202F}" => ' ']);
+    return $lingvo === 'eo' ? sen_x($serco) : $serco;
+}
+
 $trovita = null;
 $rezultoj = [];
 $eraro = null;
+$plenaj = false;
+/* The languages searched, for the page without results */
+$provitaj = [];
 if ($serco !== '') {
-    $serco = sen_x(mb_substr($serco, 0, 100));
+    $serco = mb_substr($serco, 0, 100);
     try {
         $agordo = require __DIR__ . '/config.php';
         $db = new PDO($agordo['dsn'], $agordo['uzanto'], $agordo['pasvorto'], [
@@ -155,10 +171,12 @@ if ($serco !== '') {
             PDO::ATTR_EMULATE_PREPARES => false,
         ]);
         foreach ($nur !== null ? [$nur] : ['eo', ...$miaj] as $lingvo) {
-            $rezultoj = sercxi($db, $lingvo, $serco);
-            $trovita = $lingvo;
-            if ($rezultoj)
+            $provitaj[] = $lingvo;
+            $rezultoj = sercxi($db, $lingvo, serco_en($serco, $lingvo));
+            if ($rezultoj) {
+                $trovita = $lingvo;
                 break;
+            }
         }
     } catch (Throwable $e) {
         error_log('Bona vortaro: ' . $e->getMessage());
@@ -185,6 +203,11 @@ $langeto = $trovita ?? 'eo';
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title><?= $serco !== '' ? h($serco) . ' – ' : '' ?>Bona vortaro</title>
+<meta name="description" content="Bona vortaro: vortaro de Esperanto, kun difinoj, ekzemploj kaj tradukoj, laŭ Reta Vortaro. La retejo de la samnoma Android-apo.">
+<meta property="og:title" content="Bona vortaro">
+<meta property="og:description" content="Vortaro de Esperanto, kun difinoj, ekzemploj kaj tradukoj, laŭ Reta Vortaro.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%230f7a35' d='M12 1.5l3.1 7.1 7.7.7-5.8 5.1 1.7 7.6L12 18l-6.7 4 1.7-7.6-5.8-5.1 7.7-.7z'/%3E%3C/svg%3E">
+<link rel="preload" href="tiparoj/noto-serif-latin-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="stilo.css">
 <script>(function(){var c=document.documentElement.classList;c.add('js');try{var a=JSON.parse(localStorage.getItem('bonavortaro-agordoj')||'{}');if(a.deveno===false)c.add('sen-deveno');if(a.fontoj===false)c.add('sen-fontoj')}catch(e){}})()</script>
 <script src="serco.js" defer></script>
@@ -196,17 +219,25 @@ $langeto = $trovita ?? 'eo';
 </header>
 <main>
 <?php endif ?>
+<?php if ($serco !== ''): ?>
 <nav class="langetoj" aria-label="Lingvo de la serĉo">
 <?php foreach (['eo', ...$miaj] as $lingvo): ?>
-<?php if ($lingvo === $langeto): ?><strong title="<?= h($lingvoj[$lingvo]) ?>"><?= h(strtoupper($lingvo)) ?></strong><?php else: ?><a href="<?= h(ligilo($serco, $miaj, $lingvo)) ?>" title="<?= h($lingvoj[$lingvo]) ?>"><?= h(strtoupper($lingvo)) ?></a><?php endif ?>
+<?php if ($lingvo === $langeto): ?><strong title="<?= h($lingvoj[$lingvo]) ?>" aria-current="true"><?= h(strtoupper($lingvo)) ?></strong><?php else: ?><a href="<?= h(ligilo($serco, $miaj, $lingvo)) ?>" title="<?= h($lingvoj[$lingvo]) ?>"><?= h(strtoupper($lingvo)) ?></a><?php endif ?>
 <?php endforeach ?>
+<button type="button" class="langeto-plus" aria-label="Aldoni lingvon" title="Aldoni lingvon" hidden>+</button>
 </nav>
+<?php endif ?>
 <?php if ($serco === ''): ?>
-<p class="enkonduko">Serĉu vorton en Esperanto aŭ en via lingvo. La artikoloj venas el <a href="https://reta-vortaro.de">Reta Vortaro</a>.</p>
+<div class="hejmo">
+<p class="enkonduko">Vortaro de Esperanto, kun difinoj, ekzemploj kaj tradukoj, laŭ <a href="https://reta-vortaro.de">Reta Vortaro</a>. Serĉu vorton en Esperanto aŭ en via lingvo: la rezultoj aperas dum vi tajpas.</p>
+<p class="provu">Provu: <a href="?q=hundo">hundo</a> · <a href="?q=%C4%89evalojn">ĉevalojn</a> · <a href="?q=raison&amp;l=fr">raison</a> · <a href="?q=sxipo">sxipo</a></p>
+<p class="enkonduko">Bona vortaro ekzistas ankaŭ kiel <a href="https://github.com/kotchwane/bona-vortaro">Android-apo</a>, kiu funkcias sen interreto.</p>
+</div>
 <?php elseif ($eraro !== null): ?>
 <p class="averto"><?= h($eraro) ?></p>
 <?php elseif (!$rezultoj): ?>
-<p class="averto">Neniu rezulto por «<?= h($serco) ?>».</p>
+<p class="averto">Neniu rezulto por «<?= h($serco) ?>» en <?= h(implode(', ', array_map(fn($l) => $l === 'eo' ? 'Esperanto' : $lingvoj[$l], $provitaj))) ?>.</p>
+<p class="konsilo">Kontrolu la literumon, aŭ provu pli mallongan vorton: la serĉo trovas la vortojn, kiuj komenciĝas per ĝi. Por la ĉapelitaj literoj, vi povas tajpi <i>cx</i>, <i>gx</i>, <i>ux</i>… La lingvojn de la serĉo vi elektas en la agordoj.</p>
 <?php else: ?>
 <ul class="rezultoj">
 <?php foreach ($rezultoj as $r): ?>
@@ -221,9 +252,15 @@ $langeto = $trovita ?? 'eo';
 </a></li>
 <?php endforeach ?>
 </ul>
+<?php if ($plenaj): ?>
+<p class="konsilo">Jen la unuaj rezultoj: tajpu pli por trovi la aliajn.</p>
+<?php endif ?>
 <?php endif ?>
 <?php if (!$parto): ?>
 </main>
+<footer class="piedo">
+<p><a href="./">Bona vortaro</a> estas la retejo de la samnoma Android-apo, kun la artikoloj de <a href="https://reta-vortaro.de/">Reta Vortaro</a> (GPL 2). La devenoj de la vortoj: <a href="https://archive.org/details/EsperantoEtymologicalDictionary">Rajki</a> (CC0) kaj <a href="https://eo.wiktionary.org/">Vikivortaro</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.eo">CC BY-SA 4.0</a>). <a href="https://github.com/kotchwane/bona-vortaro">Fontkodo kaj la apo</a>.</p>
+</footer>
 </body>
 </html>
 <?php endif ?>

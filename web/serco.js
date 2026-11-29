@@ -99,15 +99,17 @@
       const others = sorted.filter(line => !chosen.includes(line.dataset.lingvo));
       if (others.length === 0)
         continue;
-      const more = document.createElement('button');
-      more.type = 'button';
-      more.className = 'pliaj-lingvoj';
+      /* Shows the others, then hides them again */
+      const more = element('button', { type: 'button', class: 'pliaj-lingvoj', 'aria-expanded': 'false' });
       const languages = `${others.length} ${others.length === 1 ? 'lingvo' : 'lingvoj'}`;
-      more.textContent = others.length < lines.length ? `+ ${languages}` : `Montri la tradukojn (${languages})`;
+      const folded = others.length < lines.length ? `+ ${languages}` : `Montri la tradukojn (${languages})`;
+      more.textContent = folded;
       more.addEventListener('click', () => {
+        const open = more.getAttribute('aria-expanded') !== 'true';
         for (const line of others)
-          line.classList.remove('kasxita');
-        more.remove();
+          line.classList.toggle('kasxita', !open);
+        more.setAttribute('aria-expanded', String(open));
+        more.textContent = open ? 'Kaŝi la aliajn lingvojn' : folded;
       });
       box.append(more);
     }
@@ -135,24 +137,37 @@
   function languageList(key, all, changed, added = () => {}, removed = () => {}) {
     const list = element('ol', { class: 'lingvo-listo' });
     const add = element('select', { 'aria-label': 'Aldoni lingvon' });
+    /* The control to focus after drawing again: the same one on the item
+     * moved, the next item's after a removal */
+    let focus = null;
     function draw() {
       const chosen = settings[key].filter(code => code in all);
+      const button = (code, action, label, title, sign, click, disabled) => {
+        const made = element('button', { type: 'button', class: 'ikono', 'data-kodo': code, 'data-ago': action,
+          'aria-label': label, title, onclick: click }, sign);
+        made.disabled = disabled;
+        return made;
+      };
       list.replaceChildren(...chosen.map((code, at) => element('li', {},
         element('span', { class: 'nomo-de-lingvo' }, all[code]),
-        element('button', { type: 'button', class: 'ikono', 'aria-label': `${all[code]}: supren`, title: 'Supren',
-          onclick: () => { move(at, -1); } }, '↑'),
-        element('button', { type: 'button', class: 'ikono', 'aria-label': `${all[code]}: malsupren`, title: 'Malsupren',
-          onclick: () => { move(at, 1); } }, '↓'),
-        element('button', { type: 'button', class: 'ikono', 'aria-label': `Forigi ${all[code]}`, title: 'Forigi',
-          onclick: () => { settings[key] = chosen.filter(it => it !== code); removed(code); done(); } }, '×'))));
+        button(code, 'supren', `${all[code]}: supren`, 'Supren', '↑', () => move(at, -1, 'supren'), at === 0),
+        button(code, 'malsupren', `${all[code]}: malsupren`, 'Malsupren', '↓', () => move(at, 1, 'malsupren'), at === chosen.length - 1),
+        button(code, 'forigi', `Forigi ${all[code]}`, 'Forigi', '×', () => {
+          const next = chosen[at + 1] ?? chosen[at - 1];
+          focus = next ? [next, 'forigi'] : null;
+          settings[key] = chosen.filter(it => it !== code);
+          removed(code);
+          done();
+        }, false))));
       if (chosen.length === 0)
         list.append(element('li', { class: 'malplena' }, 'Neniu lingvo'));
       add.replaceChildren(element('option', { value: '' }, '+ Aldoni lingvon…'),
         ...Object.entries(all).filter(([code]) => !chosen.includes(code)).map(([code, name]) => element('option', { value: code }, name)));
-      function move(at, by) {
+      function move(at, by, action) {
         const to = at + by;
         if (to < 0 || to >= chosen.length)
           return;
+        focus = [chosen[at], action];
         [chosen[at], chosen[to]] = [chosen[to], chosen[at]];
         settings[key] = chosen;
         done();
@@ -161,12 +176,17 @@
     function done() {
       saveSettings();
       draw();
+      const [code, action] = focus || [];
+      const target = code && list.querySelector(`[data-kodo="${code}"][data-ago="${action}"]`);
+      (target && !target.disabled ? target : code ? list.querySelector(`[data-kodo="${code}"]:not(:disabled)`) : add)?.focus();
+      focus = null;
       changed();
     }
     add.addEventListener('change', () => {
       if (add.value) {
         const code = add.value;
         settings[key] = settings[key].filter(known => known in all).concat([code]);
+        focus = [code, 'forigi'];
         added(code);
         done();
       }
@@ -202,7 +222,7 @@
     }
     dialog = element('dialog', { class: 'agordoj', 'aria-labelledby': 'agordoj-titolo' },
       element('form', { method: 'dialog' },
-        element('h2', { id: 'agordoj-titolo' }, 'Agordoj'),
+        element('h2', { id: 'agordoj-titolo', tabindex: '-1' }, 'Agordoj'),
         element('section', {},
           element('h3', {}, 'La lingvoj de la serĉo'),
           element('p', { class: 'klarigo' }, 'Post Esperanto, la serĉo provas ĉi tiujn lingvojn, laŭ ilia ordo.'),
@@ -217,7 +237,10 @@
         element('p', { class: 'klarigo' }, 'La agordoj restas nur en ĉi tiu retumilo.'),
         element('button', { class: 'fermi', value: 'fermi' }, 'Fermi')));
     document.body.append(dialog);
+    /* A click on the darkened page around it closes it, as Esc does */
+    dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
     dialog.showModal();
+    dialog.querySelector('h2').focus();
   }
 
   /* ---- The search ---- */
@@ -227,25 +250,59 @@
       clear.hidden = word.value === '';
   }
 
+  /* What screen readers say when the results change */
+  const status = element('p', { class: 'nevidebla', role: 'status', 'aria-live': 'polite' });
+  document.body.append(status);
+
+  /* One entry in the history for a search, not one per letter: the first
+   * letter adds it, the next ones replace it. Back then comes to the page
+   * the search started from, an article where it was */
+  let pushed = false;
+  function goTo(address) {
+    if (!pushed) {
+      history.replaceState({ ...(history.state || {}), scroll: window.scrollY }, '');
+      history.pushState({ search: true }, '', address);
+      pushed = true;
+    } else {
+      history.replaceState({ search: true }, '', address);
+    }
+  }
+
   function search() {
     const typed = word.value.trim();
     showClear();
-    if (running)
-      running.abort();
-    running = null;
     if (typed === '' && article) {
-      main.innerHTML = article.html;
-      history.replaceState(null, '', article.address);
-      document.title = article.title;
-      showTranslations();
+      if (pushed)
+        history.back();
+      else
+        showArticle(0);
       return;
     }
     const parameters = new URLSearchParams({ q: typed, l: settings.serco.join(',') });
-    history.replaceState(null, '', new URL(typed ? '?' + parameters : '', searchPage));
+    goTo(new URL(typed ? '?' + parameters : '', searchPage));
+    showResults(typed);
+  }
+
+  function showArticle(scroll) {
+    if (running)
+      running.abort();
+    main.innerHTML = article.html;
+    main.classList.remove('sxargas');
+    document.title = article.title;
+    status.textContent = '';
+    applySettings();
+    window.scrollTo(0, scroll);
+  }
+
+  function showResults(typed) {
     document.title = (typed ? typed + ' – ' : '') + 'Bona vortaro';
     /* An answer to an older word must not replace the newer one */
+    if (running)
+      running.abort();
     running = new AbortController();
-    parameters.set('parto', '1');
+    main.setAttribute('aria-busy', 'true');
+    main.classList.add('sxargas');
+    const parameters = new URLSearchParams({ q: typed, l: settings.serco.join(','), parto: '1' });
     const asked = new URL('?' + parameters, searchPage);
     fetch(asked, { signal: running.signal })
       .then(answer => answer.ok ? answer.text() : Promise.reject(new Error(String(answer.status))))
@@ -254,9 +311,35 @@
         /* Links written for the search page, followed from an article */
         for (const link of main.querySelectorAll('a[href]'))
           link.href = new URL(link.getAttribute('href'), asked).href;
+        const found = main.querySelectorAll('.rezultoj li').length;
+        status.textContent = typed === '' ? '' : found === 0 ? 'Neniu rezulto' : found === 1 ? 'Unu rezulto' : `${found} rezultoj`;
       })
-      .catch(error => { if (error.name !== 'AbortError') console.warn('Bona vortaro:', error); });
+      .catch(error => {
+        if (error.name === 'AbortError')
+          return;
+        main.innerHTML = '<p class="averto">La serĉo ne funkcias nun. Bonvolu reprovi poste.</p>';
+        status.textContent = 'La serĉo ne funkcias nun';
+      })
+      .finally(() => {
+        main.removeAttribute('aria-busy');
+        main.classList.remove('sxargas');
+      });
   }
+
+  /* Back and forward: the article the search started from, or a search */
+  window.addEventListener('popstate', event => {
+    pushed = false;
+    const query = new URLSearchParams(location.search).get('q') ?? '';
+    if (article && query === '' && location.pathname === new URL(article.address).pathname) {
+      word.value = '';
+      showClear();
+      showArticle(event.state?.scroll ?? 0);
+    } else {
+      word.value = query;
+      showClear();
+      showResults(query);
+    }
+  });
 
   word.addEventListener('input', () => {
     showClear();
@@ -276,11 +359,21 @@
     gear.hidden = false;
     gear.addEventListener('click', openSettings);
   }
+  /* The tab "+", as in the app: in the results, replaced at each search */
+  const showPlus = () => main.querySelectorAll('.langeto-plus').forEach(plus => { plus.hidden = false; });
+  new MutationObserver(showPlus).observe(main, { childList: true });
+  showPlus();
+  main.addEventListener('click', event => { if (event.target.closest('.langeto-plus')) openSettings(); });
 
   /* The search page, sent by the form or opened from a link: in the
    * languages of the settings, if the reader chose them */
-  if (!article && settings.kept && !new URLSearchParams(location.search).has('l'))
-    search();
+  if (!article && settings.kept && !new URLSearchParams(location.search).has('l')) {
+    const typed = word.value.trim();
+    if (typed !== '') {
+      history.replaceState(null, '', new URL('?' + new URLSearchParams({ q: typed, l: settings.serco.join(',') }), searchPage));
+      showResults(typed);
+    }
+  }
   /* The height of the bar, under which the tabs stay and the words opened
    * stop */
   const bar = document.querySelector('.supro');

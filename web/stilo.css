@@ -5,38 +5,57 @@
  */
 
 /* Noto Serif (SIL Open Font License, tiparoj/OFL.txt), served by the site
- * itself: no visitor is sent to a font service. Latin-ext has ĉ, ĝ, ŭ… */
+ * itself: no visitor is sent to a font service. Cut down to what the site
+ * uses (web/README.md): the weights 400 to 700; the Latin letters, then
+ * the twelve of Esperanto apart (3 KB), so that an Esperanto page needs
+ * neither the rest of Latin-ext (Čapek, Němcová…) nor its 110 KB */
 @font-face {
   font-family: "Noto Serif";
   font-style: normal;
-  font-weight: 100 900;
+  font-weight: 400 700;
   font-display: swap;
-  src: url("tiparoj/noto-serif-latin-wght-normal.woff2") format("woff2");
+  src: url("tiparoj/noto-serif-latin-normal.woff2") format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
   font-family: "Noto Serif";
   font-style: normal;
-  font-weight: 100 900;
+  font-weight: 400 700;
   font-display: swap;
-  src: url("tiparoj/noto-serif-latin-ext-wght-normal.woff2") format("woff2");
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+  src: url("tiparoj/noto-serif-eo-normal.woff2") format("woff2");
+  unicode-range: U+0108-0109, U+011C-011D, U+0124-0125, U+0134-0135, U+015C-015D, U+016C-016D;
+}
+@font-face {
+  font-family: "Noto Serif";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("tiparoj/noto-serif-latin-ext-normal.woff2") format("woff2");
+  unicode-range: U+0100-0107, U+010A-011B, U+011E-0123, U+0126-0133, U+0136-015B, U+015E-016B, U+016E-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 @font-face {
   font-family: "Noto Serif";
   font-style: italic;
-  font-weight: 100 900;
+  font-weight: 400 700;
   font-display: swap;
-  src: url("tiparoj/noto-serif-latin-wght-italic.woff2") format("woff2");
+  src: url("tiparoj/noto-serif-latin-italic.woff2") format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
   font-family: "Noto Serif";
   font-style: italic;
-  font-weight: 100 900;
+  font-weight: 400 700;
   font-display: swap;
-  src: url("tiparoj/noto-serif-latin-ext-wght-italic.woff2") format("woff2");
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+  src: url("tiparoj/noto-serif-eo-italic.woff2") format("woff2");
+  unicode-range: U+0108-0109, U+011C-011D, U+0124-0125, U+0134-0135, U+015C-015D, U+016C-016D;
+}
+@font-face {
+  font-family: "Noto Serif";
+  font-style: italic;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("tiparoj/noto-serif-latin-ext-italic.woff2") format("woff2");
+  unicode-range: U+0100-0107, U+010A-011B, U+011E-0123, U+0126-0133, U+0136-015B, U+015E-016B, U+016E-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
 /* "papero" */
@@ -56,6 +75,9 @@
   --strio: #a8997e;
   --peceto: #e6dcc5;
   --stelo: #0f7a35;
+  /* The tinted backgrounds of the chips (primaryContainer, tertiaryContainer) */
+  --ligilo-fono: #d9e6d3;
+  --akcento-fono: #f2dccd;
   color-scheme: light dark;
 }
 /* "stelnokto": from the deep navy of the sky to a deep teal */
@@ -76,6 +98,8 @@
     --strio: #6f7d95;
     --peceto: #1d2a4a;
     --stelo: #47c26b;
+    --ligilo-fono: #1e4a35;
+    --akcento-fono: #4a3524;
   }
 }
 
@@ -98,7 +122,7 @@ main { max-width: 720px; margin: 0 auto; padding: 8px 16px 48px; }
 .supro .serco-linio { max-width: 688px; margin: 0 auto; }
 .nomo { color: var(--kapvorto); font-size: 1.75rem; font-weight: 700; text-decoration: none; letter-spacing: -0.01em; }
 .stelo { color: var(--stelo); font-size: 0.7em; margin-left: 0.3em; }
-.lau { color: var(--pala); font-style: italic; font-size: 0.9rem; text-decoration: none; }
+.lau { padding: 8px 0; color: var(--pala); font-style: italic; font-size: 0.9rem; text-decoration: none; }
 .lau:hover { text-decoration: underline; }
 .serco {
   display: flex;
@@ -123,6 +147,7 @@ main { max-width: 720px; margin: 0 auto; padding: 8px 16px 48px; }
   outline: none;
 }
 .serco input::-webkit-search-cancel-button { -webkit-appearance: none; }
+.serco input::placeholder { color: var(--pala); opacity: 1; }
 .vakigi {
   flex: none;
   width: 40px;
@@ -214,8 +239,10 @@ main { max-width: 720px; margin: 0 auto; padding: 8px 16px 48px; }
   from { background: color-mix(in srgb, var(--ligilo) 16%, var(--karto)); }
   to { background: var(--karto); }
 }
-.vorto h2 { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin: 0 0 8px; font-size: 1.6rem; line-height: 1.25; }
-.kapvorto { color: var(--kapvorto); font-weight: 700; }
+/* The word, its badge and its labels on one line, as in the app */
+.vorto-kapo { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin: 0 0 8px; }
+.vorto-kapo h2 { margin: 0; color: var(--kapvorto); font-size: 1.6rem; line-height: 1.25; }
+.vorto-kapo .alineo, .vorto-kapo br { display: none; }
 .oficiala {
   padding: 1px 9px;
   border-radius: 8px;
@@ -225,7 +252,9 @@ main { max-width: 720px; margin: 0 auto; padding: 8px 16px 48px; }
   font-weight: 700;
   white-space: nowrap;
 }
-.enhavo { white-space: pre-line; overflow-wrap: break-word; }
+.enhavo { overflow-wrap: break-word; }
+/* A new paragraph, "\n\n" in the articles: a gap of its own size */
+.alineo { display: block; height: 0.7em; }
 .enhavo a:not(.fonto) { text-decoration-thickness: 1px; }
 
 /* The labels: field and kind of word, as chips */
@@ -245,19 +274,20 @@ main { max-width: 720px; margin: 0 auto; padding: 8px 16px 48px; }
   padding: 0 8px;
   border: 1px solid currentColor;
   border-radius: 999px;
+  background: var(--ligilo-fono);
   color: var(--ligilo);
   font-size: 0.85em;
   font-weight: 600;
   line-height: 1.5;
 }
-.ligtipo.egala { color: var(--akcento); }
-.ligtipo.alia { color: var(--pala); }
+.ligtipo.egala { color: var(--akcento); background: var(--akcento-fono); }
+.ligtipo.alia { color: var(--pala); background: var(--peceto); }
 abbr { text-decoration: none; color: var(--pala); }
 
 /* The examples: in italics, paler, with a line on their left */
 .ekz {
   display: block;
-  margin: 6px 0 6px 2px;
+  margin: 4px 0 4px 2px;
   padding-left: 14px;
   border-left: 2px solid var(--linio);
   color: var(--pala);
@@ -272,14 +302,23 @@ i .mis, .ekz .mis { font-style: normal; }
 .rim { display: block; margin: 8px 0; padding: 8px 12px; border-radius: 8px; background: var(--peceto); white-space: normal; }
 
 /* The box of a word's translations */
-.tradukoj { margin-top: 14px; padding: 10px 14px; border: 1px solid var(--linio); border-radius: 12px; }
-.tradukoj-titolo { margin: 0 0 4px; color: var(--ligilo); font-size: 0.85rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
-.traduko { margin: 2px 0; }
-.traduko .lingvo { color: var(--pala); font-style: italic; margin-right: 0.6em; }
+.tradukoj {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 16px;
+  margin-top: 14px;
+  padding: 10px 14px;
+  border: 1px solid var(--linio);
+  border-radius: 12px;
+}
+.tradukoj > .tradukoj-titolo, .tradukoj > .pliaj-lingvoj { grid-column: 1 / -1; }
+.traduko { display: contents; }
+.tradukoj-titolo { margin: 0 0 2px; color: var(--ligilo); font-size: 0.85rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.traduko .lingvo { color: var(--pala); font-style: italic; }
 .traduko .senco { color: var(--pala); font-size: 0.8em; vertical-align: 0.1em; }
 .traduko .ekz { display: inline; margin: 0; padding: 0; border: 0; font-style: italic; }
 .js .traduko.kasxita { display: none; }
-.pliaj-lingvoj { margin-top: 4px; padding: 0; border: 0; background: none; color: var(--ligilo); font: inherit; font-size: 0.9rem; cursor: pointer; }
+.pliaj-lingvoj { justify-self: start; min-height: 44px; margin: 0; padding: 0 2px; border: 0; background: none; color: var(--ligilo); font: inherit; font-size: 0.95rem; cursor: pointer; }
 
 /* All the translations by language, at the end, folded */
 .aliaj-tradukoj { margin: 8px 0 16px; padding: 10px 16px; border: 1px solid var(--linio); border-radius: 14px; }
@@ -322,7 +361,7 @@ i .mis, .ekz .mis { font-style: normal; }
 .vorto .deveno { margin: 0 0 8px; color: var(--pala); font-size: 0.95rem; line-height: 1.5; }
 .fonto-artikolo .deveno { display: inline; }
 /* An outlined pill in the grey of its line, as "homonimo" (the app's OriginView) */
-.deveno-etikedo { display: inline-block; margin-right: 0.4em; padding: 0 7px; border: 1px solid currentColor; border-radius: 999px; font-size: 0.82em; font-weight: 600; line-height: 1.45; }
+.deveno-etikedo { display: inline-block; margin-right: 0.4em; padding: 0 7px; border: 1px solid currentColor; background: var(--peceto); border-radius: 999px; font-size: 0.82em; font-weight: 600; line-height: 1.45; }
 .sen-deveno .deveno { display: none; }
 .sen-fontoj .ekz .fonto { display: none; }
 
@@ -354,3 +393,33 @@ i .mis, .ekz .mis { font-style: normal; }
 .ekz-traduko { display: block; margin-top: 2px; font-size: 0.92em; }
 .ekz-traduko .ekz { margin-right: 0.4em; color: var(--pala); }
 .ekz-traduko .ekz::after { content: " →"; font-style: normal; }
+
+/* While the results come: the old ones fade, after a moment */
+main { transition: opacity 0.15s 0.2s; }
+main.sxargas { opacity: 0.5; }
+
+/* For screen readers only */
+.nevidebla { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* The tab "+", which opens the settings */
+.langeto-plus { padding: 0 6px 4px; border: 0; background: none; color: var(--pala); font: inherit; font-size: 1.4rem; line-height: 1; cursor: pointer; }
+.langeto-plus[hidden] { display: none; }
+
+/* The home page */
+.provu { margin: 16px 0; font-size: 1.1rem; }
+.provu a { font-weight: 600; }
+.konsilo { color: var(--pala); font-size: 0.95rem; }
+
+/* The words of a long article */
+.vortlisto { margin: 0 2px 16px; }
+.vortlisto summary { color: var(--ligilo); cursor: pointer; min-height: 32px; }
+.vortlisto nav { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.vortlisto nav a { padding: 2px 10px; border: 1px solid var(--linio); border-radius: 999px; background: var(--karto); text-decoration: none; }
+
+/* The foot of the pages */
+.piedo { max-width: 720px; margin: 0 auto; padding: 16px 16px 32px; border-top: 1px solid var(--linio); color: var(--pala); font-size: 0.85rem; font-style: italic; }
+
+@media (prefers-reduced-motion: reduce) {
+  .vorto:target { animation: none; }
+  main { transition: none; }
+}

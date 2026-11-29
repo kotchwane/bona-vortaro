@@ -34,3 +34,22 @@ docker exec -i bonavortaro-db mariadb -ubonavortaro -p<local password> bonavorta
 # config.php in export/build/retejo/: dsn mysql:host=127.0.0.1;port=3307;dbname=bonavortaro;charset=utf8mb4
 php -S 127.0.0.1:8088 -t export/build/retejo
 ```
+
+## The fonts
+
+`tiparoj/` holds Noto Serif (SIL Open Font License, `tiparoj/OFL.txt`), the
+app's serif, from `@fontsource-variable/noto-serif` 5.2.9, cut down with
+fonttools (`pip install "fonttools[woff]" brotli`), for each style
+(`normal`, `italic`):
+
+```
+fonttools varLib.instancer noto-serif-latin-wght-STYLE.woff2 wght=400:700 -o latin.ttf
+fonttools varLib.instancer noto-serif-latin-ext-wght-STYLE.woff2 wght=400:700 -o latin-ext.ttf
+pyftsubset latin.ttf --unicodes='*' --layout-features='*' --flavor=woff2 --output-file=noto-serif-latin-STYLE.woff2
+pyftsubset latin-ext.ttf --unicodes='U+0108-0109,U+011C-011D,U+0124-0125,U+0134-0135,U+015C-015D,U+016C-016D' \
+  --layout-features='*' --flavor=woff2 --output-file=noto-serif-eo-STYLE.woff2
+pyftsubset latin-ext.ttf --unicodes='*' --layout-features='*' --flavor=woff2 --output-file=noto-serif-latin-ext-STYLE.woff2
+```
+
+The Esperanto letters have their own file (3 KB), so that an Esperanto page
+loads about 57 KB of fonts; `stilo.css` gives each file its range.

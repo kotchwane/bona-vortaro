@@ -209,6 +209,17 @@ fun textHtml(
             i = replacement.first
             continue
         }
+        /* A new paragraph, "\n\n", is a gap of its own size: blank lines
+         * would add up with the examples, which are blocks; a line break,
+         * "\n", is one */
+        if (text[i] == '\n') {
+            var end = i
+            while (end < text.length && text[end] == '\n')
+                end++
+            out.append(if (end - i > 1) "<span class=\"alineo\"></span>" else "<br>")
+            i = end
+            continue
+        }
         if (i !in skipped)
             when (val c = text[i]) {
                 '<' -> out.append("&lt;")
@@ -250,6 +261,31 @@ private fun officialBadge(data: TextData): String {
     val oldest = marks.minByOrNull { if (it == "*") 0 else it.toInt() } ?: return ""
     val label = if (oldest == "*") "Fundamento" else "${oldest}a Oficiala Aldono"
     return " <span class=\"oficiala\" title=\"Oficiala vorto: ${escapeHtml(label)}\">${escapeHtml(label)}</span>"
+}
+
+/** The labels a word's text starts with, its field and its kind
+ * ("zoologio", "transitiva"), which the app shows next to the word, and
+ * the rest of the text; null labels if it doesn't start with one */
+private fun leadingLabels(content: TextData): Pair<TextData?, TextData> {
+    var at = 0
+    while (true) {
+        val label = content.spans.firstOrNull { it.start == at && it.type in setOf(Span.FIELD, Span.GRAMMAR) && it.length > 0 }
+            ?: break
+        at = label.start + label.length
+        /* The labels' own spans, "zoologio" in two parts, end there too */
+        while (at < content.text.length && content.text[at] == ' ' &&
+            content.spans.any { it.start == at + 1 && it.type in setOf(Span.FIELD, Span.GRAMMAR) })
+            at++
+    }
+    if (at == 0)
+        return null to content
+    var rest = at
+    while (rest < content.text.length && content.text[rest].isWhitespace())
+        rest++
+    /* No span may cross the cut */
+    if (content.spans.any { it.start < at && it.start + it.length > at })
+        return null to content
+    return content.part(0, at) to content.part(rest, content.text.length)
 }
 
 /** A part of a text, its spans with it */
@@ -363,8 +399,16 @@ fun articlePage(
     val title = plainTitle(data.title)
 
     return buildString {
-        append(pageStart(escapeHtml(title), "../"))
-        append("<article>\n<header class=\"artikolo-titolo\"><h1>${escapeHtml(withoutMarks(data.title))}</h1>${officialBadge(data.title)}</header>\n")
+        val description = words.firstOrNull()?.let { definitionOf(it.value.content) }.orEmpty()
+        append(pageStart(escapeHtml(title), "../", description = description))
+        append("<article>\n<div class=\"artikolo-titolo\"><h1>${escapeHtml(withoutMarks(data.title))}</h1>${officialBadge(data.title)}</div>\n")
+        /* The words of a long article, to go to one: the cards are many */
+        val cards = words.filter { it.value.content.text.isNotBlank() }
+        if (cards.size >= 4) {
+            append("<details class=\"vortlisto\"><summary>${cards.size} vortoj en ĉi tiu artikolo</summary><nav aria-label=\"Vortoj de la artikolo\">")
+            append(cards.joinToString(" ") { "<a href=\"#s${it.index}\">${escapeHtml(plainTitle(it.value.header))}</a>" })
+            append("</nav></details>\n")
+        }
         for ((index, section) in words) {
             /* A part of the article, "I.", "II.", without text of its own:
              * a heading over its words, not a card, as in the app */
@@ -372,9 +416,14 @@ fun articlePage(
                 append("<h2 class=\"subartikolo\" id=\"s$index\">${escapeHtml(withoutMarks(section.header))}</h2>\n")
                 continue
             }
-            append("<section class=\"vorto\" id=\"s$index\"><h2><span class=\"kapvorto\">${escapeHtml(withoutMarks(section.header))}</span>${officialBadge(section.header)}</h2>")
+            /* As in the app, the word, its badge and its labels on one
+             * line; the badge after the heading, which is the word alone */
+            val (labels, content) = leadingLabels(section.content)
+            append("<section class=\"vorto\" id=\"s$index\"><div class=\"vorto-kapo\"><h2>${escapeHtml(withoutMarks(section.header))}</h2>${officialBadge(section.header)}")
+            labels?.let { append(" ${textHtml(it, links, number)}") }
+            append("</div>")
             origins[index]?.let { append("<p class=\"deveno\"><span class=\"deveno-etikedo\">deveno</span> $it</p>") }
-            append("<div class=\"enhavo\">${textHtml(section.content, links, number)}</div>")
+            append("<div class=\"enhavo\">${textHtml(content, links, number)}</div>")
             byWord[index]?.filter { shown(it.language) }?.takeIf { it.isNotEmpty() }
                 ?.let { append(translationBox(it, links, number, languageNames)) }
             append("</section>\n")
@@ -396,7 +445,7 @@ fun articlePage(
             append("<a href=\"https://www.gnu.org/licenses/old-licenses/gpl-2.0.html\">GPL 2</a>.")
             /* The origins' sources and their licences */
             if (origins.isNotEmpty())
-                append(" <span class=\"deveno\">La devenoj: <a href=\"https://archive.org/details/EsperantoEtymologicalDictionary\">Rajki</a> (CC0), " +
+                append(" <span>La devenoj: <a href=\"https://archive.org/details/EsperantoEtymologicalDictionary\">Rajki</a> (CC0), " +
                     "<a href=\"https://eo.wiktionary.org/\">Vikivortaro</a> (<a href=\"https://creativecommons.org/licenses/by-sa/4.0/deed.eo\">CC BY-SA 4.0</a>).</span>")
             append("</p>\n")
         }
@@ -422,12 +471,16 @@ private const val MAGNIFIER = """<svg class="lupeo" viewBox="0 0 24 24" aria-hid
 /** The start of a page: the name of the site and the search field, as the
  * app's search screen; [root]: the way to the site's root from the page,
  * "../" from an article. index.php has the same, with its tabs. */
-fun pageStart(title: String, root: String, query: String = ""): String = """<!doctype html>
+fun pageStart(title: String, root: String, query: String = "", description: String = ""): String = """<!doctype html>
 <html lang="eo">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>$title – Bona vortaro</title>
+${if (description.isEmpty()) "" else "<meta name=\"description\" content=\"${escapeHtml(description)}\">\n<meta property=\"og:description\" content=\"${escapeHtml(description)}\">\n"}<meta property="og:title" content="$title – Bona vortaro">
+<meta property="og:site_name" content="Bona vortaro">
+$ICON
+<link rel="preload" href="${root}tiparoj/noto-serif-latin-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${root}stilo.css?v=$VERSION">
 $HEAD_SCRIPT
 <script src="${root}serco.js?v=$VERSION" defer></script>
@@ -440,4 +493,14 @@ $HEAD_SCRIPT
 <main>
 """
 
-fun pageEnd(): String = "</main>\n</body>\n</html>\n"
+fun pageEnd(root: String = "../"): String = "</main>\n${footer(root)}</body>\n</html>\n"
+
+/** The foot of every page: what the site is, and where its parts come
+ * from. index.php has the same. */
+fun footer(root: String): String = """<footer class="piedo">
+<p><a href="$root">Bona vortaro</a> estas la retejo de la samnoma Android-apo, kun la artikoloj de <a href="https://reta-vortaro.de/">Reta Vortaro</a> (GPL 2). La devenoj de la vortoj: <a href="https://archive.org/details/EsperantoEtymologicalDictionary">Rajki</a> (CC0) kaj <a href="https://eo.wiktionary.org/">Vikivortaro</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.eo">CC BY-SA 4.0</a>). <a href="https://github.com/kotchwane/bona-vortaro">Fontkodo kaj la apo</a>.</p>
+</footer>
+"""
+
+/* The icon of the site: the star of the app's name */
+const val ICON = """<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%230f7a35' d='M12 1.5l3.1 7.1 7.7.7-5.8 5.1 1.7 7.6L12 18l-6.7 4 1.7-7.6-5.8-5.1 7.7-.7z'/%3E%3C/svg%3E">"""
