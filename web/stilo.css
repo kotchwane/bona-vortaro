@@ -91,9 +91,11 @@ body {
 a { color: var(--ligilo); text-underline-offset: 0.15em; }
 main { max-width: 720px; margin: 0 auto; padding: 8px 16px 48px; }
 
-/* The top: the name and the search field, as the app's search screen */
-.supro { max-width: 720px; margin: 0 auto; padding: 20px 16px 8px; }
-.marko { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 0 14px; }
+/* The top: the name, then the search field, which stays at the top of
+ * the window, as the app's bar, with the tabs under it */
+.marko { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; max-width: 720px; margin: 0 auto; padding: 20px 16px 4px; }
+.supro { position: sticky; top: 0; z-index: 10; padding: 10px 16px; background: var(--fono-supre); }
+.supro .serco-linio { max-width: 688px; margin: 0 auto; }
 .nomo { color: var(--kapvorto); font-size: 1.75rem; font-weight: 700; text-decoration: none; letter-spacing: -0.01em; }
 .stelo { color: var(--stelo); font-size: 0.7em; margin-left: 0.3em; }
 .lau { color: var(--pala); font-style: italic; font-size: 0.9rem; text-decoration: none; }
@@ -136,7 +138,21 @@ main { max-width: 720px; margin: 0 auto; padding: 8px 16px 48px; }
 .vakigi:hover { background: var(--peceto); }
 
 /* The tabs of the languages: EO, FR… */
-.langetoj { display: flex; align-items: center; gap: 4px 20px; flex-wrap: wrap; margin: 14px 0 4px; padding: 0 2px; }
+.langetoj {
+  position: sticky;
+  top: var(--supro-alteco, 70px);
+  z-index: 9;
+  display: flex;
+  align-items: center;
+  gap: 4px 20px;
+  flex-wrap: wrap;
+  margin: 0 0 4px;
+  padding: 4px 2px 0;
+  background: var(--fono-supre);
+  /* The bar's colour across the whole window */
+  box-shadow: 0 0 0 100vmax var(--fono-supre);
+  clip-path: inset(0 -100vmax);
+}
 .langetoj a, .langetoj strong {
   padding: 4px 2px 6px;
   border-bottom: 3px solid transparent;
@@ -191,7 +207,13 @@ main { max-width: 720px; margin: 0 auto; padding: 8px 16px 48px; }
 }
 /* The coloured edge on the left of the card */
 .vorto::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--ligilo); }
-.vorto:target { box-shadow: 0 0 0 2px var(--akcento); }
+/* Opened at a word: below the bar, and lit up for a moment, as in the app */
+.vorto, .subartikolo { scroll-margin-top: calc(var(--supro-alteco, 70px) + 12px); }
+.vorto:target { animation: emfazo 2.5s ease-out; }
+@keyframes emfazo {
+  from { background: color-mix(in srgb, var(--ligilo) 16%, var(--karto)); }
+  to { background: var(--karto); }
+}
 .vorto h2 { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin: 0 0 8px; font-size: 1.6rem; line-height: 1.25; }
 .kapvorto { color: var(--kapvorto); font-weight: 700; }
 .oficiala {
@@ -225,6 +247,7 @@ main { max-width: 720px; margin: 0 auto; padding: 8px 16px 48px; }
   border-radius: 999px;
   color: var(--ligilo);
   font-size: 0.85em;
+  font-weight: 600;
   line-height: 1.5;
 }
 .ligtipo.egala { color: var(--akcento); }
@@ -298,7 +321,8 @@ i .mis, .ekz .mis { font-style: normal; }
 /* Where the word comes from: "deveno" and its line, paler */
 .vorto .deveno { margin: 0 0 8px; color: var(--pala); font-size: 0.95rem; line-height: 1.5; }
 .fonto-artikolo .deveno { display: inline; }
-.deveno-etikedo { display: inline-block; margin-right: 0.4em; padding: 0 8px; border: 1px solid var(--strio); border-radius: 999px; font-size: 0.85em; line-height: 1.5; }
+/* An outlined pill in the grey of its line, as "homonimo" (the app's OriginView) */
+.deveno-etikedo { display: inline-block; margin-right: 0.4em; padding: 0 7px; border: 1px solid currentColor; border-radius: 999px; font-size: 0.82em; font-weight: 600; line-height: 1.45; }
 .sen-deveno .deveno { display: none; }
 .sen-fontoj .ekz .fonto { display: none; }
 

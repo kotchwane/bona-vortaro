@@ -130,8 +130,9 @@
     return made;
   }
 
-  /* A list of languages to order, remove from and add to */
-  function languageList(key, all, changed) {
+  /* A list of languages to order, remove from and add to; [added] and
+   * [removed] tell the others */
+  function languageList(key, all, changed, added = () => {}, removed = () => {}) {
     const list = element('ol', { class: 'lingvo-listo' });
     const add = element('select', { 'aria-label': 'Aldoni lingvon' });
     function draw() {
@@ -143,7 +144,7 @@
         element('button', { type: 'button', class: 'ikono', 'aria-label': `${all[code]}: malsupren`, title: 'Malsupren',
           onclick: () => { move(at, 1); } }, '↓'),
         element('button', { type: 'button', class: 'ikono', 'aria-label': `Forigi ${all[code]}`, title: 'Forigi',
-          onclick: () => { settings[key] = chosen.filter(it => it !== code); done(); } }, '×'))));
+          onclick: () => { settings[key] = chosen.filter(it => it !== code); removed(code); done(); } }, '×'))));
       if (chosen.length === 0)
         list.append(element('li', { class: 'malplena' }, 'Neniu lingvo'));
       add.replaceChildren(element('option', { value: '' }, '+ Aldoni lingvon…'),
@@ -164,12 +165,14 @@
     }
     add.addEventListener('change', () => {
       if (add.value) {
-        settings[key] = settings[key].filter(code => code in all).concat([add.value]);
+        const code = add.value;
+        settings[key] = settings[key].filter(known => known in all).concat([code]);
+        added(code);
         done();
       }
     });
     draw();
-    return [list, add];
+    return { elements: [list, add], draw };
   }
 
   function checkbox(key, label) {
@@ -187,17 +190,27 @@
   async function openSettings() {
     const all = await languageNames();
     dialog?.remove();
+    /* As in the app, a language added to the search is shown in the
+     * translations too, and leaves them with it */
+    const translations = languageList('tradukoj', all, showTranslations);
+    const searched = languageList('serco', all, () => { if (!article || word.value.trim() !== '') search(); },
+      code => { if (!settings.tradukoj.includes(code)) settings.tradukoj = settings.tradukoj.concat([code]); after(); },
+      code => { settings.tradukoj = settings.tradukoj.filter(it => it !== code); after(); });
+    function after() {
+      translations.draw();
+      showTranslations();
+    }
     dialog = element('dialog', { class: 'agordoj', 'aria-labelledby': 'agordoj-titolo' },
       element('form', { method: 'dialog' },
         element('h2', { id: 'agordoj-titolo' }, 'Agordoj'),
         element('section', {},
           element('h3', {}, 'La lingvoj de la serĉo'),
           element('p', { class: 'klarigo' }, 'Post Esperanto, la serĉo provas ĉi tiujn lingvojn, laŭ ilia ordo.'),
-          ...languageList('serco', all, () => { if (!article || word.value.trim() !== '') search(); })),
+          ...searched.elements),
         element('section', {},
           element('h3', {}, 'Tradukoj en la artikoloj'),
           element('p', { class: 'klarigo' }, 'La tradukoj en ĉi tiuj lingvoj aperas sub ĉiu vorto; „+ N lingvoj“ montras la aliajn.'),
-          ...languageList('tradukoj', all, showTranslations)),
+          ...translations.elements),
         element('section', {},
           checkbox('deveno', 'Montri la devenon de la vortoj'),
           checkbox('fontoj', 'Montri la fontojn de la ekzemploj')),
@@ -268,6 +281,11 @@
    * languages of the settings, if the reader chose them */
   if (!article && settings.kept && !new URLSearchParams(location.search).has('l'))
     search();
+  /* The height of the bar, under which the tabs stay and the words opened
+   * stop */
+  const bar = document.querySelector('.supro');
+  if (bar && window.ResizeObserver)
+    new ResizeObserver(() => root.style.setProperty('--supro-alteco', bar.offsetHeight + 'px')).observe(bar);
   showClear();
   applySettings();
 })();

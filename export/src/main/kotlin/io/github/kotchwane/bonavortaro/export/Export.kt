@@ -115,6 +115,7 @@ private class Export(val assets: Assets, val folder: File, val kept: (String) ->
     fun key(article: Int, section: Int) = (article.toLong() shl 16) or section.toLong()
 
     fun run() {
+        VERSION = version()
         val pages = File(folder, "vortoj")
         pages.mkdirs()
         val count = ArticleFiles.count(assets)
@@ -216,12 +217,26 @@ private class Export(val assets: Assets, val folder: File, val kept: (String) ->
             file.copyTo(File(target, "${code.lowercase(Locale.ROOT)}.png"), overwrite = true)
     }
 
-    /** The search page and the style, from web/ */
+    /** The search page and the style, from web/; in index.php, the
+     * addresses of the style and the script with their version */
     fun copyWeb() {
         val web = File("web")
         web.walkTopDown().filter { it.isFile && !it.name.startsWith(".") && it.name !in setOf("config.php", "config.example.php", "README.md") }.forEach {
-            it.copyTo(File(folder, it.relativeTo(web).path), overwrite = true)
+            val target = File(folder, it.relativeTo(web).path)
+            target.parentFile.mkdirs()
+            if (it.name == "index.php")
+                target.writeText(it.readText().replace("href=\"stilo.css\"", "href=\"stilo.css?v=$VERSION\"").replace("src=\"serco.js\"", "src=\"serco.js?v=$VERSION\""))
+            else
+                it.copyTo(target, overwrite = true)
         }
+    }
+
+    /** A short digest of the style and the script */
+    fun version(): String {
+        val digest = java.security.MessageDigest.getInstance("SHA-256")
+        for (name in listOf("stilo.css", "serco.js"))
+            digest.update(File("web", name).readBytes())
+        return digest.digest().take(4).joinToString("") { "%02x".format(it) }
     }
 }
 

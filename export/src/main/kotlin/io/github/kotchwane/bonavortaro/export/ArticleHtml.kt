@@ -405,6 +405,10 @@ fun articlePage(
     }
 }
 
+/** The version of the style and the script, in their addresses: a
+ * browser that kept an older one fetches the new one (Export sets it) */
+var VERSION = "0"
+
 /* Before the page is drawn: the reader's choices of what to show, kept in
  * the browser (serco.js), so that nothing appears then disappears */
 const val HEAD_SCRIPT = """<script>(function(){var c=document.documentElement.classList;c.add('js');try{var a=JSON.parse(localStorage.getItem('bonavortaro-agordoj')||'{}');if(a.deveno===false)c.add('sen-deveno');if(a.fontoj===false)c.add('sen-fontoj')}catch(e){}})()</script>"""
@@ -424,13 +428,13 @@ fun pageStart(title: String, root: String, query: String = ""): String = """<!do
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>$title – Bona vortaro</title>
-<link rel="stylesheet" href="${root}stilo.css">
+<link rel="stylesheet" href="${root}stilo.css?v=$VERSION">
 $HEAD_SCRIPT
-<script src="${root}serco.js" defer></script>
+<script src="${root}serco.js?v=$VERSION" defer></script>
 </head>
 <body>
-<header class="supro">
 <p class="marko"><a class="nomo" href="${root}">Bona vortaro<span class="stelo" aria-hidden="true">★</span></a><a class="lau" href="https://reta-vortaro.de/">laŭ Reta Vortaro</a></p>
+<header class="supro">
 <div class="serco-linio"><form class="serco" id="serco" action="${root}" method="get" role="search">$MAGNIFIER<input type="search" name="q" value="$query" placeholder="Serĉi vorton…" aria-label="Serĉi vorton" autocomplete="off" spellcheck="false"><button type="button" class="vakigi" aria-label="Vakigi" hidden>×</button></form>$SETTINGS_BUTTON</div>
 </header>
 <main>
