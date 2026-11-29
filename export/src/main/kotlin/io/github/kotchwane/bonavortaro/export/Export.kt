@@ -18,10 +18,17 @@
 package io.github.kotchwane.bonavortaro.export
 
 import io.github.kotchwane.bonavortaro.ArticleFiles
+import io.github.kotchwane.bonavortaro.ArticlePreviews
 import io.github.kotchwane.bonavortaro.Assets
+import io.github.kotchwane.bonavortaro.Dictionary
+import io.github.kotchwane.bonavortaro.DictionarySearch
 import io.github.kotchwane.bonavortaro.DirectoryAssets
+import io.github.kotchwane.bonavortaro.ReaderSettings
 import io.github.kotchwane.bonavortaro.SearchResult
 import io.github.kotchwane.bonavortaro.Trie
+import io.github.kotchwane.bonavortaro.WordPreview
+import java.util.IdentityHashMap
+import java.util.Locale
 import java.io.File
 import java.io.Writer
 import kotlin.system.exitProcess
@@ -76,6 +83,28 @@ private class Export(val assets: Assets, val folder: File, val kept: (String) ->
      * of translations say them: "franca" */
     val languageNames = sortedMapOf("eo" to "Esperanto")
 
+    /* The preview of each word, by article and section: what the app's
+     * search orders a word's translations by */
+    val previews = HashMap<Long, WordPreview>()
+
+    /* The dictionary as the app's search reads it, with these previews */
+    val dictionary = Dictionary(
+        assets,
+        object : ReaderSettings {
+            override fun searchLanguages() = listOf("eo")
+            override fun translationOrder() = emptyList<String>()
+            override fun translationShown(language: String) = true
+        },
+        object : ArticlePreviews {
+            override fun preview(result: SearchResult, language: String) =
+                previews[key(result.article, wordSection(result))]
+
+            override fun articleTitle(article: Int) = previews[key(article, words.getOrNull(article)?.firstOrNull() ?: 0)]?.title
+        },
+    )
+
+    fun key(article: Int, section: Int) = (article.toLong() shl 16) or section.toLong()
+
     fun run() {
         val pages = File(folder, "vortoj")
         pages.mkdirs()
@@ -95,13 +124,16 @@ private class Export(val assets: Assets, val folder: File, val kept: (String) ->
                         languageNames[section.language] = section.header.text.trim()
                 File(pages, "$file.html").writeText(articlePage(data, number, links, languageNames, kept))
                 articleRows.add("$number, ${quote(file)}, ${quote(eo.firstOrNull()?.let { plainTitle(it.value.header) } ?: plainTitle(data.title))}")
-                for ((index, section) in eo)
-                    sectionRows.add("$number, $index, ${quote(plainTitle(section.header))}, ${quote(definitionOf(section.content))}")
+                for ((index, section) in eo) {
+                    val preview = WordPreview(plainTitle(section.header), definitionOf(section.content))
+                    previews[key(number, index)] = preview
+                    sectionRows.add("$number, $index, ${quote(preview.title)}, ${quote(preview.definition)}")
+                }
             }
             Inserts(sql, "INSERT INTO artikoloj (numero, dosiero, titolo) VALUES ").use { inserts -> articleRows.forEach(inserts::add) }
             Inserts(sql, "INSERT INTO sekcioj (artikolo, sekcio, vorto, difino) VALUES ").use { inserts -> sectionRows.forEach(inserts::add) }
             println("$count articles")
-            Inserts(sql, "INSERT INTO vortoj (lingvo, vorto, artikolo, sekcio, ekzemplo) VALUES ").use { entries ->
+            Inserts(sql, "INSERT INTO vortoj (lingvo, vorto, artikolo, sekcio, ekzemplo, rango) VALUES ").use { entries ->
                 val results = arrayOfNulls<SearchResult>(MOST_ENTRIES)
                 val indices = assets.list("indices").filter { it.startsWith("index-") && it.endsWith(".bin") }
                 for (index in indices) {
@@ -110,9 +142,10 @@ private class Export(val assets: Assets, val folder: File, val kept: (String) ->
                         continue
                     val trie = assets.open("indices/$index").use { Trie(it) }
                     val found = trie.search("", results)
+                    val ranks = if (language == "eo") IdentityHashMap() else ranks(results, found, language)
                     for (i in 0 until found) {
                         val result = results[i]!!
-                        entries.add("${quote(language)}, ${quote(result.word)}, ${result.article}, ${wordSection(result)}, ${if (result.isExample) 1 else 0}")
+                        entries.add("${quote(language)}, ${quote(result.word)}, ${result.article}, ${wordSection(result)}, ${if (result.isExample) 1 else 0}, ${ranks[result] ?: 0}")
                     }
                     println("$language: $found")
                 }
@@ -121,6 +154,23 @@ private class Export(val assets: Assets, val folder: File, val kept: (String) ->
         writeLanguages()
         copyWeb()
         println("Written in $folder")
+    }
+
+    /** The place of each entry among the entries of the same word, as the
+     * app orders them ("raison": kialo, then tialo): the app's own order,
+     * by DictionarySearch.inSearchOrder, from the index's. The index
+     * doesn't always give them next to each other: it files "donner raison
+     * à" under "raison" too. Esperanto's words keep the index's order, as
+     * in the app. */
+    fun ranks(results: Array<SearchResult?>, found: Int, language: String): IdentityHashMap<SearchResult, Int> {
+        val ranks = IdentityHashMap<SearchResult, Int>()
+        val groups = LinkedHashMap<String, MutableList<SearchResult>>()
+        for (i in 0 until found)
+            groups.getOrPut(results[i]!!.word.lowercase(Locale.ROOT)) { ArrayList(1) }.add(results[i]!!)
+        for (group in groups.values)
+            if (group.size > 1)
+                DictionarySearch.inSearchOrder(dictionary, group, language).forEachIndexed { rank, result -> ranks[result] = rank }
+        return ranks
     }
 
     /** The Esperanto section a result shows: a translation points to its
@@ -212,6 +262,8 @@ CREATE TABLE vortoj (
   artikolo SMALLINT UNSIGNED NOT NULL,
   sekcio SMALLINT UNSIGNED NOT NULL,
   ekzemplo TINYINT(1) NOT NULL,
+  -- Among the entries of the same word, the place the app gives it
+  rango SMALLINT UNSIGNED NOT NULL,
   KEY serco (lingvo, vorto(100))
 ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;
 

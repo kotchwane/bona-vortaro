@@ -33,6 +33,8 @@ $serco = trim((string)($_GET['q'] ?? ''));
 $alia = (string)($_GET['l'] ?? 'fr');
 if ($alia === 'eo' || !isset($lingvoj[$alia]))
     $alia = isset($lingvoj['fr']) ? 'fr' : (string)array_key_last($lingvoj);
+/* Only the results, for the search as one types (serco.js) */
+$parto = isset($_GET['parto']);
 /* A language asked for: no other is tried */
 $nur = isset($_GET['en'], $lingvoj[$_GET['en']]) ? (string)$_GET['en'] : null;
 
@@ -100,7 +102,7 @@ function sercxi(PDO $db, string $lingvo, string $serco): array
 
     $prefikso = addcslashes($serco, '%_\\') . '%';
     $peto = $db->prepare($elekto . 'v.vorto LIKE ?
-        ORDER BY v.vorto = ? DESC, v.ekzemplo, CHAR_LENGTH(v.vorto), v.vorto LIMIT ' . PLEJ_MULTE);
+        ORDER BY v.vorto = ? DESC, v.ekzemplo, CHAR_LENGTH(v.vorto), v.vorto, v.rango LIMIT ' . PLEJ_MULTE);
     $peto->execute([$lingvo, $prefikso, $serco]);
     $komencantaj = array_values(array_filter($peto->fetchAll(PDO::FETCH_ASSOC), $akcentoj));
     $samaj = array_filter($komencantaj, fn($r) => mb_strlen($r['vorto'], 'UTF-8') === mb_strlen($serco, 'UTF-8'));
@@ -108,7 +110,7 @@ function sercxi(PDO $db, string $lingvo, string $serco): array
     $radikaj = [];
     if ($lingvo === 'eo') {
         foreach (radikaj_formoj($serco) as $formo) {
-            $peto = $db->prepare($elekto . 'v.vorto = ? ORDER BY v.ekzemplo, v.vorto LIMIT ' . PLEJ_MULTE);
+            $peto = $db->prepare($elekto . 'v.vorto = ? ORDER BY v.ekzemplo, v.vorto, v.rango LIMIT ' . PLEJ_MULTE);
             $peto->execute([$lingvo, $formo]);
             $kongruaj = array_filter($peto->fetchAll(PDO::FETCH_ASSOC), fn($r) => akcentoj_kongruas($formo, $r['vorto']));
             array_push($radikaj, ...$kongruaj);
@@ -156,7 +158,10 @@ function ligilo(string $serco, string $alia, ?string $en): string
         $parametroj['en'] = $en;
     return '?' . http_build_query($parametroj);
 }
+if ($parto)
+    header('Content-Type: text/html; charset=utf-8');
 ?>
+<?php if (!$parto): ?>
 <!doctype html>
 <html lang="eo">
 <head>
@@ -164,6 +169,7 @@ function ligilo(string $serco, string $alia, ?string $en): string
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title><?= $serco !== '' ? h($serco) . ' – ' : '' ?>Bona vortaro</title>
 <link rel="stylesheet" href="stilo.css">
+<script src="serco.js" defer></script>
 </head>
 <body>
 <header><a class="nomo" href="./">Bona vortaro</a>
@@ -178,6 +184,7 @@ function ligilo(string $serco, string $alia, ?string $en): string
 </form>
 </header>
 <main>
+<?php endif ?>
 <?php if ($serco === ''): ?>
 <p>Serĉu vorton en Esperanto aŭ en via lingvo. La artikoloj venas el <a href="https://reta-vortaro.de">Reta Vortaro</a>.</p>
 <?php elseif ($eraro !== null): ?>
@@ -201,6 +208,8 @@ function ligilo(string $serco, string $alia, ?string $en): string
 </ul>
 <?php endif ?>
 <?php endif ?>
+<?php if (!$parto): ?>
 </main>
 </body>
 </html>
+<?php endif ?>

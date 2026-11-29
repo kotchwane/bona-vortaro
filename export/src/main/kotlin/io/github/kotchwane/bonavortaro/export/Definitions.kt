@@ -17,6 +17,7 @@
 
 package io.github.kotchwane.bonavortaro.export
 
+import io.github.kotchwane.bonavortaro.STYLE_LABEL
 import io.github.kotchwane.bonavortaro.TextData
 
 private val SENSE_NUMBER = Regex("""^(\d+\.|[a-z]\))\s*""")
@@ -66,6 +67,22 @@ fun definitionOf(content: TextData): String {
     val definition = (firstParagraph(keep(cut)) ?: firstParagraph(keep(text.length)) ?: "")
         .trimEnd(':', ';', ' ', ',', '—')
         .let { if (it.endsWith(".") && '.' !in it.substringAfterLast(' ').dropLast(1)) it.dropLast(1) else it }
+        .let { withWordStyles(keep(text.length), it) }
     return if (definition.length <= LONGEST) definition
     else definition.take(LONGEST).substringBeforeLast(' ') + "…"
+}
+
+private val NUMBERED = Regex("""^\s*\d+\.(\s|$)""")
+
+/* The definition after the styles of the whole word, "(malofte)", in
+ * paragraphs of their own before its senses, as the app's preview does
+ * (ArticleLayout's withWordStyles): the search puts the rare, archaic and
+ * avoided words last by them */
+private fun withWordStyles(text: String, definition: String): String {
+    val styles = text.split("\n\n").map { it.trim() }
+        .takeWhile { it.startsWith("(") && it.endsWith(")") && !NUMBERED.containsMatchIn(it) }
+        .flatMap { paragraph -> STYLE_LABEL.findAll(paragraph).map { it.value } }
+        .filter { !definition.startsWith(it) }
+        .distinct()
+    return if (styles.isEmpty() || definition.isEmpty()) definition else styles.joinToString(" ") + " " + definition
 }

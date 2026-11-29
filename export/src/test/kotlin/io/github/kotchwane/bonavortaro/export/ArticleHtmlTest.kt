@@ -69,6 +69,14 @@ class ArticleHtmlTest {
         assertEquals("Ido¹ de hundo", definitionOf(content))
     }
 
+    /* The styles of the whole word stay before its definition: the search
+     * puts the rare words last by them */
+    @Test
+    fun definitionWithStyles() {
+        assertEquals("(malofte) Vinberoj", definitionOf(TextData("(malofte)\n\nVinberoj", emptyList())))
+        assertEquals("(malofte) Vinberoj", definitionOf(TextData("(malofte) \nVinberoj.", emptyList())))
+    }
+
     /* Every page of real articles has its tags closed */
     @Test
     fun realPagesAreBalanced() {
