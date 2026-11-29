@@ -196,7 +196,7 @@ private class Export(val assets: Assets, val folder: File, val kept: (String) ->
     /** The search page and the style, from web/ */
     fun copyWeb() {
         val web = File("web")
-        web.walkTopDown().filter { it.isFile && !it.name.startsWith(".") && it.name !in setOf("config.php", "config.example.php") }.forEach {
+        web.walkTopDown().filter { it.isFile && !it.name.startsWith(".") && it.name !in setOf("config.php", "config.example.php", "README.md") }.forEach {
             it.copyTo(File(folder, it.relativeTo(web).path), overwrite = true)
         }
     }

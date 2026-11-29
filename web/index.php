@@ -160,6 +160,8 @@ function ligilo(string $serco, string $alia, ?string $en): string
 }
 if ($parto)
     header('Content-Type: text/html; charset=utf-8');
+/* The tab that is shown as chosen: the language the results are in */
+$langeto = $trovita ?? 'eo';
 ?>
 <?php if (!$parto): ?>
 <!doctype html>
@@ -169,44 +171,46 @@ if ($parto)
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title><?= $serco !== '' ? h($serco) . ' – ' : '' ?>Bona vortaro</title>
 <link rel="stylesheet" href="stilo.css">
+<script>document.documentElement.classList.add('js')</script>
 <script src="serco.js" defer></script>
 </head>
 <body>
-<header><a class="nomo" href="./">Bona vortaro</a>
-<form action="./" method="get" role="search">
-<input type="search" name="q" value="<?= h($serco) ?>" placeholder="Serĉi vorton…" aria-label="Serĉi vorton"<?= $serco === '' ? ' autofocus' : '' ?>>
-<select name="l" aria-label="Via lingvo">
+<header class="supro">
+<p class="marko"><a class="nomo" href="./">Bona vortaro<span class="stelo" aria-hidden="true">★</span></a><span class="lau">laŭ Reta Vortaro</span></p>
+<form class="serco" id="serco" action="./" method="get" role="search"><svg class="lupeo" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg><input type="search" name="q" value="<?= h($serco) ?>" placeholder="Serĉi vorton…" aria-label="Serĉi vorton" autocomplete="off" spellcheck="false"<?= $serco === '' ? ' autofocus' : '' ?>><button type="button" class="vakigi" aria-label="Vakigi"<?= $serco === '' ? ' hidden' : '' ?>>×</button></form>
+</header>
+<main>
+<?php endif ?>
+<nav class="langetoj" aria-label="Lingvo de la serĉo">
+<?php foreach (array_unique(['eo', $alia]) as $lingvo): ?>
+<?php if ($lingvo === $langeto): ?><strong title="<?= h($lingvoj[$lingvo]) ?>"><?= h(strtoupper($lingvo)) ?></strong><?php else: ?><a href="<?= h(ligilo($serco, $alia, $lingvo)) ?>" title="<?= h($lingvoj[$lingvo]) ?>"><?= h(strtoupper($lingvo)) ?></a><?php endif ?>
+<?php endforeach ?>
+<select name="l" form="serco" aria-label="Via lingvo">
 <?php foreach ($lingvoj as $kodo => $nomo): if ($kodo === 'eo') continue; ?>
 <option value="<?= h($kodo) ?>"<?= $kodo === $alia ? ' selected' : '' ?>><?= h($nomo) ?></option>
 <?php endforeach ?>
 </select>
-<button>Serĉi</button>
-</form>
-</header>
-<main>
-<?php endif ?>
+</nav>
 <?php if ($serco === ''): ?>
-<p>Serĉu vorton en Esperanto aŭ en via lingvo. La artikoloj venas el <a href="https://reta-vortaro.de">Reta Vortaro</a>.</p>
+<p class="enkonduko">Serĉu vorton en Esperanto aŭ en via lingvo. La artikoloj venas el <a href="https://reta-vortaro.de">Reta Vortaro</a>.</p>
 <?php elseif ($eraro !== null): ?>
 <p class="averto"><?= h($eraro) ?></p>
-<?php else: ?>
-<ul class="lingvoj">
-<?php foreach (array_unique(['eo', $alia]) as $lingvo): ?>
-<li><?php if ($lingvo === $trovita): ?><strong><?= h($lingvoj[$lingvo]) ?></strong><?php else: ?><a href="<?= h(ligilo($serco, $alia, $lingvo)) ?>"><?= h($lingvoj[$lingvo]) ?></a><?php endif ?></li>
-<?php endforeach ?>
-</ul>
-<?php if (!$rezultoj): ?>
+<?php elseif (!$rezultoj): ?>
 <p class="averto">Neniu rezulto por «<?= h($serco) ?>».</p>
 <?php else: ?>
 <ul class="rezultoj">
 <?php foreach ($rezultoj as $r): ?>
 <li><a href="vortoj/<?= h($r['dosiero']) ?>.html#s<?= (int)$r['sekcio'] ?>">
-<span class="vorto<?= $r['ekzemplo'] ? ' ekzemplo' : '' ?>"><?= h($r['vorto']) ?></span><?php if ($trovita !== 'eo' && $r['eo'] !== null): ?> → <?= h($r['eo']) ?><?php elseif ($r['ekzemplo'] && $r['eo'] !== null): ?> (ĉe <?= h($r['eo']) ?>)<?php endif ?>
+<?php if ($trovita === 'eo'): ?>
+<span class="linio"><b><?= h($r['vorto']) ?></b></span>
+<?php if ($r['ekzemplo'] && $r['eo'] !== null): ?><span class="difino">ekzemplo ĉe <b><?= h($r['eo']) ?></b></span><?php elseif (!empty($r['difino'])): ?><span class="difino"><?= h($r['difino']) ?></span><?php endif ?>
+<?php else: ?>
+<span class="linio" lang="<?= h($trovita) ?>"><?= h($r['vorto']) ?><?php if ($r['eo'] !== null): ?> <span class="sago">→</span> <b lang="eo"><?= h($r['eo']) ?></b><?php endif ?></span>
 <?php if (!empty($r['difino'])): ?><span class="difino"><?= h($r['difino']) ?></span><?php endif ?>
+<?php endif ?>
 </a></li>
 <?php endforeach ?>
 </ul>
-<?php endif ?>
 <?php endif ?>
 <?php if (!$parto): ?>
 </main>
