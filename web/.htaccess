@@ -1,0 +1,16 @@
+# Bona vortaro on Apache (FDN): the pages are checked again at each visit,
+# cheaply (304 when unchanged), so that a new export shows at once; the
+# style and the script carry their version in their address, and the fonts
+# and icons never change: kept a year
+<IfModule mod_headers.c>
+  <FilesMatch "\.(html|php)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  <FilesMatch "\.(css|js|woff2|png)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+</IfModule>
+# The database's password stays out of reach, whatever happens to PHP
+<Files "config.php">
+  Require all denied
+</Files>

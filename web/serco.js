@@ -71,6 +71,11 @@
       langeto: typeof kept.langeto === 'string' ? kept.langeto : null,
       deveno: kept.deveno !== false,
       historio: kept.historio !== false,
+      /* Whether the reader chose their translation languages, rather than
+       * keeping the browser's; and whether each card offers the others,
+       * "+ N lingvoj": by default only until they chose */
+      tradukojElektitaj: kept.tradukojElektitaj === true,
+      aliajLingvoj: typeof kept.aliajLingvoj === 'boolean' ? kept.aliajLingvoj : null,
       /* The app's Etoso: "sistemo", "hela" or "malhela"; and the text
        * size, 2 to 9, as the app's (5: 100 %, each step 1.2 times) */
       etoso: ['hela', 'malhela'].includes(kept.etoso) ? kept.etoso : 'sistemo',
@@ -115,12 +120,21 @@
     showTranslations();
   }
 
+  /* Whether each card offers the other languages, "+ N lingvoj": as the
+   * reader set it, else only until they chose their languages */
+  const offerOthers = () => settings.aliajLingvoj ?? !settings.tradukojElektitaj;
+
   /* In each card of an article, the translations in the reader's languages,
-   * in their order, with a button for the others */
+   * in their order; the others behind "+ N lingvoj" in each card, or, once
+   * the reader chose their languages, behind one link at the end */
   function showTranslations() {
     const chosen = settings.tradukoj;
+    const offer = offerOthers();
+    main.querySelector('.ciuj-lingvoj')?.remove();
+    const hidden = new Set();
     for (const box of main.querySelectorAll('.tradukoj')) {
       box.querySelector('.pliaj-lingvoj')?.remove();
+      box.querySelector('.neniu-traduko')?.remove();
       const lines = [...box.querySelectorAll('.traduko')];
       const rank = line => { const at = chosen.indexOf(line.dataset.lingvo); return at < 0 ? chosen.length : at; };
       const sorted = lines.map((line, at) => ({ line, at })).sort((a, b) => rank(a.line) - rank(b.line) || a.at - b.at).map(it => it.line);
@@ -129,11 +143,28 @@
         box.append(line);
       }
       const others = sorted.filter(line => !chosen.includes(line.dataset.lingvo));
+      box.hidden = false;
       if (others.length === 0)
         continue;
+      for (const line of others)
+        hidden.add(line.dataset.lingvo);
+      const languages = `${others.length} ${others.length === 1 ? 'lingvo' : 'lingvoj'}`;
+      if (!offer) {
+        /* Nothing in the reader's languages: said once, the others a tap away */
+        if (others.length === lines.length) {
+          const none = element('button', { type: 'button', class: 'neniu-traduko', 'aria-expanded': 'false' },
+            `Neniu traduko en viaj lingvoj · ${others.length} ${others.length === 1 ? 'alia' : 'aliaj'}`);
+          none.addEventListener('click', () => {
+            for (const line of others)
+              line.classList.remove('kasxita');
+            none.remove();
+          });
+          box.append(none);
+        }
+        continue;
+      }
       /* Shows the others, then hides them again */
       const more = element('button', { type: 'button', class: 'pliaj-lingvoj', 'aria-expanded': 'false' });
-      const languages = `${others.length} ${others.length === 1 ? 'lingvo' : 'lingvoj'}`;
       const folded = others.length < lines.length ? `+ ${languages}` : `Montri la tradukojn (${languages})`;
       more.textContent = folded;
       more.addEventListener('click', () => {
@@ -144,6 +175,23 @@
         more.textContent = open ? 'Kaŝi la aliajn lingvojn' : folded;
       });
       box.append(more);
+    }
+    /* The reader chose: one link for the whole article, at its end */
+    const end = main.querySelector('article .fonto-artikolo');
+    if (!offer && hidden.size > 0 && end) {
+      const all = element('button', { type: 'button', class: 'ciuj-lingvoj', 'aria-expanded': 'false' });
+      const label = `Ĉiuj tradukoj de la artikolo: ${hidden.size} ${hidden.size === 1 ? 'lingvo' : 'lingvoj'}`;
+      all.textContent = label;
+      all.addEventListener('click', () => {
+        const open = all.getAttribute('aria-expanded') !== 'true';
+        for (const line of main.querySelectorAll('.traduko'))
+          if (!chosen.includes(line.dataset.lingvo))
+            line.classList.toggle('kasxita', !open);
+        main.querySelectorAll('.neniu-traduko').forEach(it => { it.hidden = open; });
+        all.setAttribute('aria-expanded', String(open));
+        all.textContent = open ? 'Kaŝi la aliajn lingvojn' : label;
+      });
+      end.before(all);
     }
   }
 
@@ -206,6 +254,7 @@
       }
     }
     function done() {
+      settings.tradukojElektitaj = true;
       saveSettings();
       draw();
       const [code, action] = focus || [];
@@ -227,9 +276,9 @@
     return { elements: [list, add], draw };
   }
 
-  function checkbox(key, label, changed = () => {}) {
+  function checkbox(key, label, changed = () => {}, value = () => settings[key]) {
     const box = element('input', { type: 'checkbox' });
-    box.checked = settings[key];
+    box.checked = value();
     box.addEventListener('change', () => {
       settings[key] = box.checked;
       saveSettings();
@@ -273,6 +322,8 @@
   }
 
   let dialog = null;
+  /* The width from which the settings are a panel beside the page */
+  const WIDE = '(min-width: 1000px)';
   async function openSettings() {
     const all = await languageNames();
     dialog?.remove();
@@ -296,7 +347,9 @@
         element('section', {},
           element('h3', {}, 'Tradukoj en la artikoloj'),
           element('p', { class: 'klarigo' }, 'La tradukoj en ĉi tiuj lingvoj aperas sub ĉiu vorto; „+ N lingvoj“ montras la aliajn.'),
-          ...translations.elements),
+          ...translations.elements,
+          checkbox('aliajLingvoj', 'Proponi la aliajn lingvojn sub ĉiu vorto', showTranslations, offerOthers),
+          element('p', { class: 'klarigo' }, 'Antaŭ ol vi elektas viajn lingvojn, ĉiu vorto proponas „+ N lingvoj“; poste, unu ligilo fine de la artikolo montras ĉiujn.')),
         element('section', {},
           checkbox('deveno', 'Montri la devenon de la vortoj'),
           checkbox('fontoj', 'Montri la fontojn de la ekzemploj')),
@@ -319,11 +372,119 @@
         element('p', { class: 'klarigo' }, 'La agordoj restas nur en ĉi tiu retumilo.'),
         element('button', { class: 'fermi', value: 'fermi' }, 'Fermi')));
     document.body.append(dialog);
-    /* A click on the darkened page around it closes it, as Esc does */
-    dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
-    dialog.showModal();
+    /* On a wide screen, a panel beside the page, which stays visible and
+     * shows each change at once; on a phone, a sheet over it */
+    if (window.matchMedia(WIDE).matches) {
+      dialog.classList.add('panelo');
+      /* The page beside it, not under it */
+      root.classList.add('kun-panelo');
+      dialog.addEventListener('close', () => root.classList.remove('kun-panelo'));
+      dialog.show();
+      dialog.addEventListener('keydown', event => { if (event.key === 'Escape') { dialog.close(); gear?.focus(); } });
+    } else {
+      /* A click on the darkened page around it closes it, as Esc does */
+      dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+      dialog.showModal();
+    }
     dialog.querySelector('h2').focus();
   }
+
+  /* ---- The menu of the tab "+": the languages of the search, in place ---- */
+
+  let languageMenu = null;
+
+  function closeLanguageMenu() {
+    languageMenu?.remove();
+    languageMenu = null;
+    document.removeEventListener('pointerdown', outside, true);
+  }
+
+  function outside(event) {
+    if (languageMenu && !languageMenu.contains(event.target) && !event.target.closest('.langeto-plus'))
+      closeLanguageMenu();
+  }
+
+  /* Where the menu goes: under the "+", within the window */
+  function placeLanguageMenu() {
+    const plus = main.querySelector('.langeto-plus');
+    if (!languageMenu || !plus)
+      return;
+    const at = plus.getBoundingClientRect();
+    const width = Math.min(320, window.innerWidth - 32);
+    languageMenu.style.width = width + 'px';
+    languageMenu.style.left = Math.max(16, Math.min(at.left, window.innerWidth - width - 16)) + 'px';
+    languageMenu.style.top = at.bottom + 6 + 'px';
+  }
+
+  /* The languages of the search: those chosen, to remove, and a field to
+   * add one. Applied at once, to the translations too, as in the app */
+  async function openLanguageMenu() {
+    if (languageMenu) {
+      closeLanguageMenu();
+      return;
+    }
+    const all = await languageNames();
+    languageMenu = element('div', { class: 'lingvo-menuo', role: 'dialog', 'aria-label': 'La lingvoj de la serĉo' });
+    const filter = element('input', { type: 'search', placeholder: 'Aldoni lingvon…', 'aria-label': 'Aldoni lingvon', autocomplete: 'off' });
+    const chosenList = element('div', { class: 'elektitaj' });
+    const matches = element('ul', { class: 'trovitaj' });
+    const COMMON = ['en', 'fr', 'de', 'es', 'it', 'pt', 'nl', 'pl', 'ru', 'zh', 'ja'];
+    function change(languages, added, removed) {
+      settings.serco = languages;
+      if (added && !settings.tradukoj.includes(added))
+        settings.tradukoj = settings.tradukoj.concat([added]);
+      if (removed)
+        settings.tradukoj = settings.tradukoj.filter(it => it !== removed);
+      settings.tradukojElektitaj = true;
+      pageLanguages = null;
+      saveSettings();
+      draw();
+      showTranslations();
+      search();
+    }
+    function draw() {
+      const chosen = settings.serco.filter(code => code in all);
+      chosenList.replaceChildren(...chosen.map(code => {
+        const pill = element('button', { type: 'button', class: 'pilolo', 'aria-label': `Forigi ${all[code]}`, title: 'Forigi' }, all[code], ' ×');
+        pill.addEventListener('click', () => change(chosen.filter(it => it !== code), null, code));
+        return pill;
+      }));
+      const typed = filter.value.trim().toLowerCase();
+      const candidates = Object.entries(all).filter(([code]) => !chosen.includes(code))
+        .filter(([code, name]) => typed ? name.toLowerCase().startsWith(typed) || code === typed : COMMON.includes(code))
+        .sort(([a], [b]) => typed ? 0 : COMMON.indexOf(a) - COMMON.indexOf(b))
+        .slice(0, 8);
+      matches.replaceChildren(...candidates.map(([code, name]) => {
+        const add = element('button', { type: 'button' }, '+ ' + name);
+        add.addEventListener('click', () => { filter.value = ''; change(chosen.concat([code]), code, null); filter.focus(); });
+        return element('li', {}, add);
+      }));
+      if (candidates.length === 0)
+        matches.append(element('li', { class: 'malplena' }, 'Neniu lingvo'));
+    }
+    filter.addEventListener('input', draw);
+    filter.addEventListener('keydown', event => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        matches.querySelector('button')?.click();
+      }
+    });
+    languageMenu.addEventListener('keydown', event => {
+      if (event.key === 'Escape') {
+        closeLanguageMenu();
+        main.querySelector('.langeto-plus')?.focus();
+      }
+    });
+    languageMenu.append(element('p', { class: 'menuo-titolo' }, 'Serĉi ankaŭ en'), chosenList, filter, matches,
+      element('p', { class: 'klarigo' }, 'Tuj aplikita, ankaŭ por la tradukoj en la artikoloj.'));
+    document.body.append(languageMenu);
+    draw();
+    placeLanguageMenu();
+    filter.focus();
+    document.addEventListener('pointerdown', outside, true);
+  }
+  window.addEventListener('resize', placeLanguageMenu);
+  window.addEventListener('scroll', placeLanguageMenu, { passive: true });
 
   /* ---- The history: the words opened from the search, as the app's ---- */
 
@@ -477,6 +638,7 @@
         for (const link of main.querySelectorAll('a[href]'))
           link.href = new URL(link.getAttribute('href'), asked).href;
         showHistory();
+        placeLanguageMenu();
         const found = main.querySelectorAll('.rezultoj li').length;
         status.textContent = typed === '' ? '' : found === 0 ? 'Neniu rezulto' : found === 1 ? 'Unu rezulto' : `${found} rezultoj`;
       })
@@ -548,7 +710,7 @@
   showPlus();
   main.addEventListener('click', event => {
     if (event.target.closest('.langeto-plus')) {
-      openSettings();
+      openLanguageMenu();
       return;
     }
     /* A tab: its language first from now on, without loading the page */
@@ -571,6 +733,21 @@
     history.replaceState(null, '', new URL('?' + searchParameters(typedAtLoad), searchPage));
     showResults(typedAtLoad);
   }
+  /* Opened at its first word (an older link, the history): at its top,
+   * with its title and its list of words */
+  if (article && location.hash) {
+    const first = main.querySelector('article .vorto');
+    if (first && '#' + first.id === location.hash) {
+      /* Without the anchor, which the browser would go back to once the
+       * fonts are there */
+      history.replaceState(history.state, '', location.pathname + location.search);
+      const top = () => window.scrollTo(0, 0);
+      top();
+      window.addEventListener('load', () => setTimeout(top), { once: true });
+      document.fonts?.ready.then(top);
+    }
+  }
+
   /* The words of a long article past the first ones, behind "+ N" */
   function foldWordList() {
     for (const list of main.querySelectorAll('.vortlisto')) {

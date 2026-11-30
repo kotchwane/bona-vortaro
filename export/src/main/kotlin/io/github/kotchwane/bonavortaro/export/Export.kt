@@ -131,11 +131,16 @@ private class Export(val assets: Assets, val folder: File, val kept: (String) ->
             val sectionRows = ArrayList<String>()
             /* Each root's title and the start of its definition, for the
              * neighbours of each page */
+            val firstWords = IntArray(count)
             val summaries = (0 until count).map { number ->
                 val data = ArticleFiles.article(assets, number)
+                /* Its first word with a text of its own: not the "I." above it */
+                val words = data.sections.withIndex().filter { it.value.language == "eo" }
+                firstWords[number] = (words.firstOrNull { it.value.content.text.isNotBlank() } ?: words.firstOrNull())?.index ?: 0
                 Neighbour(links.file(number) ?: "", rootTitle(data),
                     data.sections.firstOrNull { it.language == "eo" && it.content.text.isNotBlank() }?.let { definitionOf(it.content) }.orEmpty())
             }
+            links.firstWords = firstWords
             for (number in 0 until count) {
                 val data = ArticleFiles.article(assets, number)
                 val file = links.file(number) ?: error("No file for the article $number")
@@ -157,7 +162,7 @@ private class Export(val assets: Assets, val folder: File, val kept: (String) ->
                 }
                 File(pages, "$file.html").writeText(articlePage(data, number, links, languageNames, kept, notes, advice, dictionary,
                     summaries.getOrNull(number - 1) to summaries.getOrNull(number + 1)))
-                articleRows.add("$number, ${quote(file)}, ${quote(eo.firstOrNull()?.let { plainTitle(it.value.header) } ?: plainTitle(data.title))}, ${if ('/' in data.title.text) 1 else 0}")
+                articleRows.add("$number, ${quote(file)}, ${quote(eo.firstOrNull()?.let { plainTitle(it.value.header) } ?: plainTitle(data.title))}, ${if ('/' in data.title.text) 1 else 0}, ${firstWords[number]}")
                 for ((index, section) in eo) {
                     val preview = WordPreview(plainTitle(section.header), definitionOf(section.content))
                     previews[key(number, index)] = preview
@@ -167,7 +172,7 @@ private class Export(val assets: Assets, val folder: File, val kept: (String) ->
                     sectionRows.add("$number, $index, ${quote(preview.title)}, ${quote(preview.definition)}, ${if (several) 1 else 0}")
                 }
             }
-            Inserts(sql, "INSERT INTO artikoloj (numero, dosiero, titolo, radiko) VALUES ").use { inserts -> articleRows.forEach(inserts::add) }
+            Inserts(sql, "INSERT INTO artikoloj (numero, dosiero, titolo, radiko, unua) VALUES ").use { inserts -> articleRows.forEach(inserts::add) }
             Inserts(sql, "INSERT INTO sekcioj (artikolo, sekcio, vorto, difino, pluraj) VALUES ").use { inserts -> sectionRows.forEach(inserts::add) }
             println("$count articles")
             /* The Esperanto words only Vikivortaro has: a page each */
@@ -441,7 +446,7 @@ private class Export(val assets: Assets, val folder: File, val kept: (String) ->
      * addresses of the style and the script with their version */
     fun copyWeb() {
         val web = File("web")
-        web.walkTopDown().filter { it.isFile && !it.name.startsWith(".") && it.name !in setOf("config.php", "config.example.php", "README.md") }.forEach {
+        web.walkTopDown().filter { it.isFile && (!it.name.startsWith(".") || it.name == ".htaccess") && it.name !in setOf("config.php", "config.example.php", "README.md") }.forEach {
             val target = File(folder, it.relativeTo(web).path)
             target.parentFile.mkdirs()
             if (it.name == "index.php")
@@ -513,7 +518,9 @@ CREATE TABLE artikoloj (
   titolo VARCHAR(255) NOT NULL,
   -- Whether the article is of a root and its endings, "am/i", rather than
   -- of a word of its own, "pro" (the app's hasRoot)
-  radiko TINYINT(1) NOT NULL
+  radiko TINYINT(1) NOT NULL,
+  -- Its first word: a link to it opens the article at its top
+  unua SMALLINT UNSIGNED NOT NULL
 ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;
 
 CREATE TABLE sekcioj (

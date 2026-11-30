@@ -57,6 +57,14 @@ $nur = isset($_GET['en'], $lingvoj[$_GET['en']]) ? (string)$_GET['en'] : null;
 if ($nur !== null && $nur !== 'eo' && !in_array($nur, $miaj, true))
     $miaj[] = $nur;
 
+/** The page of a result's article, at its word; at its top for its first
+ * word, with the article's title and its list of words */
+function artikolo(array $r): string
+{
+    $pagxo = 'vortoj/' . $r['dosiero'] . '.html';
+    return (int)$r['sekcio'] === (int)$r['unua'] ? $pagxo : $pagxo . '#s' . (int)$r['sekcio'];
+}
+
 /** "a, b kaj c" */
 function kaj_listo(array $vortoj): string
 {
@@ -153,7 +161,7 @@ function akcentoj_kongruas(string $serco, string $vorto): bool
  */
 function sercxi(PDO $db, string $lingvo, string $serco): array
 {
-    $elekto = 'SELECT "revo" AS fonto, v.sxlosilo, v.faldita, v.vorto, v.ekzemplo, v.rango, v.ordo, a.dosiero, a.radiko, v.sekcio, s.vorto AS eo, s.difino
+    $elekto = 'SELECT "revo" AS fonto, v.sxlosilo, v.faldita, v.vorto, v.ekzemplo, v.rango, v.ordo, a.dosiero, a.radiko, a.unua, v.sekcio, s.vorto AS eo, s.difino
         FROM vortoj v
         JOIN artikoloj a ON a.numero = v.artikolo
         LEFT JOIN sekcioj s ON s.artikolo = v.artikolo AND s.sekcio = v.sekcio
@@ -270,7 +278,7 @@ function vikivortaro(PDO $db, string $lingvo, string $serco, string $sxirmita): 
     if (!in_array($lingvo, ['fr', 'en', 'de'], true))
         return [];
     $peto = $db->prepare('SELECT "viki" AS fonto, k.sxlosilo, k.faldita, k.vorto, k.eo AS vikieo, k.ekzemplo, k.pagxo, k.difino AS vikidifino, k.konsilo, k.ordo,
-            a.dosiero, k.sekcio, s.vorto AS eo, s.difino, s.pluraj
+            a.dosiero, a.unua, k.sekcio, s.vorto AS eo, s.difino, s.pluraj
         FROM vikivortoj k
         LEFT JOIN artikoloj a ON a.numero = k.artikolo
         LEFT JOIN sekcioj s ON s.artikolo = k.artikolo AND s.sekcio = k.sekcio
@@ -494,7 +502,7 @@ $nomo_de = fn(string $lingvo) => $lingvo === 'eo' ? 'Esperanto' : $lingvoj[$ling
 <ul class="rezultoj">
 <?php foreach ($rezultoj as $r): ?>
 <?php if ($r['fonto'] === 'revo'): ?>
-<li><a href="vortoj/<?= h($r['dosiero']) ?>.html#s<?= (int)$r['sekcio'] ?>">
+<li><a href="<?= h(artikolo($r)) ?>">
 <?php if ($trovita === 'eo'): ?>
 <span class="linio"><b><?= h($r['vorto']) ?></b></span>
 <?php if ($r['ekzemplo'] && $r['eo'] !== null): ?><span class="difino">ekzemplo ĉe <b><?= h($r['eo']) ?></b></span><?php elseif (!empty($r['difino'])): ?><span class="difino"><?= h($r['difino']) ?></span><?php endif ?>
@@ -506,7 +514,7 @@ $nomo_de = fn(string $lingvo) => $lingvo === 'eo' ? 'Esperanto' : $lingvoj[$ling
 <?php elseif ($r['fonto'] === 'viki'): ?>
 <?php /* A word its Wiktionary translates, dotted under, as in the app; the
        * Esperanto word bold when Reta Vortaro has it, which the row opens */ ?>
-<li class="el-viki"><a href="<?= $r['dosiero'] !== null ? 'vortoj/' . h($r['dosiero']) . '.html#s' . (int)$r['sekcio'] : h((string)$r['pagxo']) . '.html' ?>">
+<li class="el-viki"><a href="<?= h($r['dosiero'] !== null ? artikolo($r) : $r['pagxo'] . '.html') ?>">
 <span class="linio"><span class="viki" lang="<?= h($trovita) ?>"><?= h($r['vorto']) ?></span> <span class="sago">→</span> <?php if ($r['dosiero'] !== null): ?><b lang="eo"><?= h($r['vikieo']) ?></b><?php else: ?><span class="vikivorto" lang="eo"><?= h($r['vikieo']) ?></span><?php endif ?><?php if ($r['konsilo'] !== ''): ?> <span class="malrekomendata">malrekomendata</span><?php endif ?></span>
 <?php if ($r['konsilo'] !== ''): ?><span class="difino konsilo"><?= $r['konsilo'] ?></span>
 <?php elseif ($r['dosiero'] !== null && $r['ekzemplo'] && $r['eo'] !== null): ?><span class="difino">ekzemplo ĉe <?= h($r['eo']) ?></span>

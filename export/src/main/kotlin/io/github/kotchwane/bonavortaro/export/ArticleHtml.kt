@@ -70,8 +70,14 @@ class Links(
 ) {
     fun file(article: Int): String? = files.getOrNull(article)
 
+    /** The first word of each article, by number: a link to it opens the
+     * article at its top, with its title and its list of words (Export
+     * sets them) */
+    var firstWords: IntArray = IntArray(0)
+
     fun article(article: Int, section: Int, from: Int): String? =
-        if (article == from) "#s$section" else file(article)?.let { "$it.html#s$section" }
+        if (article == from) "#s$section"
+        else file(article)?.let { if (firstWords.getOrNull(article) == section) "$it.html" else "$it.html#s$section" }
 
     fun source(number: Int): String? = sources.getOrNull(number - 1)
 
