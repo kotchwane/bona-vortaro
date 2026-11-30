@@ -57,6 +57,14 @@ $nur = isset($_GET['en'], $lingvoj[$_GET['en']]) ? (string)$_GET['en'] : null;
 if ($nur !== null && $nur !== 'eo' && !in_array($nur, $miaj, true))
     $miaj[] = $nur;
 
+/** "a, b kaj c" */
+function kaj_listo(array $vortoj): string
+{
+    if (count($vortoj) < 2)
+        return implode('', $vortoj);
+    return implode(', ', array_slice($vortoj, 0, -1)) . ' kaj ' . end($vortoj);
+}
+
 function h(string $teksto): string
 {
     return htmlspecialchars($teksto, ENT_QUOTES | ENT_HTML5, 'UTF-8');
@@ -138,34 +146,44 @@ function akcentoj_kongruas(string $serco, string $vorto): bool
 /**
  * The entries of a language filed under a key that starts with [serco],
  * in the order of the app's search, which the export computed (ordo):
- * "comprendre", its senses, "se comprendre", then "comprendre à moitié".
- * In Esperanto, a word with an ending that isn't itself in the dictionary
- * has its root forms first ("hundojn": hundo), as in the app.
+ * "comprendre", its senses, "se comprendre", then "comprendre à moitié";
+ * among them, as in the app, the words that only Vikivortaro has, or that
+ * it translates otherwise. In Esperanto, a word with an ending that isn't
+ * itself in the dictionary has its root forms first ("hundojn": hundo).
  */
 function sercxi(PDO $db, string $lingvo, string $serco): array
 {
-    $elekto = 'SELECT v.sxlosilo, v.vorto, v.ekzemplo, v.rango, a.dosiero, a.radiko, v.sekcio, s.vorto AS eo, s.difino
+    $elekto = 'SELECT "revo" AS fonto, v.sxlosilo, v.faldita, v.vorto, v.ekzemplo, v.rango, v.ordo, a.dosiero, a.radiko, v.sekcio, s.vorto AS eo, s.difino
         FROM vortoj v
         JOIN artikoloj a ON a.numero = v.artikolo
         LEFT JOIN sekcioj s ON s.artikolo = v.artikolo AND s.sekcio = v.sekcio
         WHERE v.lingvo = ? AND ';
+    $prefikso = addcslashes($serco, '%_\\') . '%';
     /* More than shown: those whose accents differ from the typed ones go */
-    $peto = $db->prepare($elekto . 'v.sxlosilo LIKE ? ORDER BY v.ordo LIMIT ' . (3 * PLEJ_MULTE));
-    $peto->execute([$lingvo, addcslashes($serco, '%_\\') . '%']);
+    /* The letters typed as two too, as the app: "oe" finds "œ", "Strasse"
+     * Straße, "Mueller" Müller */
+    $falda = strtr(mb_strtolower($serco, 'UTF-8'), ['œ' => 'oe', 'æ' => 'ae', 'ü' => 'ue', 'ä' => 'ae', 'ö' => 'oe', 'ß' => 'ss']);
+    $faldita = addcslashes($falda, '%_\\') . '%';
+    $peto = $db->prepare($elekto . '(v.sxlosilo LIKE ? OR v.faldita LIKE ?) ORDER BY v.ordo LIMIT ' . (3 * PLEJ_MULTE));
+    $peto->execute([$lingvo, $prefikso, $faldita]);
     $trovitaj = $peto->fetchAll(PDO::FETCH_ASSOC);
     $GLOBALS['plenaj'] = count($trovitaj) >= 3 * PLEJ_MULTE;
     /* As the app: its first entries, then each once (it stops at its
      * limit before leaving out the double ones) */
-    $komencantaj = array_slice(array_values(array_filter($trovitaj, fn($r) => akcentoj_kongruas($serco, $r['sxlosilo']))), 0, PLEJ_MULTE);
+    $kongruaj = array_values(array_filter($trovitaj, fn($r) => akcentoj_kongruas($serco, $r['sxlosilo']) ||
+        ($r['faldita'] !== null && akcentoj_kongruas($falda, $r['faldita']))));
+    $plena = count($kongruaj) >= PLEJ_MULTE;
+    $komencantaj = array_slice($kongruaj, 0, PLEJ_MULTE);
+    $viki = vikivortaro($db, $lingvo, $serco, $prefikso);
 
     /* As the app (inflected): the entries of the likeliest other form of
-     * a word with an ending that isn't itself in the dictionary, "hundojn"
-     * hundo, "iras" iri; a short form only if it is the word with a plural
-     * or an accusative, or of a root ("pro" isn't "prosperas") */
+     * a word with an ending that is in no dictionary, "hundojn" hundo,
+     * "iras" iri; a short form only if it is the word with a plural or an
+     * accusative, or of a root ("pro" isn't "prosperas"); else Vikivortaro's */
     $radikaj = [];
     $tajpita = mb_strtolower($serco, 'UTF-8');
-    $ekzakta = (bool)array_filter($komencantaj, fn($r) => mb_strtolower($r['vorto'], 'UTF-8') === $tajpita);
-    if ($lingvo === 'eo' && !$ekzakta && (!$komencantaj || preg_match(FLEKSITA, $tajpita) || in_array($tajpita, PRONOMOJ, true))) {
+    $ekzakta = (bool)array_filter(array_merge($komencantaj, $viki), fn($r) => mb_strtolower($r['vorto'], 'UTF-8') === $tajpita);
+    if ($lingvo === 'eo' && !$ekzakta && (!($komencantaj || $viki) || preg_match(FLEKSITA, $tajpita) || in_array($tajpita, PRONOMOJ, true))) {
         $peto = $db->prepare($elekto . 'v.sxlosilo = ? ORDER BY v.ordo LIMIT 16');
         foreach (array_slice(kandidatoj($tajpita), 1) as $formo) {
             $peto->execute([$lingvo, $formo]);
@@ -179,16 +197,98 @@ function sercxi(PDO $db, string $lingvo, string $serco): array
                 $radikaj = unufoje($formaj);
                 break;
             }
+            /* That word only in Vikivortaro, not a whole search for it */
+            $vikiformo = array_values(array_filter(vikivortaro($db, 'eo', $formo, addcslashes($formo, '%_\\')),
+                fn($r) => $r['vorto'] === $formo));
+            if ($vikiformo) {
+                $radikaj = [$vikiformo[0]];
+                break;
+            }
         }
     }
 
     /* The others without the words found so, as the app */
     $komencantaj = en_tajpita_usklo(unufoje($komencantaj, $serco), $serco);
+    if ($lingvo !== 'eo')
+        $komencantaj = malpliaj_laste($komencantaj);
+    /* When Reta Vortaro's words stop at the limit, Vikivortaro's after the
+     * last one aren't shown either */
+    if ($plena && $komencantaj)
+        $viki = array_values(array_filter($viki, fn($r) => $r['ordo'] <= end($komencantaj)['ordo']));
+    $cxiuj = miksitaj($komencantaj, $viki);
     if ($radikaj)
-        $komencantaj = array_values(array_filter($komencantaj, fn($r) =>
+        $cxiuj = array_values(array_filter($cxiuj, fn($r) =>
             !array_filter($radikaj, fn($l) => $l['vorto'] === $r['vorto'])));
+    return array_merge($radikaj, $cxiuj);
+}
 
-    return array_merge($radikaj, $lingvo === 'eo' ? $komencantaj : malpliaj_laste($komencantaj));
+/* How many words of Vikivortaro the app shows at most */
+const VIKI_PLEJ_MULTE = 64;
+
+/** The reader's languages among those of the Wiktionaries, theirs first
+ * (the app's readerOrder): the Wiktionary that says an Esperanto word */
+function vikilingvoj(): array
+{
+    $miaj = $GLOBALS['miaj'] ?? [];
+    $cxiuj = ['fr', 'en', 'de'];
+    return array_values(array_unique(array_merge(array_values(array_intersect($miaj, $cxiuj)), $cxiuj)));
+}
+
+/** The words of Vikivortaro starting with [serco] in a language: those its
+ * Wiktionary translates; in Esperanto, those only Vikivortaro has, each
+ * with what the reader's first Wiktionary that says most of it gives
+ * (the app's languageOf) */
+function vikivortaro(PDO $db, string $lingvo, string $serco, string $sxirmita): array
+{
+    $prefikso = (str_ends_with($sxirmita, '%') ? $sxirmita : $sxirmita . '%');
+    if ($lingvo === 'eo') {
+        $peto = $db->prepare('SELECT "vikieo" AS fonto, vorto, sxlosilo, vikio, difino, priskribo, fremdaj, konsilo, pagxo, ordo
+            FROM vikieo WHERE sxlosilo LIKE ? ORDER BY ordo LIMIT ' . (10 * VIKI_PLEJ_MULTE));
+        $peto->execute([$prefikso]);
+        $vortoj = [];
+        foreach ($peto->fetchAll(PDO::FETCH_ASSOC) as $r)
+            if (akcentoj_kongruas($serco, $r['sxlosilo']))
+                $vortoj[$r['vorto']][$r['vikio']] = $r;
+        $ordo = vikilingvoj();
+        $elektitaj = [];
+        foreach ($vortoj as $laux_lingvo) {
+            $haveblaj = array_values(array_filter($ordo, fn($l) => isset($laux_lingvo[$l])));
+            $lingvo_de = current(array_filter($haveblaj, fn($l) => $laux_lingvo[$l]['priskribo'] !== ''))
+                ?: current(array_filter($haveblaj, fn($l) => $laux_lingvo[$l]['fremdaj'] !== ''))
+                ?: $haveblaj[0];
+            $elektitaj[] = $laux_lingvo[$lingvo_de];
+        }
+        return array_slice($elektitaj, 0, VIKI_PLEJ_MULTE);
+    }
+    if (!in_array($lingvo, ['fr', 'en', 'de'], true))
+        return [];
+    $peto = $db->prepare('SELECT "viki" AS fonto, k.sxlosilo, k.faldita, k.vorto, k.eo AS vikieo, k.ekzemplo, k.pagxo, k.difino AS vikidifino, k.konsilo, k.ordo,
+            a.dosiero, k.sekcio, s.vorto AS eo, s.difino, s.pluraj
+        FROM vikivortoj k
+        LEFT JOIN artikoloj a ON a.numero = k.artikolo
+        LEFT JOIN sekcioj s ON s.artikolo = k.artikolo AND s.sekcio = k.sekcio
+        WHERE k.lingvo = ? AND (k.sxlosilo LIKE ? OR k.faldita LIKE ?) ORDER BY k.ordo LIMIT ' . (3 * VIKI_PLEJ_MULTE));
+    /* In German, umlauts and ß spelled out, as the app: "Strasse" Straße */
+    $literumo = strtr(mb_strtolower($serco, 'UTF-8'), ['ü' => 'ue', 'ä' => 'ae', 'ö' => 'oe', 'ß' => 'ss']);
+    $literumita = addcslashes($literumo, '%_\\') . '%';
+    $peto->execute([$lingvo, $prefikso, $literumita]);
+    return array_slice(array_values(array_filter($peto->fetchAll(PDO::FETCH_ASSOC),
+        fn($r) => akcentoj_kongruas($serco, $r['sxlosilo']) ||
+            ($r['faldita'] !== null && akcentoj_kongruas($literumo, $r['faldita'])))), 0, VIKI_PLEJ_MULTE);
+}
+
+/** Vikivortaro's words among Reta Vortaro's, as the app's mixed: each
+ * after those that come before it or with it, in its order */
+function miksitaj(array $revo, array $viki): array
+{
+    $miksitaj = [];
+    $sekva = 0;
+    foreach ($viki as $v) {
+        while ($sekva < count($revo) && $revo[$sekva]['ordo'] <= $v['ordo'])
+            $miksitaj[] = $revo[$sekva++];
+        $miksitaj[] = $v;
+    }
+    return array_merge($miksitaj, array_slice($revo, $sekva));
 }
 
 /** Each entry once, as the app (once): by its word, case aside, its
@@ -356,6 +456,7 @@ $nomo_de = fn(string $lingvo) => $lingvo === 'eo' ? 'Esperanto' : $lingvoj[$ling
 <?php endif ?>
 <ul class="rezultoj">
 <?php foreach ($rezultoj as $r): ?>
+<?php if ($r['fonto'] === 'revo'): ?>
 <li><a href="vortoj/<?= h($r['dosiero']) ?>.html#s<?= (int)$r['sekcio'] ?>">
 <?php if ($trovita === 'eo'): ?>
 <span class="linio"><b><?= h($r['vorto']) ?></b></span>
@@ -365,8 +466,43 @@ $nomo_de = fn(string $lingvo) => $lingvo === 'eo' ? 'Esperanto' : $lingvoj[$ling
 <?php if (!empty($r['difino'])): ?><span class="difino"><?= h($r['difino']) ?></span><?php endif ?>
 <?php endif ?>
 </a></li>
+<?php elseif ($r['fonto'] === 'viki'): ?>
+<?php /* A word its Wiktionary translates, dotted under, as in the app; the
+       * Esperanto word bold when Reta Vortaro has it, which the row opens */ ?>
+<li class="el-viki"><a href="<?= $r['dosiero'] !== null ? 'vortoj/' . h($r['dosiero']) . '.html#s' . (int)$r['sekcio'] : 'vikivortaro/' . h((string)$r['pagxo']) . '.html' ?>">
+<span class="linio"><span class="viki" lang="<?= h($trovita) ?>"><?= h($r['vorto']) ?></span> <span class="sago">→</span> <?php if ($r['dosiero'] !== null): ?><b lang="eo"><?= h($r['vikieo']) ?></b><?php else: ?><span class="vikivorto" lang="eo"><?= h($r['vikieo']) ?></span><?php endif ?><?php if ($r['konsilo'] !== ''): ?> <span class="malrekomendata">malrekomendata</span><?php endif ?></span>
+<?php if ($r['konsilo'] !== ''): ?><span class="difino konsilo"><?= $r['konsilo'] ?></span>
+<?php elseif ($r['dosiero'] !== null && $r['ekzemplo'] && $r['eo'] !== null): ?><span class="difino">ekzemplo ĉe <?= h($r['eo']) ?></span>
+<?php elseif ($r['dosiero'] !== null && !$r['pluraj'] && !empty($r['difino'])): ?><span class="difino"><?= h($r['difino']) ?></span>
+<?php elseif ($r['dosiero'] === null && $r['vikidifino'] !== ''): ?><span class="difino"><?= h($r['vikidifino']) ?></span>
+<?php endif ?>
+</a></li>
+<?php else: ?>
+<?php /* An Esperanto word only Vikivortaro has: not bold, as in the app */ ?>
+<li class="el-viki"><a href="vikivortaro/<?= h($r['pagxo']) ?>.html">
+<span class="linio"><span class="vikivorto"><?= h($r['vorto']) ?></span><?php if ($r['konsilo'] !== ''): ?> <span class="malrekomendata">malrekomendata</span><?php endif ?></span>
+<span class="difino<?= $r['konsilo'] !== '' ? ' konsilo' : '' ?>"><?php
+    $lingvonomo = $lingvoj[$r['vikio']] ?? $r['vikio'];
+    $fremdaj = $r['fremdaj'] === '' ? [] : explode(', ', $r['fremdaj']);
+    if ($r['konsilo'] !== '')
+        echo $r['konsilo'];
+    elseif ($r['difino'] !== '')
+        echo h($r['difino']);
+    elseif ($r['priskribo'] === '' && $fremdaj)
+        /* Only a translation table gives it, as its page says */
+        echo h('nur traduko de la ' . $lingvonomo . (count($fremdaj) > 1 ? 'j ' : ' ') . kaj_listo(array_map(fn($f) => "„{$f}“", $fremdaj)));
+    elseif ($fremdaj)
+        echo h($lingvonomo . ': ' . $r['fremdaj']);
+    else
+        echo 'ne en Reta Vortaro';
+?></span>
+</a></li>
+<?php endif ?>
 <?php endforeach ?>
 </ul>
+<?php if (array_filter($rezultoj, fn($r) => $r['fonto'] !== 'revo')): ?>
+<p class="konsilo">La punktite substrekitaj tradukoj kaj la ne grasaj vortoj venas el <a href="https://eo.wiktionary.org/">Vikivortaro</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.eo">CC BY-SA 4.0</a>).</p>
+<?php endif ?>
 <?php if ($plenaj): ?>
 <p class="konsilo">Jen la unuaj rezultoj: tajpu pli por trovi la aliajn.</p>
 <?php endif ?>

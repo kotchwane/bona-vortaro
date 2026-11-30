@@ -348,6 +348,69 @@ object Vikivortaro {
         return newRootsLast(esperanto, results, stopped) { BonaLingvo.discouraged(dictionary, it) != null }
     }
 
+    /**
+     * Every word of a language's Wiktionary that its search gives
+     * ([search]), each as if typed in full, in the order of the search: for
+     * the tools that export the dictionary (the website), which then find
+     * them by the start of what is typed. Disk access.
+     */
+    fun allResults(dictionary: Dictionary, language: VikiLanguage): List<VikiResult> {
+        val data = data(dictionary, language)
+        val esperanto = TrieCache.getTrie(dictionary, "eo")
+        val foreign = TrieCache.getTrie(dictionary, language.code)
+        val results = mutableListOf<VikiResult>()
+        for ((word, esperantoWord) in data.pairs) {
+            val typed = word.lowercase(Locale.ROOT).trim()
+            /* As search does, for that word typed */
+            val entries = revoEntries(foreign, word, language)
+            var revo: SearchResult? = null
+            if (inRevo(foreign, word, esperanto, esperantoWord, typed, entries, language)) {
+                revo = revoEsperanto(esperanto, esperantoWord, foreign, data.foreignOf[esperantoWord].orEmpty(), language)
+                val articles = esperantoArticles(esperanto, esperantoWord)
+                if (revo == null || entries.any { it.article in articles })
+                    continue
+            }
+            result(dictionary, language, data, esperanto, word, esperantoWord, foreign, revo)?.let { results.add(it) }
+        }
+        return newRootsLast(esperanto, results) { BonaLingvo.discouraged(dictionary, it) != null }
+    }
+
+    /**
+     * Every Esperanto word that only Vikivortaro has, with a page of its own
+     * ([searchEsperanto], each as if typed in full), with what the
+     * Wiktionary of each language that has it gives of it, by language
+     * code, in the order of [VikiLanguage.ALL]: the website chooses among
+     * them by its reader's languages, as the app does (languageOf). Disk
+     * access.
+     */
+    fun allEsperanto(dictionary: Dictionary): Map<String, Map<String, VikiResult>> {
+        val esperanto = TrieCache.getTrie(dictionary, "eo")
+        val languages = VikiLanguage.ALL.map { Triple(it, data(dictionary, it), TrieCache.getTrie(dictionary, it.code)) }
+        val has = languages.associate { (language, data, _) -> language.code to data.esperantoWords.toHashSet() }
+        val all = LinkedHashMap<String, Map<String, VikiResult>>()
+        for (word in languages.flatMap { it.second.esperantoWords }.distinct()) {
+            if (isReformOfRevo(esperanto, word))
+                continue
+            val byLanguage = LinkedHashMap<String, VikiResult>()
+            for ((language, data, foreign) in languages)
+                if (word in has.getValue(language.code) &&
+                    revoEsperanto(esperanto, word, foreign, data.foreignOf[word].orEmpty(), language) == null)
+                    byLanguage[language.code] = esperantoResult(language, data, word)
+            if (byLanguage.isNotEmpty())
+                all[word] = byLanguage
+        }
+        return all
+    }
+
+    /** The words of each language a Wiktionary gives for an Esperanto word,
+     * with the sense of their table when it says one, for the page of a word
+     * only Vikivortaro has, by language code. Disk access. */
+    fun pageWords(dictionary: Dictionary, word: String): Map<String, List<Pair<String, String?>>> =
+        VikiLanguage.ALL.associate { language ->
+            val senses = senses(dictionary, language, word)
+            language.code to data(dictionary, language).foreignOf[word].orEmpty().distinctBy { key(it) }.map { it to senses[it] }
+        }.filterValues { it.isNotEmpty() }
+
     /* Whether each Esperanto word is on a new root, kept for the next
      * keystrokes: "s", "sp", "spr" analyse the same words (round 9); a
      * few thousand at most, emptied past that */

@@ -58,7 +58,7 @@ fun bonaLingvoNotes(
 
 /* " (en la senco de …): prefere diru akvokondukilo." With [extras], the
  * words to say for one headword only: "; por „dezajno“ ankaŭ modelo" */
-private fun remarkHtml(entry: BonaLingvoEntry, extras: List<Pair<String, List<String>>>, index: Trie, links: Links, article: Int): String =
+private fun remarkHtml(entry: BonaLingvoEntry, extras: List<Pair<String, List<String>>>, index: Trie, links: Links, article: Int, articles: String = ""): String =
     buildString {
         if (entry.context.isNotEmpty())
             append(" ${escapeHtml(entry.context)}")
@@ -67,13 +67,13 @@ private fun remarkHtml(entry: BonaLingvoEntry, extras: List<Pair<String, List<St
         entry.groups.forEachIndexed { group, (words, context) ->
             if (group > 0)
                 append("; ")
-            append(words.joinToString(", ") { wordHtml(it, index, links, article) })
+            append(words.joinToString(", ") { wordHtml(it, index, links, article, articles) })
             if (context.isNotEmpty())
                 append(" ${escapeHtml(context)}")
         }
         for ((headword, words) in extras) {
             append("; por „${escapeHtml(headword)}“ ankaŭ ")
-            append(words.joinToString(", ") { wordHtml(it, index, links, article) })
+            append(words.joinToString(", ") { wordHtml(it, index, links, article, articles) })
         }
         append(".")
     }
@@ -81,12 +81,19 @@ private fun remarkHtml(entry: BonaLingvoEntry, extras: List<Pair<String, List<St
 /* A word to say, a link to its article when Reta Vortaro has it, else to
  * its search; what is in brackets is said of it, not part of the link:
  * "(kristana) monaĥestro" */
-private fun wordHtml(word: String, index: Trie, links: Links, article: Int): String {
+private fun wordHtml(word: String, index: Trie, links: Links, article: Int, articles: String = ""): String {
     val bare = BonaLingvo.withoutBrackets(word)
     val found = if (bare.isEmpty()) null else Vikivortaro.revoEsperanto(index, bare)
-    val href = found?.let { links.article(it.article, it.mark, article) }
+    val href = found?.let { links.article(it.article, it.mark, article)?.let { link -> articles + link } }
         ?: ("../?q=" + URLEncoder.encode(bare.ifEmpty { word }, "UTF-8"))
     val at = word.indexOf(bare).takeIf { bare.isNotEmpty() && it >= 0 }
     val link = "<a href=\"${escapeHtml(href)}\">${escapeHtml(if (at != null) bare else word)}</a>"
     return if (at == null) link else escapeHtml(word.substring(0, at)) + link + escapeHtml(word.substring(at + bare.length))
 }
+
+/** "prefere diru akvokondukilo.", the words to say links, for the page of
+ * a word Reta Vortaro doesn't have, from an article in vikivortaro/ */
+fun bonaLingvoNotesFor(entry: BonaLingvoEntry, index: Trie, links: Links): String =
+    remarkHtml(entry, emptyList(), index, links, -1, "../vortoj/").removePrefix(": ").let {
+        if (entry.context.isNotEmpty()) it.substringAfter(": ") else it
+    }

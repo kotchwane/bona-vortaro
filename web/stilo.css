@@ -424,3 +424,26 @@ main.sxargas { opacity: 0.5; }
   main { transition: none; }
 }
 .alia-lingvo { font-style: italic; margin: 10px 0 4px; }
+
+/* Vikivortaro: its translations dotted under, its words not bold, as in the app */
+.viki { text-decoration: underline dotted var(--pala); text-underline-offset: 0.2em; }
+.vikivorto { color: var(--kapvorto); }
+.malrekomendata {
+  display: inline-block;
+  margin-left: 0.3em;
+  padding: 0 8px;
+  border: 1px solid var(--linio);
+  border-radius: 8px;
+  color: var(--pala);
+  font-size: 0.8rem;
+  font-weight: 400;
+  vertical-align: 0.15em;
+}
+.rezultoj .konsilo { white-space: normal; }
+.rezultoj .konsilo b { color: var(--kapvorto); font-style: normal; }
+/* The page of a word only Vikivortaro has */
+.kapvorto-viki { margin: 0; color: var(--kapvorto); font-size: 1.6rem; font-weight: 400; }
+.fonto-linio { margin: 0 0 8px; color: var(--pala); font-size: 0.9rem; font-style: italic; }
+.sencoj { margin: 8px 0; padding-left: 1.5em; }
+.konsisto { color: var(--pala); }
+.priskribo { display: block; color: var(--pala); font-style: italic; }
