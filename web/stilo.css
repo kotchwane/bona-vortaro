@@ -477,6 +477,28 @@ main.sxargas { opacity: 0.5; }
 .priskribo { display: block; color: var(--pala); font-style: italic; }
 .propono { font-size: 1.1rem; }
 .propono a { font-weight: 700; }
+
+/* How a word may be built, as the app's: a guess, in grey, as a pencilled
+ * note, with only what can be opened marked */
+.analizo { color: var(--pala); font-style: italic; margin: 0.5rem 0 1rem; max-width: 40rem; }
+.analizo p { margin: 0; }
+.analizo-eble { padding-top: 0.5rem; }
+.analizo-vorto { font-size: 1.5rem; padding: 0.25rem 0 0.5rem; }
+.analizo .nerekonita { opacity: 0.55; }
+.analizo-eroj { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--linio); }
+.analizo-eroj li { border-top: 1px solid var(--linio); padding: 0.5rem 0; font-style: normal; }
+.analizo-eroj a, .analizo-eroj .etikedo { display: block; color: var(--teksto); font-size: 1.1rem; }
+.analizo-eroj a { text-decoration: underline; text-underline-offset: 0.15em; }
+.analizo-eroj .gloso {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
+  font-style: italic;
+}
+.analizo button {
+  display: block; font: inherit; color: inherit; background: none; border: 0; padding: 0.6rem 0; cursor: pointer; text-align: left;
+}
+.analizo-pli { color: var(--ligilo) !important; font-style: normal; }
+.analizo-alia { width: 100%; font-size: 1.05rem; }
+.analizo-noto { font-size: 0.85rem; opacity: 0.55; padding-top: 0.75rem; }
 .ne-en-vortaro { color: var(--pala); font-size: 1.1rem; }
 
 /* The history, on the search page while nothing is typed */

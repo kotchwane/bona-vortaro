@@ -11,13 +11,22 @@ MariaDB, for a shared hosting that runs PHP (no Java on the server).
    `--args="--lingvoj=fr,en,de"`). It holds:
    - `vortoj/<ReVo file>.html`: the page of each article;
    - `vortaro.sql`: the search index, for MariaDB (it replaces the tables);
-   - `lingvoj.php`, `index.php`, `stilo.css`: the search page.
+   - `lingvoj.php`, `index.php`, `stilo.css`: the search page;
+   - `analizo/`: how a word nothing was found for may be built
+     ("kafej + estro"), in the browser, as in the app. It is core's
+     `WordAnalysis.kt` (`core/src/shared/kotlin`), compiled to JavaScript by
+     the module `:analizo` (Kotlin/JS, no Node.js needed), which the export
+     builds first; with `formoj.txt`, the forms of the index it looks up,
+     and `tekstoj.json`, the app's texts around it. `eroj.php` gives each
+     piece's entry and definition (the table `analizeroj`).
 
 ## Deploy
 
 1. Import `vortaro.sql` into the database (`mariadb <base> < vortaro.sql`, or
    the host's phpMyAdmin; compress it with gzip if the upload is limited).
-2. Copy the rest of the folder to the site.
+2. Copy the rest of the folder to the site. Apache needs `.htaccess`: it
+   serves `analizo/*.mjs` as JavaScript, without which browsers refuse the
+   module.
 3. On the server only, copy `config.example.php` as `config.php` next to
    `index.php` and fill in the connection. It holds the database's password:
    it is never committed (`web/.gitignore`) nor written by the export.

@@ -22,6 +22,8 @@ application {
 /* Relative paths given to it are from the repository's root */
 tasks.named('run') {
     workingDir = rootProject.projectDir
+    /* The analysis of the words in JavaScript, which it copies into the site */
+    dependsOn ':analizo:jsProductionLibraryCompileSync'
 }
 
 dependencies {

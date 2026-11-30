@@ -23,3 +23,11 @@ dependencies {
 
     testImplementation 'junit:junit:4.13.2'
 }
+
+/* The code that the website's module :analizo compiles to JavaScript too,
+ * one copy for both (src/shared): Kotlin without Java, nor files */
+sourceSets {
+    main {
+        kotlin.srcDir 'src/shared/kotlin'
+    }
+}

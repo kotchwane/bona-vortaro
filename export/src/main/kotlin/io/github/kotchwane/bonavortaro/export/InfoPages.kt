@@ -20,8 +20,10 @@ package io.github.kotchwane.bonavortaro.export
 import io.github.kotchwane.bonavortaro.Assets
 import io.github.kotchwane.bonavortaro.BonaLingvo
 import io.github.kotchwane.bonavortaro.Frequency
+import io.github.kotchwane.bonavortaro.OFFICIAL_YEARS
+import io.github.kotchwane.bonavortaro.OfficialEntry
+import io.github.kotchwane.bonavortaro.Officiality
 import io.github.kotchwane.bonavortaro.Origins
-import io.github.kotchwane.bonavortaro.sortKey
 import java.io.File
 import javax.xml.parsers.DocumentBuilderFactory
 import org.w3c.dom.Element
@@ -88,9 +90,6 @@ private fun part(title: String, text: String, link: Pair<String, String>? = null
     "<section><h2>${escapeHtml(title)}</h2><p>$text</p>" +
         (link?.let { (label, url) -> "<p><a class=\"ekstera\" href=\"${escapeHtml(url)}\">${escapeHtml(label)}</a></p>" } ?: "") +
         "</section>\n"
-
-/** The years of the Fundamento and of the additions, as the app's */
-private val OFFICIAL_YEARS = listOf("1905", "1909", "1919", "1921", "1929", "1934", "1935", "1958", "1974", "2007", "2023")
 
 private const val CC_BY_SA = "https://creativecommons.org/licenses/by-sa/4.0/"
 
@@ -174,21 +173,9 @@ class InfoPages(private val strings: AppStrings, private val assets: Assets, pri
         }
     })
 
-    /* An entry of assets/officiality.txt: its level (0 the Fundamento),
-     * whether a root, its article and section, its text */
-    private class Official(val level: Int, val root: Boolean, val article: Int, val section: Int, val text: String)
-
     private fun officiality(): String {
-        val entries = assets.openText("officiality.txt").readLines().mapNotNull { line ->
-            val fields = line.split('\t')
-            if (fields.size != 5) return@mapNotNull null
-            val level = if (fields[0] == "*") 0 else fields[0].toIntOrNull() ?: return@mapNotNull null
-            if (level !in OFFICIAL_YEARS.indices) return@mapNotNull null
-            Official(level, fields[1] == "R", fields[2].toIntOrNull() ?: return@mapNotNull null,
-                fields[3].toIntOrNull() ?: return@mapNotNull null, fields[4])
-        }
-        val rootOf = entries.filter { it.root }.associate { it.article to it.text }
-        fun link(entry: Official) = links.article(entry.article, entry.section, -1)
+        val entries = Officiality.parse(assets.openText("officiality.txt").readText())
+        fun link(entry: OfficialEntry) = links.article(entry.article, entry.section, -1)
             ?.let { "<a href=\"../vortoj/${escapeHtml(it)}\">${escapeHtml(entry.text)}</a>" } ?: escapeHtml(entry.text)
         return page(strings["officiality_title"], buildString {
             append("<p class=\"enkonduko\">${appText(strings["officiality_intro"])}</p>\n")
@@ -202,31 +189,28 @@ class InfoPages(private val strings: AppStrings, private val assets: Assets, pri
             val about = strings.array("addition_about")
             val examples = strings.array("addition_example_words")
             for (level in OFFICIAL_YEARS.indices) {
-                val atLevel = entries.filter { it.level == level }
-                val roots = atLevel.filter { it.root }.sortedBy { sortKey(it.text, esperanto = true) }
-                val words = atLevel.filter { !it.root }.groupBy { it.article }
+                /* As the app's list: each root with the words its entry
+                 * lists, then the words whose root is in another list */
+                val groups = Officiality.groups(entries, level)
+                val (roots, words) = Officiality.counts(groups)
                 val name = if (level == 0) strings["official_fundamento"] else strings.format("official_addition", level)
                 append("<section class=\"aldono\" id=\"aldono-$level\"><h3>${escapeHtml(name)} <span class=\"jaro\">${OFFICIAL_YEARS[level]}</span></h3>")
                 about.getOrNull(level)?.let { append("<p>${appText(it)}</p>") }
                 examples.getOrNull(level)?.let { append("<p class=\"konsilo\">${escapeHtml(strings.format("addition_examples", it))}</p>") }
-                val alone = words.filterKeys { article -> roots.none { it.article == article } }.values.flatten()
-                    .sortedBy { sortKey(it.text, esperanto = true) }
                 val counts = listOfNotNull(
-                    roots.size.takeIf { it > 0 }?.let { if (it == 1) strings["one_root"] else strings.format("roots", it) },
-                    (words.values.sumOf { it.size }).takeIf { it > 0 }?.let { if (it == 1) strings["one_word"] else strings.format("words", it) },
+                    roots.takeIf { it > 0 }?.let { if (it == 1) strings["one_root"] else strings.format("roots", it) },
+                    words.takeIf { it > 0 }?.let { if (it == 1) strings["one_word"] else strings.format("words", it) },
                 ).joinToString(", ")
                 if (counts.isNotEmpty())
                     append("<p class=\"konsilo\">${escapeHtml(strings.format("addition_counts", counts))}</p>")
-                /* The list: each root with the words its entry lists, then
-                 * the words whose root is in another list */
                 append("<details><summary>${escapeHtml(strings["addition_list"])}</summary><ul class=\"oficiala-listo\">")
-                for (root in roots) {
-                    val forms = root.text.split(",").map { it.trim().replace("/", "") }.toSet()
-                    val its = words[root.article].orEmpty().filter { it.text !in forms }
-                    append("<li>${link(root)}${if (its.isEmpty()) "" else " <span class=\"konsilo\">(" + its.joinToString(", ") { link(it) } + ")</span>"}</li>")
+                for (group in groups) {
+                    val root = group.root
+                    if (root != null)
+                        append("<li>${link(root)}${if (group.words.isEmpty()) "" else " <span class=\"konsilo\">(" + group.words.joinToString(", ") { link(it) } + ")</span>"}</li>")
+                    else
+                        append("<li>${link(group.words.first())}${group.articleRoot?.let { " <span class=\"konsilo\">(${escapeHtml(strings.format("addition_from", it))})</span>" } ?: ""}</li>")
                 }
-                for (word in alone)
-                    append("<li>${link(word)}${rootOf[word.article]?.let { " <span class=\"konsilo\">(${escapeHtml(strings.format("addition_from", it))})</span>" } ?: ""}</li>")
                 append("</ul></details></section>\n")
             }
             append("<p class=\"konsilo\">${escapeHtml(strings["officiality_source"])}</p>\n")

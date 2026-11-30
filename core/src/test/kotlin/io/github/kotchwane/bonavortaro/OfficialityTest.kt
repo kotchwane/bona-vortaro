@@ -21,7 +21,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-class OfficialListsTest {
+class OfficialityTest {
     private val data = """
         *	R	767	0	arb/o
         *	W	767	1	arbo
@@ -36,7 +36,7 @@ class OfficialListsTest {
         broken line
     """.trimIndent()
 
-    private val entries = OfficialLists.parse(data)
+    private val entries = Officiality.parse(data)
 
     @Test
     fun theLinesAreRead() {
@@ -46,7 +46,7 @@ class OfficialListsTest {
 
     @Test
     fun aRootListsTheWordsOfItsEntryButNotTheOneThatRepeatsIt() {
-        val groups = OfficialLists.groups(entries, 9)
+        val groups = Officiality.groups(entries, 9)
         assertEquals(1, groups.size)
         assertEquals("komput/i", groups[0].root?.text)
         assertEquals(listOf("komputoscienco", "komputilo"), groups[0].words.map { it.text })
@@ -54,7 +54,7 @@ class OfficialListsTest {
 
     @Test
     fun aWordWhoseRootIsInAnotherListComesAloneWithItsRoot() {
-        val groups = OfficialLists.groups(entries, 10)
+        val groups = Officiality.groups(entries, 10)
         assertNull(groups[0].root)
         assertEquals("Nigra Arbaro", groups[0].title)
         assertEquals("arb/o", groups[0].articleRoot)
@@ -62,21 +62,21 @@ class OfficialListsTest {
 
     @Test
     fun theVariantsOfARootAreAllMainForms() {
-        assertEquals(setOf("arĥaismo", "arkaismo"), OfficialLists.mainForms("arĥaism/o, arkaism/o"))
-        assertEquals(listOf<String>(), OfficialLists.groups(entries, 0).first { it.root?.article == 767 }.words.map { it.text })
+        assertEquals(setOf("arĥaismo", "arkaismo"), Officiality.mainForms("arĥaism/o, arkaism/o"))
+        assertEquals(listOf<String>(), Officiality.groups(entries, 0).first { it.root?.article == 767 }.words.map { it.text })
     }
 
     @Test
     fun anArticleHasTheOldestOfficialityOfItsRoot() {
         /* arĥaism/o: Fundamento and 7th addition; Nigra Arbaro, a word,
          * doesn't make its article of the 10th */
-        assertEquals(mapOf(767 to 0, 6379 to 9, 801 to 0), OfficialLists.articleLevels(entries))
+        assertEquals(mapOf(767 to 0, 6379 to 9, 801 to 0), Officiality.articleLevels(entries))
     }
 
     @Test
     fun theCountsAreThoseShown() {
-        assertEquals(1 to 2, OfficialLists.counts(OfficialLists.groups(entries, 9)))
-        assertEquals(2 to 0, OfficialLists.counts(OfficialLists.groups(entries, 0)))
+        assertEquals(1 to 2, Officiality.counts(Officiality.groups(entries, 9)))
+        assertEquals(2 to 0, Officiality.counts(Officiality.groups(entries, 0)))
     }
 
     @Test
@@ -84,16 +84,16 @@ class OfficialListsTest {
         val words = listOf("ĉevalo", "dento", "cindro", "Celo", "elefanto", "ĝardeno", "gaso", "zebro", "ŭato", "uzi")
         assertEquals(
             listOf("Celo", "cindro", "ĉevalo", "dento", "elefanto", "gaso", "ĝardeno", "uzi", "ŭato", "zebro"),
-            words.sortedBy { OfficialLists.sortKey(it) },
+            words.sortedBy { Officiality.sortKey(it) },
         )
     }
 
     @Test
     fun aWordIsListedUnderItsLetterWithItsHat() {
-        assertEquals("ĉ", OfficialLists.initial("ĉeval/o"))
-        assertEquals("c", OfficialLists.initial("cedr/o"))
-        assertEquals("ŭ", OfficialLists.initial("ŭa"))
-        assertEquals("s", OfficialLists.initial("-sufiks/o"))
-        assertEquals("a", OfficialLists.initial("Ann/o"))
+        assertEquals("ĉ", Officiality.initial("ĉeval/o"))
+        assertEquals("c", Officiality.initial("cedr/o"))
+        assertEquals("ŭ", Officiality.initial("ŭa"))
+        assertEquals("s", Officiality.initial("-sufiks/o"))
+        assertEquals("a", Officiality.initial("Ann/o"))
     }
 }

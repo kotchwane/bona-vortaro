@@ -121,7 +121,7 @@ object WordAnalyses {
     }
 
     private fun index(context: Context): IndexEntries? = entries ?: try {
-        val levels = OfficialLists.articleLevels(OfficialLists.get(context))
+        val levels = Officiality.articleLevels(OfficialLists.get(context))
         IndexEntries(TrieCache.getTrie(context.dictionary, "eo")) { levels[it] }.also { entries = it }
     } catch (e: IOException) {
         Log.w(TAG, "Failed to load the index of Esperanto")
@@ -133,13 +133,11 @@ object WordAnalyses {
             val entry = piece.entry
             when {
                 entry != null -> index.result(entry)?.let {
-                    /* A suffix by its word, like "ulo", even when that word
-                     * says nothing on its own (ejo) or only by the suffix
-                     * (igi): the word as label, the suffix's definition */
-                    val label = SUFFIX_WORDS[piece.text]?.takeIf { word -> index.result(word) != null }
+                    /* A suffix by its word, like "ulo" */
+                    val label = WordAnalysis.SUFFIX_WORDS[piece.text]?.takeIf { word -> index.result(word) != null }
                     ShownPiece(label ?: entry, it, SearchPreviews.get(context, it)?.definition)
                 }
-                piece.kind == WordPiece.Kind.ENDING && piece.text in VERB_ENDINGS ->
+                piece.kind == WordPiece.Kind.ENDING && piece.text in WordAnalysis.VERB_ENDINGS ->
                     ShownPiece("-${piece.text}", null, null, ending = piece.text)
                 else -> null
             }
@@ -147,8 +145,6 @@ object WordAnalyses {
 
 }
 
-private val VERB_ENDINGS = setOf("as", "is", "os", "us", "u")
-private val SUFFIX_WORDS = mapOf("ej" to "ejo", "ig" to "igi", "iĝ" to "iĝi")
 
 /* The rows shown at first; the others on demand */
 private const val SHOWN_PIECES = 5
@@ -240,19 +236,10 @@ fun WordAnalysisView(shown: ShownAnalysis, onOpen: (SearchResult) -> Unit, modif
     }
 }
 
-/** "kafej + estro", "mal + antaŭvidebla": the ending with the last piece, as
- * the reader thinks of words; a verb ending apart, as it has its row
- * ("sentem + u"); the vowel that joins two pieces with the first, of
- * which it is most often the ending ("ago + povo", "dube + flava"); what
+/** "kafej + estro", "mal + antaŭvidebla" (WordAnalysis.shownParts); what
  * couldn't be recognised fainter */
 private fun cutWord(analysis: WordAnalysis, faint: androidx.compose.ui.graphics.Color) = buildAnnotatedString {
-    val shown = mutableListOf<String>()
-    for (piece in analysis.pieces) {
-        val glued = shown.isNotEmpty() &&
-            (piece.kind == WordPiece.Kind.LINK || piece.kind == WordPiece.Kind.ENDING && piece.text !in VERB_ENDINGS)
-        if (glued) shown[shown.lastIndex] += piece.text else shown.add(piece.text)
-    }
-    append(shown.joinToString(" + "))
+    append(analysis.shownParts().joinToString(" + "))
     if (!analysis.complete)
         withStyle(SpanStyle(color = faint)) { append(" + …" + analysis.unrecognised) }
 }

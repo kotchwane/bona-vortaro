@@ -74,19 +74,6 @@ import androidx.compose.ui.unit.sp
 private const val FUNDAMENTO_URL = "https://eo.wikipedia.org/wiki/Fundamento_de_Esperanto"
 private const val ADDITIONS_URL = "https://eo.wikipedia.org/wiki/Oficialaj_aldonoj"
 
-/** The years of the Fundamento (index 0) and of the Oficialaj Aldonoj
- * (index n for the n-th), from the Akademio de Esperanto. */
-val OFFICIAL_YEARS = listOf(
-    "1905", "1909", "1919", "1921", "1929", "1934", "1935", "1958", "1974", "2007", "2023",
-)
-
-/** The level of an officiality mark of the dictionary: 0 for the
- * Fundamento ("*"), n for the n-th Oficiala Aldono, or null if the mark
- * is something else. */
-fun officialLevel(official: String): Int? = when {
-    official == "*" -> 0
-    else -> official.toIntOrNull()?.takeIf { it in 1 until OFFICIAL_YEARS.size }
-}
 
 /** A page that explains the Fundamento and the Oficialaj Aldonoj. */
 class OfficialityActivity : BonaActivity() {
@@ -158,7 +145,7 @@ private fun OfficialListsSection() {
         fontWeight = FontWeight.Bold,
     )
     for (level in OFFICIAL_YEARS.indices) {
-        val counts = all?.let { OfficialLists.counts(OfficialLists.groups(it, level)) }
+        val counts = all?.let { Officiality.counts(Officiality.groups(it, level)) }
         Row(
             Modifier
                 .fillMaxWidth()
@@ -342,7 +329,7 @@ fun AdditionAbout(level: Int, examples: Boolean) {
         )
     }
     all?.let { entries ->
-        val (roots, words) = remember(entries, level) { OfficialLists.counts(OfficialLists.groups(entries, level)) }
+        val (roots, words) = remember(entries, level) { Officiality.counts(Officiality.groups(entries, level)) }
         Spacer(Modifier.height(8.dp))
         Text(
             stringResource(R.string.addition_counts, countsText(roots, words)),

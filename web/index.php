@@ -436,6 +436,19 @@ if ($serco !== '') {
     }
 }
 
+/** The place of the analysis of a word that nothing was found for, on
+ * the tab of Esperanto, as in the app: how it may be built, which
+ * serco.js fills (analizo/); the word as the app analyses it, x-system
+ * read, without the punctuation at its end. [kompletaj]: only the readings
+ * that explain the whole word, beside a proposal of the list */
+function analizo(string $serco, bool $kompletaj = false): string
+{
+    if (str_contains($serco, '*') || str_contains($serco, '?'))
+        return '';
+    $vorto = mb_strtolower(sen_x((string)preg_replace('/[.,;:!…]+$/u', '', trim($serco))), 'UTF-8');
+    return '<div class="analizo" data-vorto="' . h($vorto) . '"' . ($kompletaj ? ' data-kompletaj' : '') . ' hidden></div>' . "\n";
+}
+
 function ligilo(string $serco, array $miaj, ?string $en): string
 {
     $parametroj = ['q' => $serco, 'l' => implode(',', $miaj)];
@@ -492,8 +505,10 @@ $nomo_de = fn(string $lingvo) => $lingvo === 'eo' ? 'Esperanto' : $lingvoj[$ling
 <p class="averto"><?= h($eraro) ?></p>
 <?php elseif (!$rezultoj && $propono): ?>
 <p class="propono"><i>Vortoj de la bona lingvo</i> proponas „<?= h($propono['vorto']) ?>“ anstataŭ <?= $propono['anstataux'] ?>.</p>
+<?= $langeto === 'eo' ? analizo($serco, true) : '' ?>
 <?php elseif (!$rezultoj): ?>
 <p class="averto">Neniu rezulto por «<?= h($serco) ?>» en <?= h(implode(', ', array_map($nomo_de, $provitaj))) ?>.</p>
+<?= $langeto === 'eo' ? analizo($serco) : '' ?>
 <p class="konsilo">Kontrolu la literumon, aŭ provu pli mallongan vorton: la serĉo trovas la vortojn, kiuj komenciĝas per ĝi. Por la ĉapelitaj literoj, vi povas tajpi <i>cx</i>, <i>gx</i>, <i>ux</i>… La lingvojn de la serĉo vi elektas en la agordoj.</p>
 <?php else: ?>
 <?php if ($trovita !== $provitaj[0]): ?>

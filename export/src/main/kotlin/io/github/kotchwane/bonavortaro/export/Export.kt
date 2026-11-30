@@ -23,6 +23,8 @@ import io.github.kotchwane.bonavortaro.Assets
 import io.github.kotchwane.bonavortaro.Dictionary
 import io.github.kotchwane.bonavortaro.DictionarySearch
 import io.github.kotchwane.bonavortaro.DirectoryAssets
+import io.github.kotchwane.bonavortaro.IndexEntries
+import io.github.kotchwane.bonavortaro.Officiality
 import io.github.kotchwane.bonavortaro.ReaderSettings
 import io.github.kotchwane.bonavortaro.SearchResult
 import io.github.kotchwane.bonavortaro.BonaLingvo
@@ -240,6 +242,7 @@ private class Export(val assets: Assets, val folder: File, val kept: (String) ->
                 .use { inserts -> listRows.forEach(inserts::add) }
             Inserts(sql, "INSERT INTO proponoj (sxlosilo, vorto, anstataux) VALUES ")
                 .use { inserts -> proposalRows().forEach(inserts::add) }
+            writeAnalysis(sql)
         }
         writeLanguages()
         /* The pages "Pri", from the app's texts */
@@ -435,6 +438,50 @@ private class Export(val assets: Assets, val folder: File, val kept: (String) ->
         )
     }
 
+    /** The analysis of the words in the browser (the module :analizo, core's
+     * WordAnalysis compiled to JavaScript), and the forms of the index of
+     * Esperanto it looks up, as IndexEntries does in the app: each in small
+     * letters, "^" before one the index has only with a capital, as a name,
+     * and after a tab the officiality of its root (0 the Fundamento), if
+     * official, by which the analysis prefers "alta" to "alto"; the app's
+     * texts around it (tekstoj.json). In the
+     * table analizeroj, the entry the app opens for each form, with its
+     * definition: the official one, in the same case, as IndexEntries
+     * chooses it */
+    fun writeAnalysis(sql: Writer) {
+        val target = File(folder, "analizo")
+        target.mkdirs()
+        val levels = Officiality.articleLevels(Officiality.parse(assets.openText("officiality.txt").readText()))
+        val entries = IndexEntries(esperantoIndex) { levels[it] }
+        val exact = HashMap<String, Boolean>()
+        esperantoIndex.forEachEntry { _, result ->
+            val lower = result.word.lowercase(Locale.ROOT)
+            /* A piece of a word is letters, "-ej" a hyphen too: not "ne pli" */
+            if (lower.all { it in ANALYSED_LETTERS })
+                exact[lower] = (exact[lower] ?: false) || result.word == lower
+        }
+        target.resolve("formoj.txt").writeText(exact.keys.sorted().joinToString("\n", postfix = "\n") { form ->
+            (if (exact.getValue(form)) form else "^$form") + (entries.level(form)?.let { "\t$it" } ?: "")
+        })
+        Inserts(sql, "INSERT INTO analizeroj (formo, artikolo, sekcio) VALUES ").use { inserts ->
+            for (form in exact.keys.sorted())
+                entries.result(form)?.let { inserts.add("${quote(form)}, ${it.article}, ${wordSection(it)}") }
+        }
+        /* What the app says around it, in its words */
+        val strings = AppStrings(File("app/src/main/res/values/strings.xml"))
+        target.resolve("tekstoj.json").writeText(
+            listOf("analysis_maybe", "analysis_parts", "analysis_or", "analysis_note", "analysis_more",
+                "ending_as", "ending_is", "ending_os", "ending_us", "ending_u")
+                .joinToString(",\n", "{\n", "\n}\n") { "  \"$it\": \"${jsonString(strings[it])}\"" },
+        )
+        val compiled = File("analizo/build/compileSync/js/main/productionLibrary/kotlin")
+        val modules = compiled.listFiles { file -> file.name.endsWith(".mjs") }.orEmpty()
+        if (modules.isEmpty())
+            error("No analysis in JavaScript: ./gradlew :analizo:jsProductionLibraryCompileSync")
+        for (module in modules)
+            module.copyTo(File(target, module.name), overwrite = true)
+    }
+
     fun copyIcons() {
         val target = File(folder, "fakoj")
         target.mkdirs()
@@ -466,6 +513,9 @@ private class Export(val assets: Assets, val folder: File, val kept: (String) ->
 }
 
 private fun jsonString(text: String) = text.replace("\\", "\\\\").replace("\"", "\\\"")
+
+/* The letters of the forms the analysis looks up */
+private val ANALYSED_LETTERS = ("abcĉdefgĝhĥijĵklmnoprsŝtuŭvz-").toSet()
 
 /* As Trie's LETTER_PAIRS */
 private val LETTER_PAIRS = mapOf("œ" to "oe", "æ" to "ae", "ü" to "ue", "ä" to "ae", "ö" to "oe", "ß" to "ss")
@@ -510,7 +560,7 @@ private class Inserts(val out: Writer, val start: String) : AutoCloseable {
  * "hundo" finds "Hundo" and "cevalo" "ĉevalo" */
 private const val SCHEMA = """-- The search index of Bona vortaro, written by its export (export/)
 SET NAMES utf8mb4;
-DROP TABLE IF EXISTS vortoj, vikivortoj, vikieo, bonalingvo, proponoj, sekcioj, artikoloj;
+DROP TABLE IF EXISTS vortoj, vikivortoj, vikieo, bonalingvo, proponoj, analizeroj, sekcioj, artikoloj;
 
 CREATE TABLE artikoloj (
   numero SMALLINT UNSIGNED NOT NULL PRIMARY KEY,
@@ -598,6 +648,15 @@ CREATE TABLE proponoj (
   vorto VARCHAR(255) NOT NULL,
   -- The words it is proposed instead of, links (HTML)
   anstataux VARCHAR(2000) NOT NULL
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;
+
+-- The entry of each form the analysis of a word looks up ("kafejo",
+-- "-ej", "mal-"), in small letters, as the app chooses it: written so
+-- exactly (accents and hyphens count), the official one first
+CREATE TABLE analizeroj (
+  formo VARCHAR(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL PRIMARY KEY,
+  artikolo SMALLINT UNSIGNED NOT NULL,
+  sekcio SMALLINT UNSIGNED NOT NULL
 ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;
 
 -- The Esperanto words only Vikivortaro has, once for each Wiktionary

@@ -123,17 +123,17 @@ private fun AdditionPage(initialLevel: Int, onOpen: (OfficialEntry) -> Unit, onB
     val all by produceState<List<OfficialEntry>?>(null) {
         value = withContext(Dispatchers.IO) { OfficialLists.get(context) }
     }
-    val groups = remember(all, level) { all?.let { OfficialLists.groups(it, level) } }
+    val groups = remember(all, level) { all?.let { Officiality.groups(it, level) } }
     val filter = normaliseQuery(query)
     val shown = remember(groups, filter) {
         groups?.filter { group ->
             filter.isEmpty() ||
-                (listOfNotNull(group.root) + group.words).any { OfficialLists.sortKey(it.text).startsWith(OfficialLists.sortKey(filter)) }
+                (listOfNotNull(group.root) + group.words).any { Officiality.sortKey(it.text).startsWith(Officiality.sortKey(filter)) }
         }
     }
     /* The first line of each letter, for the letters above the list */
     val letters = remember(shown) {
-        shown?.mapIndexed { index, group -> OfficialLists.initial(group.title) to index }
+        shown?.mapIndexed { index, group -> Officiality.initial(group.title) to index }
             ?.distinctBy { it.first }.orEmpty()
     }
 

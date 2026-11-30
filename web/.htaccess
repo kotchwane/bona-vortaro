@@ -1,9 +1,11 @@
 # Bona vortaro on Apache (FDN): the pages are checked again at each visit,
 # cheaply (304 when unchanged), so that a new export shows at once; the
 # style and the script carry their version in their address, and the fonts
-# and icons never change: kept a year
+# and icons never change: kept a year. The analysis of the words
+# (analizo/), its lists and the names of the languages change with each export: checked again
+# too
 <IfModule mod_headers.c>
-  <FilesMatch "\.(html|php)$">
+  <FilesMatch "\.(html|php|mjs|txt|json)$">
     Header set Cache-Control "no-cache"
   </FilesMatch>
   <FilesMatch "\.(css|js|woff2|png)$">
@@ -14,3 +16,6 @@
 <Files "config.php">
   Require all denied
 </Files>
+# The analysis of the words is a JavaScript module, which the browsers
+# load only with this type
+AddType text/javascript .mjs

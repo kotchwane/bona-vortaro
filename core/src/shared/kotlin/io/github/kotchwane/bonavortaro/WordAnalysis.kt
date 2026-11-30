@@ -17,7 +17,23 @@
 
 package io.github.kotchwane.bonavortaro
 
-import java.util.Locale
+
+/** The entries of the dictionary written exactly so ("hundo", "-ej",
+ * "mal-"), as an analysis looks them up: from the index of Esperanto in
+ * the app and the tools (IndexEntries), from a list of its forms in the
+ * browser (the website's module :analizo) */
+interface EntryLookup {
+    /** The entry written exactly so, or null */
+    operator fun invoke(form: String): String?
+
+    /** Whether the dictionary has the form only with a capital, as a
+     * name: "remo" only as Remo */
+    fun isNameOnly(form: String): Boolean = false
+
+    /** The officiality of the entry written so (0 for the Fundamento),
+     * null if it has none or isn't there */
+    fun level(form: String): Int? = null
+}
 
 /** A piece of a word: as it is written in the word, and the entry of the
  * dictionary that explains it ("ul" → "ulo"), if any. */
@@ -29,6 +45,32 @@ class WordPiece(val text: String, val kind: Kind, val entry: String?) {
  * the end of it that couldn't be recognised ("" if none). */
 class WordAnalysis(val pieces: List<WordPiece>, val unrecognised: String) {
     val complete get() = unrecognised.isEmpty()
+
+    /** The word as it is shown cut, "kafej + estro": the ending with the
+     * last piece, as the reader thinks of words; a verb ending apart, as
+     * it has its row ("sentem + u"); the vowel that joins two pieces with
+     * the first, of which it is most often the ending ("ago + povo", "dube
+     * + flava"). What couldn't be recognised isn't in it */
+    fun shownParts(): List<String> {
+        val shown = mutableListOf<String>()
+        for (piece in pieces) {
+            val glued = shown.isNotEmpty() &&
+                (piece.kind == WordPiece.Kind.LINK || piece.kind == WordPiece.Kind.ENDING && piece.text !in VERB_ENDINGS)
+            if (glued) shown[shown.lastIndex] += piece.text else shown.add(piece.text)
+        }
+        return shown
+    }
+
+    companion object {
+        /** The endings that have their own row, with what they say of the
+         * time */
+        val VERB_ENDINGS = setOf("as", "is", "os", "us", "u")
+
+        /** A suffix shown by its word, like "ulo", even when that word says
+         * nothing on its own (ejo) or only by the suffix (igi): the word as
+         * label, the suffix's definition */
+        val SUFFIX_WORDS = mapOf("ej" to "ejo", "ig" to "igi", "iĝ" to "iĝi")
+    }
 }
 
 /**
@@ -52,8 +94,11 @@ object WordAnalyser {
          * an end that can't be recognised, it isn't Esperanto ("budapest",
          * "effektenbrse"); a word being typed may lack them */
         needsEnding: Boolean = false,
+        /** Whether the dictionary has a form only as a name: the index's
+         * when [entryOf] is one (EntryLookup) */
+        nameOnly: (String) -> Boolean = (entryOf as? EntryLookup)?.let { index -> { form: String -> index.isNameOnly(form) } } ?: { false },
     ): List<WordAnalysis> {
-        val lower = word.lowercase(Locale.ROOT)
+        val lower = word.lowercase()
         /* Esperanto only: no q, w, x, y ("cx" is already "ĉ") */
         if (lower.length < 4 || lower.length > MAX_LENGTH || !lower.all { it in ALPHABET })
             return emptyList()
@@ -65,8 +110,7 @@ object WordAnalyser {
             if (form in known) known[form] else entryOf(form).also { known[form] = it }
         }
         /* A root as a name only, "Remo", after the same root as a word
-         * with another ending, "remi" (user, 2026-11-10) */
-        val nameOnly: (String) -> Boolean = (entryOf as? IndexEntries)?.let { index -> { form: String -> index.isNameOnly(form) } } ?: { false }
+         * with another ending, "remi" (user, 2026-11-10): nameOnly */
 
         /* The grammar at the end, as Esperanto allows it: -j after -o or -a,
          * -n after -o, -a, -e or -j; then the ending. Not "hundin" read as
@@ -101,8 +145,8 @@ object WordAnalyser {
      * what each part is, and its entry, as [analyse] would have found
      * them, but where the group cut it. A part without an entry stays,
      * without anything to open. */
-    fun fromParts(parts: String, entryOf: IndexEntries): WordAnalysis {
-        val texts = parts.lowercase(Locale.ROOT).split('·')
+    fun fromParts(parts: String, entryOf: EntryLookup): WordAnalysis {
+        val texts = parts.lowercase().split('·')
         /* The grammar at the end: "glor·o·n" */
         var end = texts.size
         while (end > 1 && (texts[end - 1] in ENDINGS || texts[end - 1] in listOf("j", "n")))
@@ -119,7 +163,7 @@ object WordAnalyser {
                 i < end - 1 && next !in SUFFIXES && (entryOf("$text-")
                     ?: if (text in PREFIXES || text in PREPOSITIONS) entryOf(text) else null) != null ->
                     WordPiece(text, WordPiece.Kind.PREFIX, entryOf("$text-") ?: entryOf(text))
-                text in SUFFIXES && rootSeen -> WordPiece(text, WordPiece.Kind.SUFFIX, OWN_WORDS[text]?.let(entryOf) ?: entryOf("-$text"))
+                text in SUFFIXES && rootSeen -> WordPiece(text, WordPiece.Kind.SUFFIX, OWN_WORDS[text]?.let { entryOf(it) } ?: entryOf("-$text"))
                 else -> {
                     rootSeen = true
                     /* The most official word of the root: "alta" and "timi"
@@ -341,7 +385,7 @@ object WordAnalyser {
     /** Whether a word is made of affixes only, with its ending: "ineco",
      * "umulo", "fiigi", where the analysis wants a root */
     fun ofAffixes(word: String): Boolean {
-        var stem = word.lowercase(Locale.ROOT)
+        var stem = word.lowercase()
         if (stem.endsWith("n")) stem = stem.dropLast(1)
         if (stem.endsWith("j")) stem = stem.dropLast(1)
         stem = listOf("as", "is", "os", "us", "u", "o", "a", "e", "i")
@@ -376,45 +420,3 @@ object WordAnalyser {
         "er" to "ero", "obl" to "obla", "on" to "ono",
     )
 }
-
-/** The entries of the index of Esperanto, looked up by how they are
- * written ("hundo", "-ej", "mal-"). Nothing is kept from one word to the
- * next: the analysis keeps what it looked up for its word, and a cache
- * here would grow all the time the app is open. Not thread-safe. */
-class IndexEntries(
-    private val trie: Trie,
-    /** The officiality of the root of an article (0 for the Fundamento),
-     * null if it has none */
-    private val articleLevel: (Int) -> Int? = { null },
-) : (String) -> String? {
-    private val results = arrayOfNulls<SearchResult>(16)
-
-    /** The entry written exactly so, if the index has it; of two written
-     * alike, the official one, the oldest: "koro" the heart (Fundamento),
-     * not the measure of volume; and the one written in the same case,
-     * "bovo" the animal before "Bovo" the constellation */
-    fun result(form: String): SearchResult? {
-        /* The index leaves out the hyphens of "-ej" and "mal-", and gives
-         * the words of the node first */
-        val count = trie.search(form.replace("-", ""), results)
-        val bare = form.replace("-", "")
-        return results.take(count).filterNotNull().filter { it.word.lowercase(Locale.ROOT) == form }
-            .minWithOrNull(compareBy({ it.word.replace("-", "") != bare }, { articleLevel(it.article) ?: Int.MAX_VALUE }))
-    }
-
-    override fun invoke(form: String): String? = result(form)?.let { form }
-
-    /** Whether the index has the form only with a capital, as a name:
-     * "remo" only as Remo */
-    fun isNameOnly(form: String): Boolean {
-        val count = trie.search(form, results)
-        val found = results.take(count).filterNotNull().filter { it.word.lowercase(Locale.ROOT) == form }
-        return found.isNotEmpty() && found.none { it.word == form }
-    }
-
-    /** The officiality of the entry written so (0 for the Fundamento),
-     * null if it has none or isn't there */
-    fun level(form: String): Int? = result(form)?.let { articleLevel(it.article) }
-}
-
-fun indexEntries(trie: Trie) = IndexEntries(trie)

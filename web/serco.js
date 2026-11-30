@@ -665,6 +665,7 @@
           link.href = new URL(link.getAttribute('href'), asked).href;
         showHistory();
         placeLanguageMenu();
+        showAnalysis();
         const found = main.querySelectorAll('.rezultoj li').length;
         status.textContent = typed === '' ? '' : found === 0 ? 'Neniu rezulto' : found === 1 ? 'Unu rezulto' : `${found} rezultoj`;
       })
@@ -738,6 +739,104 @@
     main.querySelectorAll('.langeto-plus').forEach(plus => { plus.hidden = false; });
   }
   new MutationObserver(showPlus).observe(main, { childList: true });
+
+  /* ---- How a word may be built ----
+   * When nothing is found in Esperanto, as in the app: the word cut into
+   * its roots and affixes, "kafej + estro", each piece with its entry and
+   * the start of its definition. The cut is the app's own code (core's
+   * WordAnalysis, compiled to JavaScript in analizo/), on the forms of the
+   * index the export lists; the entries come from eroj.php */
+  let analyser = null;
+  function loadAnalyser() {
+    analyser = analyser || (async () => {
+      const [module, forms, texts] = await Promise.all([
+        import(new URL('analizo/bona-vortaro-analizo.mjs', searchPage).href),
+        fetch(new URL('analizo/formoj.txt', searchPage)).then(answer => answer.ok ? answer.text() : Promise.reject(new Error(String(answer.status)))),
+        fetch(new URL('analizo/tekstoj.json', searchPage)).then(answer => answer.json()),
+      ]);
+      module.prepari(forms);
+      return { analyse: module.analizi, texts };
+    })();
+    /* Tried again at the next word, if the network failed */
+    analyser.catch(() => { analyser = null; });
+    return analyser;
+  }
+
+  /* The rows shown at first; the others on demand, as in the app */
+  const SHOWN_PIECES = 5;
+
+  async function showAnalysis() {
+    const place = main.querySelector('.analizo[data-vorto]');
+    if (!place)
+      return;
+    let found;
+    try {
+      found = await loadAnalyser();
+    } catch (error) {
+      return;
+    }
+    let readings = JSON.parse(found.analyse(place.dataset.vorto, false));
+    /* Beside a proposal of the list, only what explains the whole word */
+    if ('kompletaj' in place.dataset)
+      readings = readings.filter(reading => reading.nerekonita === '');
+    if (readings.length === 0 || !place.isConnected)
+      return;
+    const entries = [...new Set(readings.flatMap(reading => reading.vicoj.map(row => row.enigo).filter(Boolean)))];
+    let known = {};
+    try {
+      const answer = await fetch(new URL('eroj.php?f=' + encodeURIComponent(entries.join(',')), searchPage));
+      if (answer.ok)
+        known = await answer.json();
+    } catch (error) {
+      /* The pieces without their links */
+    }
+    if (place.isConnected)
+      drawAnalysis(place, readings, known, found.texts);
+  }
+
+  function drawAnalysis(place, readings, known, texts) {
+    let selected = 0;
+    let all = false;
+    /* "kafej + estro", what couldn't be recognised fainter */
+    const cut = reading => element('span', { class: 'analizo-trancxo' }, reading.partoj.join(' + '),
+      ...(reading.nerekonita ? [element('span', { class: 'nerekonita' }, ' + …' + reading.nerekonita)] : []));
+    function draw() {
+      const reading = readings[selected];
+      const other = readings[1 - selected];
+      /* One row more is shown, rather than a button as tall to hide it */
+      const folds = reading.vicoj.length > SHOWN_PIECES + 1;
+      const rows = all || !folds ? reading.vicoj : reading.vicoj.slice(0, SHOWN_PIECES);
+      const list = element('ul', { class: 'analizo-eroj' }, ...rows.map(row => {
+        const entry = row.enigo ? known[row.enigo] : null;
+        const gloss = entry ? entry.difino : row.finajxo ? texts['ending_' + row.finajxo] : '';
+        return element('li', {},
+          entry ? element('a', { href: new URL(entry.ligilo, searchPage).href }, row.etikedo) : element('span', { class: 'etikedo' }, row.etikedo),
+          ...(gloss ? [element('span', { class: 'gloso' }, gloss)] : []));
+      }));
+      const parts = [
+        element('p', { class: 'analizo-eble' }, texts.analysis_maybe),
+        element('p', { class: 'analizo-vorto' }, cut(reading)),
+        list,
+      ];
+      if (folds && !all) {
+        const more = element('button', { type: 'button', class: 'analizo-pli' },
+          texts.analysis_more.replace('%1$d', reading.vicoj.length - SHOWN_PIECES));
+        more.addEventListener('click', () => { all = true; draw(); });
+        parts.push(more);
+      }
+      if (other) {
+        /* The other reading, discreet until it is asked for */
+        const swap = element('button', { type: 'button', class: 'analizo-alia' },
+          texts.analysis_or + ' ', cut(other), element('span', { class: 'nerekonita' }, '  ⇄'));
+        swap.addEventListener('click', () => { selected = 1 - selected; all = false; draw(); });
+        parts.push(swap);
+      }
+      parts.push(element('p', { class: 'analizo-noto' }, texts.analysis_note));
+      place.replaceChildren(...parts);
+      place.hidden = false;
+    }
+    draw();
+  }
   showPlus();
   main.addEventListener('click', event => {
     if (event.target.closest('.langeto-plus')) {
@@ -828,4 +927,5 @@
   showClear();
   applySettings();
   showHistory();
+  showAnalysis();
 })();

@@ -4,3 +4,5 @@ include ':app'
 include ':core'
 /* The website's export: HTML pages and the search index */
 include ':export'
+/* The analysis of the words compiled to JavaScript, for the website */
+include ':analizo'
