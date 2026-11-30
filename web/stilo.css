@@ -423,3 +423,4 @@ main.sxargas { opacity: 0.5; }
   .vorto:target { animation: none; }
   main { transition: none; }
 }
+.alia-lingvo { font-style: italic; margin: 10px 0 4px; }

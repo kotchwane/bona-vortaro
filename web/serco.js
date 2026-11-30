@@ -47,7 +47,7 @@
   let running = null;
   /* The tab the reader chose, searched first while they type, as in the
    * app; none at first: Esperanto, then their languages */
-  let chosenTab = new URLSearchParams(location.search).get('en');
+  let chosenTab = null;
   /* The languages of the address, a link someone shared: kept until the
    * reader changes theirs in the settings */
   let pageLanguages = new URLSearchParams(location.search).get('l');
@@ -68,6 +68,7 @@
     return {
       serco: Array.isArray(kept.serco) ? kept.serco : browserLanguages(),
       tradukoj: Array.isArray(kept.tradukoj) ? kept.tradukoj : browserLanguages(),
+      langeto: typeof kept.langeto === 'string' ? kept.langeto : null,
       deveno: kept.deveno !== false,
       fontoj: kept.fontoj !== false,
       kept: Object.keys(kept).length > 0,
@@ -75,6 +76,14 @@
   }
 
   let settings = readSettings();
+  chosenTab = new URLSearchParams(location.search).get('en') ?? rememberedTab();
+
+  /* The last tab chosen, as the app reopens at it; if it is still one of
+   * the reader's languages */
+  function rememberedTab() {
+    const tab = settings.langeto;
+    return tab && (tab === 'eo' || settings.serco.includes(tab)) ? tab : null;
+  }
 
   function saveSettings() {
     const { kept, ...saved } = settings;
@@ -394,18 +403,20 @@
     if (tab && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
       event.preventDefault();
       chosenTab = new URL(tab.href).searchParams.get('en');
+      settings.langeto = chosenTab;
+      saveSettings();
       search();
     }
   });
 
   /* The search page, sent by the form or opened from a link: in the
    * languages of the settings, if the reader chose them */
-  if (!article && settings.kept && !new URLSearchParams(location.search).has('l')) {
-    const typed = word.value.trim();
-    if (typed !== '') {
-      history.replaceState(null, '', new URL('?' + new URLSearchParams({ q: typed, l: settings.serco.join(',') }), searchPage));
-      showResults(typed);
-    }
+  const asked = new URLSearchParams(location.search);
+  const typedAtLoad = word.value.trim();
+  if (!article && typedAtLoad !== '' &&
+      ((settings.kept && !asked.has('l')) || (chosenTab && !asked.has('en')))) {
+    history.replaceState(null, '', new URL('?' + searchParameters(typedAtLoad), searchPage));
+    showResults(typedAtLoad);
   }
   /* The height of the bar, under which the tabs stay and the words opened
    * stop */

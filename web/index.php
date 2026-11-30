@@ -200,9 +200,10 @@ function ligilo(string $serco, array $miaj, ?string $en): string
 }
 if ($parto)
     header('Content-Type: text/html; charset=utf-8');
-/* The tab that is shown as chosen: the language the results are in; the
- * one the reader chose, even if it has none; else Esperanto */
-$langeto = $trovita ?? $nur ?? 'eo';
+/* The tab that is shown as chosen, as in the app: the one the reader
+ * chose, else Esperanto, wherever the results come from */
+$langeto = $nur ?? 'eo';
+$nomo_de = fn(string $lingvo) => $lingvo === 'eo' ? 'Esperanto' : $lingvoj[$lingvo];
 ?>
 <?php if (!$parto): ?>
 <!doctype html>
@@ -244,9 +245,12 @@ $langeto = $trovita ?? $nur ?? 'eo';
 <?php elseif ($eraro !== null): ?>
 <p class="averto"><?= h($eraro) ?></p>
 <?php elseif (!$rezultoj): ?>
-<p class="averto">Neniu rezulto por «<?= h($serco) ?>» en <?= h(implode(', ', array_map(fn($l) => $l === 'eo' ? 'Esperanto' : $lingvoj[$l], $provitaj))) ?>.</p>
+<p class="averto">Neniu rezulto por «<?= h($serco) ?>» en <?= h(implode(', ', array_map($nomo_de, $provitaj))) ?>.</p>
 <p class="konsilo">Kontrolu la literumon, aŭ provu pli mallongan vorton: la serĉo trovas la vortojn, kiuj komenciĝas per ĝi. Por la ĉapelitaj literoj, vi povas tajpi <i>cx</i>, <i>gx</i>, <i>ux</i>… La lingvojn de la serĉo vi elektas en la agordoj.</p>
 <?php else: ?>
+<?php if ($trovita !== $provitaj[0]): ?>
+<p class="konsilo alia-lingvo">Neniu vorto troviĝis en <?= h($nomo_de($provitaj[0])) ?>, jen vortoj en <?= h($nomo_de($trovita)) ?>.</p>
+<?php endif ?>
 <ul class="rezultoj">
 <?php foreach ($rezultoj as $r): ?>
 <li><a href="vortoj/<?= h($r['dosiero']) ?>.html#s<?= (int)$r['sekcio'] ?>">
