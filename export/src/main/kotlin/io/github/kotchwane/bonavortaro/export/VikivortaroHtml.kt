@@ -75,8 +75,8 @@ fun preferredLineHtml(entry: BonaLingvoEntry): String = buildString {
  * VikivortaroActivity: the word, marked if "Vortoj de la bona lingvo"
  * advises against it, with what to say instead; its definition in the
  * Esperanto Wiktionary; the words each Wiktionary gives for it, with the
- * senses of their tables, and its description; how it is made; then where
- * all of it comes from. [languageNames]: "franca".
+ * senses of their tables, and its description; how it is made, as the
+ * app's analysis; then where all of it comes from. [languageNames]: "franca".
  */
 fun vikiPage(
     dictionary: Dictionary,
@@ -84,6 +84,7 @@ fun vikiPage(
     links: Links,
     word: String,
     languageNames: Map<String, String>,
+    analysis: AnalysisHtml,
 ): String {
     val advice = BonaLingvo.entry(dictionary, word)
     val definition = Vikivortaro.definition(dictionary, word)
@@ -91,7 +92,6 @@ fun vikiPage(
     val descriptions = VikiLanguage.ALL.mapNotNull { language ->
         Vikivortaro.description(dictionary, language, word)?.let { language.code to it }
     }.toMap()
-    val madeOf = Vikivortaro.madeOf(dictionary, word)?.takeIf { it != Vikivortaro.BORROWED }
     val name = { code: String -> languageNames[code] ?: code }
     return buildString {
         append(pageStart(escapeHtml(word), "../", description = definition?.senses?.firstOrNull().orEmpty()))
@@ -109,8 +109,6 @@ fun vikiPage(
                 append("<li>${escapeHtml(sense)}</li>")
             append("</ol>")
         }
-        if (madeOf != null)
-            append("<p class=\"konsisto\">Farita el: ${escapeHtml(madeOf)}</p>")
         if (words.isNotEmpty() || descriptions.isNotEmpty()) {
             append("<div class=\"tradukoj\"><p class=\"tradukoj-titolo\">Tradukoj</p>")
             for (language in VikiLanguage.ALL.map { it.code }.filter { it in words || it in descriptions }) {
@@ -122,7 +120,12 @@ fun vikiPage(
                 append("</span></p>")
             }
             append("</div>")
-        }
+            /* Discreet under the words, when the cut can be trusted */
+            append(analysis.compact(word, words.values.flatten().map { it.first }, advice?.discouraged == true, "../"))
+        } else
+            /* In full when it is all the page has, by the search page's
+             * script, as the app's */
+            append("<div class=\"analizo\" data-vorto=\"${escapeHtml(word.lowercase())}\" data-tuta hidden></div>")
         append("</section>\n")
         /* Where it all comes from, each Wiktionary's page linked, to correct it */
         append("<p class=\"fonto-artikolo\">El Vikivortaro (<a href=\"https://creativecommons.org/licenses/by-sa/4.0/deed.eo\">CC BY-SA 4.0</a>), ")

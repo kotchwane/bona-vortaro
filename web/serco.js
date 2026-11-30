@@ -755,7 +755,7 @@
         fetch(new URL('analizo/tekstoj.json', searchPage)).then(answer => answer.json()),
       ]);
       module.prepari(forms);
-      return { analyse: module.analizi, texts };
+      return { analyse: module.analizi, parts: module.partoj, texts };
     })();
     /* Tried again at the next word, if the network failed */
     analyser.catch(() => { analyser = null; });
@@ -775,7 +775,10 @@
     } catch (error) {
       return;
     }
-    let readings = JSON.parse(found.analyse(place.dataset.vorto, false));
+    /* A word the list proposes: its parts as the group cut it */
+    const fromList = 'partoj' in place.dataset;
+    /* A whole word, on its page, rather than one being typed */
+    let readings = JSON.parse(fromList ? found.parts(place.dataset.partoj) : found.analyse(place.dataset.vorto, 'tuta' in place.dataset));
     /* Beside a proposal of the list, only what explains the whole word */
     if ('kompletaj' in place.dataset)
       readings = readings.filter(reading => reading.nerekonita === '');
@@ -791,10 +794,10 @@
       /* The pieces without their links */
     }
     if (place.isConnected)
-      drawAnalysis(place, readings, known, found.texts);
+      drawAnalysis(place, readings, known, found.texts, fromList);
   }
 
-  function drawAnalysis(place, readings, known, texts) {
+  function drawAnalysis(place, readings, known, texts, fromList) {
     let selected = 0;
     let all = false;
     /* "kafej + estro", what couldn't be recognised fainter */
@@ -814,7 +817,8 @@
           ...(gloss ? [element('span', { class: 'gloso' }, gloss)] : []));
       }));
       const parts = [
-        element('p', { class: 'analizo-eble' }, texts.analysis_maybe),
+        /* The group's parts, not a guess */
+        element('p', { class: 'analizo-eble' }, fromList ? texts.analysis_parts : texts.analysis_maybe),
         element('p', { class: 'analizo-vorto' }, cut(reading)),
         list,
       ];

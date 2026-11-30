@@ -310,7 +310,7 @@ function propono(PDO $db, string $vorto): ?array
 {
     if ($vorto === '' || str_contains($vorto, '(') || str_contains($vorto, ')'))
         return null;
-    $peto = $db->prepare('SELECT vorto, anstataux FROM proponoj WHERE sxlosilo = ?');
+    $peto = $db->prepare('SELECT vorto, anstataux, partoj FROM proponoj WHERE sxlosilo = ?');
     $peto->execute([mb_strtolower($vorto, 'UTF-8')]);
     return $peto->fetch(PDO::FETCH_ASSOC) ?: null;
 }
@@ -439,14 +439,29 @@ if ($serco !== '') {
 /** The place of the analysis of a word that nothing was found for, on
  * the tab of Esperanto, as in the app: how it may be built, which
  * serco.js fills (analizo/); the word as the app analyses it, x-system
- * read, without the punctuation at its end. [kompletaj]: only the readings
- * that explain the whole word, beside a proposal of the list */
-function analizo(string $serco, bool $kompletaj = false): string
+ * read, without the punctuation at its end. A word the list proposes:
+ * its parts as the group cut them, if it gives them ("Ĝiaj partoj:"),
+ * else only the readings that explain the whole word */
+function analizo(string $serco, ?array $propono = null): string
 {
     if (str_contains($serco, '*') || str_contains($serco, '?'))
         return '';
     $vorto = mb_strtolower(sen_x((string)preg_replace('/[.,;:!…]+$/u', '', trim($serco))), 'UTF-8');
-    return '<div class="analizo" data-vorto="' . h($vorto) . '"' . ($kompletaj ? ' data-kompletaj' : '') . ' hidden></div>' . "\n";
+    $kiel = $propono === null ? '' : ($propono['partoj'] !== null ? ' data-partoj="' . h($propono['partoj']) . '"' : ' data-kompletaj');
+    return '<div class="analizo" data-vorto="' . h($vorto) . '"' . $kiel . ' hidden></div>' . "\n";
+}
+
+/** Whether the words found in Esperanto say nothing the reader can read,
+ * as the app's nothingToRead: only words of Vikivortaro without a
+ * definition in Esperanto, described by a Wiktionary in none of the
+ * reader's languages; then the analysis shows too */
+function nenio_legebla(array $rezultoj): bool
+{
+    $miaj = $GLOBALS['miaj'] ?? [];
+    foreach ($rezultoj as $r)
+        if ($r['fonto'] !== 'vikieo' || $r['difino'] !== '' || $r['konsilo'] !== '' || in_array($r['vikio'], $miaj, true))
+            return false;
+    return true;
 }
 
 function ligilo(string $serco, array $miaj, ?string $en): string
@@ -505,7 +520,7 @@ $nomo_de = fn(string $lingvo) => $lingvo === 'eo' ? 'Esperanto' : $lingvoj[$ling
 <p class="averto"><?= h($eraro) ?></p>
 <?php elseif (!$rezultoj && $propono): ?>
 <p class="propono"><i>Vortoj de la bona lingvo</i> proponas „<?= h($propono['vorto']) ?>“ anstataŭ <?= $propono['anstataux'] ?>.</p>
-<?= $langeto === 'eo' ? analizo($serco, true) : '' ?>
+<?= $langeto === 'eo' ? analizo($serco, $propono) : '' ?>
 <?php elseif (!$rezultoj): ?>
 <p class="averto">Neniu rezulto por «<?= h($serco) ?>» en <?= h(implode(', ', array_map($nomo_de, $provitaj))) ?>.</p>
 <?= $langeto === 'eo' ? analizo($serco) : '' ?>
@@ -578,6 +593,9 @@ $nomo_de = fn(string $lingvo) => $lingvo === 'eo' ? 'Esperanto' : $lingvoj[$ling
 <?php endif ?>
 <?php if ($plenaj): ?>
 <p class="konsilo">Jen la unuaj rezultoj: tajpu pli por trovi la aliajn.</p>
+<?php endif ?>
+<?php if ($langeto === 'eo' && $trovita === 'eo' && nenio_legebla($rezultoj)): ?>
+<?= analizo($serco, $propono) ?>
 <?php endif ?>
 <?php endif ?>
 <?php if (!$parto): ?>

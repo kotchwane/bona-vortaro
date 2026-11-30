@@ -438,6 +438,30 @@ private fun translationBox(
 /* The words of a long article listed at its top before "+ N" */
 private const val SHOWN_WORDS = 12
 
+/** The roots of an article's title: "senc" for "senc/o", both of
+ * "arĥaism/o, arkaism/o"; none for a word of its own, "pro" */
+internal fun articleRoots(title: String): List<String> =
+    title.split(',').mapNotNull { part -> part.trim().substringBefore('/', "").takeIf { it.length >= 2 } }
+
+private fun startsWithRoot(word: String, roots: List<String>) =
+    roots.any { word.startsWith(it, ignoreCase = true) }
+
+/** A word with the root of its article bold, wherever it is in it:
+ * "du<b>senc</b>a", "kun<b>senc</b>o, krom<b>senc</b>o"; escaped */
+internal fun rootMarked(word: String, roots: List<String>): String = buildString {
+    var at = 0
+    while (at < word.length) {
+        val root = roots.firstOrNull { word.regionMatches(at, it, 0, it.length, ignoreCase = true) }
+        if (root != null) {
+            append("<b class=\"rad\">${escapeHtml(word.substring(at, at + root.length))}</b>")
+            at += root.length
+        } else {
+            append(escapeHtml(word[at].toString()))
+            at++
+        }
+    }
+}.replace("</b><b class=\"rad\">", "")
+
 /** The page of an article, as the app's cards: its title, a card for each
  * word with its translations, then all the translations by language */
 fun articlePage(
@@ -478,10 +502,24 @@ fun articlePage(
             /* Shown at once, to go to a word in one tap; past the first
              * ones, the script folds the others behind "+ N" */
             /* On a wide screen, in the left margin, staying in view */
+            /* Each word with the root of the article marked, du·senc·a
+             * (user's choice, 2026-11-30); in a long article, the root
+             * with its endings and suffixes first, then the words where
+             * it comes after a prefix or another root */
+            val heading = withoutMarks(data.title)
+            val roots = articleRoots(heading)
+            val (own, others) = cards.partition { card -> startsWithRoot(plainTitle(card.value.header), roots) }
+            val grouped = cards.size > SHOWN_WORDS && own.isNotEmpty() && others.isNotEmpty()
+            val shown = if (grouped) own + others else cards
             append("<nav class=\"vortlisto\" aria-label=\"Vortoj de la artikolo\"><div class=\"vortlisto-ena\">")
-            append(cards.withIndex().joinToString(" ") { (at, card) ->
-                "<a href=\"#s${card.index}\"${if (at >= SHOWN_WORDS) " class=\"pli\"" else ""}>${escapeHtml(plainTitle(card.value.header))}</a>"
-            })
+            append("<p class=\"vortlisto-titolo\">${escapeHtml(heading)} <span>· ${cards.size} vortoj</span></p>")
+            shown.forEachIndexed { at, card ->
+                if (grouped && at == 0)
+                    append("<p class=\"vortlisto-grupo\">La radiko kaj ĝiaj sufiksoj</p>")
+                if (grouped && at == own.size)
+                    append("<p class=\"vortlisto-grupo\">Kun prefiksoj kaj aliaj radikoj</p>")
+                append("<a href=\"#s${card.index}\"${if (at >= SHOWN_WORDS) " class=\"pli\"" else ""}>${rootMarked(plainTitle(card.value.header), roots)}</a> ")
+            }
             append("</div></nav>\n")
         }
         for ((index, section) in words) {

@@ -182,7 +182,7 @@ private class Export(val assets: Assets, val folder: File, val kept: (String) ->
             val vikiPages = File(folder, "vikivortaro")
             vikiPages.mkdirs()
             for (word in vikiEsperanto.keys)
-                File(vikiPages, "${pageNames.of(word)}.html").writeText(vikiPage(dictionary, esperantoIndex, links, word, languageNames))
+                File(vikiPages, "${pageNames.of(word)}.html").writeText(vikiPage(dictionary, esperantoIndex, links, word, languageNames, analysis))
             println("${vikiEsperanto.size} pages of Vikivortaro")
             /* The words only "Vortoj de la bona lingvo" has: a page each */
             listOnly = BonaLingvo.allEntries(dictionary)
@@ -240,13 +240,13 @@ private class Export(val assets: Assets, val folder: File, val kept: (String) ->
                 .use { inserts -> vikiEsperantoRows.forEach(inserts::add) }
             Inserts(sql, "INSERT INTO bonalingvo (vorto, sxlosilo, malrekomendata, konsilo, pagxo, ordo) VALUES ")
                 .use { inserts -> listRows.forEach(inserts::add) }
-            Inserts(sql, "INSERT INTO proponoj (sxlosilo, vorto, anstataux) VALUES ")
+            Inserts(sql, "INSERT INTO proponoj (sxlosilo, vorto, anstataux, partoj) VALUES ")
                 .use { inserts -> proposalRows().forEach(inserts::add) }
             writeAnalysis(sql)
         }
         writeLanguages()
         /* The pages "Pri", from the app's texts */
-        InfoPages(AppStrings(File("app/src/main/res/values/strings.xml")), assets, links).write(folder)
+        InfoPages(strings, assets, links).write(folder)
         copyIcons()
         copyWeb()
         println("Written in $folder")
@@ -353,7 +353,11 @@ private class Export(val assets: Assets, val folder: File, val kept: (String) ->
                     ?: ("?q=" + java.net.URLEncoder.encode(entry.word, "UTF-8"))
                 "<a href=\"${escapeHtml(href)}\">${escapeHtml(entry.word)}</a>"
             }
-            "${quote(key)}, ${quote(written)}, ${quote(links)}"
+            /* Its parts as the group cut it, which the page shows rather
+             * than a guess, as the app (its listParts) */
+            val parts = instead.flatMap { it.first.preferred }
+                .firstOrNull { Vikivortaro.key(it.word) == Vikivortaro.key(key) && it.parts != null }?.parts
+            "${quote(key)}, ${quote(written)}, ${quote(links)}, ${parts?.let(::quote) ?: "NULL"}"
         }
 
     /**
@@ -448,11 +452,18 @@ private class Export(val assets: Assets, val folder: File, val kept: (String) ->
      * table analizeroj, the entry the app opens for each form, with its
      * definition: the official one, in the same case, as IndexEntries
      * chooses it */
+    /* The entries of the index as the analysis looks them up, the official
+     * one of two first */
+    val entries by lazy {
+        val levels = Officiality.articleLevels(Officiality.parse(assets.openText("officiality.txt").readText()))
+        IndexEntries(esperantoIndex) { levels[it] }
+    }
+    val strings by lazy { AppStrings(File("app/src/main/res/values/strings.xml")) }
+    val analysis by lazy { AnalysisHtml(dictionary, entries, links, strings) }
+
     fun writeAnalysis(sql: Writer) {
         val target = File(folder, "analizo")
         target.mkdirs()
-        val levels = Officiality.articleLevels(Officiality.parse(assets.openText("officiality.txt").readText()))
-        val entries = IndexEntries(esperantoIndex) { levels[it] }
         val exact = HashMap<String, Boolean>()
         esperantoIndex.forEachEntry { _, result ->
             val lower = result.word.lowercase(Locale.ROOT)
@@ -468,7 +479,6 @@ private class Export(val assets: Assets, val folder: File, val kept: (String) ->
                 entries.result(form)?.let { inserts.add("${quote(form)}, ${it.article}, ${wordSection(it)}") }
         }
         /* What the app says around it, in its words */
-        val strings = AppStrings(File("app/src/main/res/values/strings.xml"))
         target.resolve("tekstoj.json").writeText(
             listOf("analysis_maybe", "analysis_parts", "analysis_or", "analysis_note", "analysis_more",
                 "ending_as", "ending_is", "ending_os", "ending_us", "ending_u")
@@ -647,7 +657,9 @@ CREATE TABLE proponoj (
   sxlosilo VARCHAR(255) NOT NULL PRIMARY KEY,
   vorto VARCHAR(255) NOT NULL,
   -- The words it is proposed instead of, links (HTML)
-  anstataux VARCHAR(2000) NOT NULL
+  anstataux VARCHAR(2000) NOT NULL,
+  -- Its parts as the group cut it, "urin·kanal·inflam·o", if given
+  partoj VARCHAR(255) NULL
 ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;
 
 -- The entry of each form the analysis of a word looks up ("kafejo",

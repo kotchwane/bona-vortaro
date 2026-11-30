@@ -76,22 +76,32 @@ fun analizi(word: String, needsEnding: Boolean = false): String {
     val lookup = forms ?: return "[]"
     val readings = WordAnalyser.analyse(word, { lookup(it) }, needsEnding = needsEnding, nameOnly = { lookup.isNameOnly(it) })
         .filter { analysis -> analysis.pieces.any { it.kind == WordPiece.Kind.ROOT } }
-    return readings.joinToString(",", "[", "]") { analysis ->
-        val rows = analysis.pieces.mapNotNull { piece ->
-            val entry = piece.entry
-            when {
-                entry != null -> {
-                    val label = WordAnalysis.SUFFIX_WORDS[piece.text]?.takeIf { lookup(it) != null } ?: entry
-                    "{\"etikedo\":${json(label)},\"enigo\":${json(entry)}}"
-                }
-                piece.kind == WordPiece.Kind.ENDING && piece.text in WordAnalysis.VERB_ENDINGS ->
-                    "{\"etikedo\":${json("-" + piece.text)},\"finajxo\":${json(piece.text)}}"
-                else -> null
+    return readings.joinToString(",", "[", "]") { reading(it, lookup) }
+}
+
+/** A word as "Vortoj de la bona lingvo" cut it, "urin·kanal·inflam·o",
+ * as the app's WordAnalyses.fromList: one reading, as JSON as [analizi] */
+@JsExport
+fun partoj(parts: String): String {
+    val lookup = forms ?: return "[]"
+    return "[" + reading(WordAnalyser.fromParts(parts, lookup), lookup) + "]"
+}
+
+private fun reading(analysis: WordAnalysis, lookup: Forms): String {
+    val rows = analysis.pieces.mapNotNull { piece ->
+        val entry = piece.entry
+        when {
+            entry != null -> {
+                val label = WordAnalysis.SUFFIX_WORDS[piece.text]?.takeIf { lookup(it) != null } ?: entry
+                "{\"etikedo\":${json(label)},\"enigo\":${json(entry)}}"
             }
+            piece.kind == WordPiece.Kind.ENDING && piece.text in WordAnalysis.VERB_ENDINGS ->
+                "{\"etikedo\":${json("-" + piece.text)},\"finajxo\":${json(piece.text)}}"
+            else -> null
         }
-        "{\"partoj\":${analysis.shownParts().joinToString(",", "[", "]") { json(it) }}," +
-            "\"nerekonita\":${json(analysis.unrecognised)},\"vicoj\":${rows.joinToString(",", "[", "]")}}"
     }
+    return "{\"partoj\":${analysis.shownParts().joinToString(",", "[", "]") { json(it) }}," +
+        "\"nerekonita\":${json(analysis.unrecognised)},\"vicoj\":${rows.joinToString(",", "[", "]")}}"
 }
 
 private fun json(text: String): String = buildString {
