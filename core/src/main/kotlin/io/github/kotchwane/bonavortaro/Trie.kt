@@ -446,6 +446,26 @@ class Trie @Throws(IOException::class) constructor(dataStream: InputStream) {
     private fun root() = Node(0, wordCount, 0, "")
 
     /**
+     * Every entry of the index, in its order, with the key it is filed
+     * under ("comprendre" for "commencer à comprendre"): for the tools that
+     * export the dictionary (the website), which order the entries as the
+     * search does.
+     */
+    fun forEachEntry(action: (key: String, result: SearchResult) -> Unit) {
+        val cursor = Cursor()
+        var results = arrayOfNulls<SearchResult>(16)
+        for (i in 0 until wordCount) {
+            cursor.at(i)
+            if (cursor.articles > results.size)
+                results = arrayOfNulls(cursor.articles)
+            val key = cursor.key()
+            val count = cursor.addArticles(key, results, 0)
+            for (j in 0 until count)
+                action(key, results[j]!!)
+        }
+    }
+
+    /**
      * Searches the trie for words that begin with 'prefix'. The results
      * array is filled with the results. If more results are available
      * than the length of the results array then they are ignored. If

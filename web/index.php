@@ -24,7 +24,7 @@
  */
 declare(strict_types=1);
 
-const PLEJ_MULTE = 60;
+const PLEJ_MULTE = 128;
 
 /** @var array<string, string> $lingvoj */
 $lingvoj = require __DIR__ . '/lingvoj.php';
@@ -72,17 +72,45 @@ function sen_x(string $teksto): string
     ]);
 }
 
-/** The root forms an Esperanto word may be of: "hundojn" → "hundo",
- * "iras" → "iri" */
-function radikaj_formoj(string $vorto): array
+/** The forms under which an Esperanto word may be in the dictionary,
+ * the likeliest first, as the app (WordLookup.candidates): the word, then
+ * without the plural and the accusative, its infinitive if it is a verb,
+ * its root with each ending, and the verb of a participle */
+function kandidatoj(string $vorto): array
 {
-    $formoj = [];
-    if (preg_match('/^(.+?)([oae])(j?)(n?)$/u', $vorto, $m) && ($m[3] !== '' || $m[4] !== ''))
-        $formoj[] = $m[1] . $m[2];
-    if (preg_match('/^(.+)(as|is|os|us|u)$/u', $vorto, $m))
-        $formoj[] = $m[1] . 'i';
-    return $formoj;
+    $formoj = [$vorto];
+    $longo = mb_strlen($vorto, 'UTF-8');
+    $nuda = $vorto;
+    if (str_ends_with($vorto, 'jn') && $longo > 3)
+        $nuda = mb_substr($vorto, 0, -2, 'UTF-8');
+    elseif ((str_ends_with($vorto, 'j') || str_ends_with($vorto, 'n')) && $longo > 2)
+        $nuda = mb_substr($vorto, 0, -1, 'UTF-8');
+    $formoj[] = $nuda;
+    $nuda_longo = mb_strlen($nuda, 'UTF-8');
+    foreach (['as', 'is', 'os', 'us', 'u'] as $fino)
+        if (str_ends_with($nuda, $fino) && $nuda_longo > strlen($fino) + 1) {
+            $formoj[] = mb_substr($nuda, 0, -strlen($fino), 'UTF-8') . 'i';
+            break;
+        }
+    foreach (['o', 'a', 'e', 'i'] as $fino)
+        if (str_ends_with($nuda, $fino) && $nuda_longo > 2) {
+            $radiko = mb_substr($nuda, 0, -1, 'UTF-8');
+            foreach (['o', 'a', 'e', 'i'] as $alia)
+                $formoj[] = $radiko . $alia;
+            foreach (['ant', 'int', 'ont', 'at', 'it', 'ot'] as $participo)
+                if (str_ends_with($radiko, $participo) && mb_strlen($radiko, 'UTF-8') > strlen($participo) + 1) {
+                    $formoj[] = mb_substr($radiko, 0, -strlen($participo), 'UTF-8') . 'i';
+                    break;
+                }
+            break;
+        }
+    return array_values(array_unique($formoj));
 }
+
+/* A word with an ending, as the app sees it (INFLECTED): its root forms
+ * come first when it isn't itself in the dictionary */
+const FLEKSITA = '/^\p{L}{2,}([oae]j?n|[oa]j|(a|i|o|u)s|u|[oae])$/u';
+const PRONOMOJ = ['min', 'vin', 'lin', 'ŝin', 'ĝin', 'sin', 'nin', 'ilin', 'onin'];
 
 /* The same letters, written the same way; without the intl extension, as
  * they are */
@@ -107,48 +135,123 @@ function akcentoj_kongruas(string $serco, string $vorto): bool
     return true;
 }
 
-/** The entries of a language that start with [serco]: those that are it
- * first, then, in Esperanto, the root forms of the word ("hundojn":
- * hundo), then the others, the shortest first */
+/**
+ * The entries of a language filed under a key that starts with [serco],
+ * in the order of the app's search, which the export computed (ordo):
+ * "comprendre", its senses, "se comprendre", then "comprendre à moitié".
+ * In Esperanto, a word with an ending that isn't itself in the dictionary
+ * has its root forms first ("hundojn": hundo), as in the app.
+ */
 function sercxi(PDO $db, string $lingvo, string $serco): array
 {
-    $elekto = 'SELECT v.vorto, v.ekzemplo, a.dosiero, v.sekcio, s.vorto AS eo, s.difino
+    $elekto = 'SELECT v.sxlosilo, v.vorto, v.ekzemplo, v.rango, a.dosiero, a.radiko, v.sekcio, s.vorto AS eo, s.difino
         FROM vortoj v
         JOIN artikoloj a ON a.numero = v.artikolo
         LEFT JOIN sekcioj s ON s.artikolo = v.artikolo AND s.sekcio = v.sekcio
         WHERE v.lingvo = ? AND ';
-    $akcentoj = fn($r) => akcentoj_kongruas($serco, $r['vorto']);
-
-    $sxirmita = addcslashes($serco, '%_\\');
-    /* The word itself first, then its senses with a qualifier, "raison
-     * (cause)", as the app; then the longer words */
-    $peto = $db->prepare($elekto . 'v.vorto LIKE ?
-        ORDER BY v.vorto = ? DESC, v.vorto LIKE ? DESC, v.ekzemplo, CHAR_LENGTH(v.vorto), v.vorto, v.rango LIMIT ' . PLEJ_MULTE);
-    $peto->execute([$lingvo, $sxirmita . '%', $serco, $sxirmita . ' (%']);
+    /* More than shown: those whose accents differ from the typed ones go */
+    $peto = $db->prepare($elekto . 'v.sxlosilo LIKE ? ORDER BY v.ordo LIMIT ' . (3 * PLEJ_MULTE));
+    $peto->execute([$lingvo, addcslashes($serco, '%_\\') . '%']);
     $trovitaj = $peto->fetchAll(PDO::FETCH_ASSOC);
-    $GLOBALS['plenaj'] = count($trovitaj) >= PLEJ_MULTE;
-    $komencantaj = array_values(array_filter($trovitaj, $akcentoj));
-    $samaj = array_filter($komencantaj, fn($r) => mb_strlen($r['vorto'], 'UTF-8') === mb_strlen($serco, 'UTF-8'));
+    $GLOBALS['plenaj'] = count($trovitaj) >= 3 * PLEJ_MULTE;
+    /* As the app: its first entries, then each once (it stops at its
+     * limit before leaving out the double ones) */
+    $komencantaj = array_slice(array_values(array_filter($trovitaj, fn($r) => akcentoj_kongruas($serco, $r['sxlosilo']))), 0, PLEJ_MULTE);
 
+    /* As the app (inflected): the entries of the likeliest other form of
+     * a word with an ending that isn't itself in the dictionary, "hundojn"
+     * hundo, "iras" iri; a short form only if it is the word with a plural
+     * or an accusative, or of a root ("pro" isn't "prosperas") */
     $radikaj = [];
-    if ($lingvo === 'eo') {
-        foreach (radikaj_formoj($serco) as $formo) {
-            $peto = $db->prepare($elekto . 'v.vorto = ? ORDER BY v.ekzemplo, v.vorto, v.rango LIMIT ' . PLEJ_MULTE);
+    $tajpita = mb_strtolower($serco, 'UTF-8');
+    $ekzakta = (bool)array_filter($komencantaj, fn($r) => mb_strtolower($r['vorto'], 'UTF-8') === $tajpita);
+    if ($lingvo === 'eo' && !$ekzakta && (!$komencantaj || preg_match(FLEKSITA, $tajpita) || in_array($tajpita, PRONOMOJ, true))) {
+        $peto = $db->prepare($elekto . 'v.sxlosilo = ? ORDER BY v.ordo LIMIT 16');
+        foreach (array_slice(kandidatoj($tajpita), 1) as $formo) {
             $peto->execute([$lingvo, $formo]);
-            $kongruaj = array_filter($peto->fetchAll(PDO::FETCH_ASSOC), fn($r) => akcentoj_kongruas($formo, $r['vorto']));
-            array_push($radikaj, ...$kongruaj);
+            $finajxo = str_starts_with($tajpita, $formo) ? substr($tajpita, strlen($formo)) : null;
+            $formaj = array_filter($peto->fetchAll(PDO::FETCH_ASSOC), fn($r) =>
+                mb_strtolower($r['vorto'], 'UTF-8') === $formo && akcentoj_kongruas($formo, $r['sxlosilo']) &&
+                (in_array($finajxo, ['n', 'j', 'jn'], true) || mb_strlen($formo, 'UTF-8') > 3 || $r['radiko']));
+            if ($formaj) {
+                /* The word itself before its examples in other articles */
+                usort($formaj, fn($a, $b) => $a['ekzemplo'] <=> $b['ekzemplo']);
+                $radikaj = unufoje($formaj);
+                break;
+            }
         }
     }
 
-    /* Once each */
-    $viditaj = [];
-    return array_values(array_filter(array_merge($samaj, $radikaj, $komencantaj), function ($r) use (&$viditaj) {
-        $sxlosilo = $r['vorto'] . '|' . $r['dosiero'] . '|' . $r['sekcio'];
-        if (isset($viditaj[$sxlosilo]))
-            return false;
-        $viditaj[$sxlosilo] = true;
-        return true;
-    }));
+    /* The others without the words found so, as the app */
+    $komencantaj = en_tajpita_usklo(unufoje($komencantaj, $serco), $serco);
+    if ($radikaj)
+        $komencantaj = array_values(array_filter($komencantaj, fn($r) =>
+            !array_filter($radikaj, fn($l) => $l['vorto'] === $r['vorto'])));
+
+    return array_merge($radikaj, $lingvo === 'eo' ? $komencantaj : malpliaj_laste($komencantaj));
+}
+
+/** Each entry once, as the app (once): by its word, case aside, its
+ * article and its word in it; at the place of the first, written as typed
+ * if one of them is */
+function unufoje(array $rezultoj, ?string $tajpita = null): array
+{
+    $grupoj = [];
+    foreach ($rezultoj as $r) {
+        $sxlosilo = mb_strtolower($r['vorto'], 'UTF-8') . '|' . $r['dosiero'] . '|' . $r['sekcio'];
+        $grupoj[$sxlosilo][] = $r;
+    }
+    $unufoje = [];
+    foreach ($grupoj as $grupo) {
+        $kiel_tajpite = $tajpita === null ? [] : array_filter($grupo, fn($r) => str_starts_with($r['vorto'], $tajpita));
+        $unufoje[] = $kiel_tajpite ? reset($kiel_tajpite) : $grupo[0];
+    }
+    return $unufoje;
+}
+
+/** Among the entries of the same word, those written as typed first,
+ * as the app (inTypedCase): "majesté" before "Majesté" */
+function en_tajpita_usklo(array $rezultoj, string $tajpita): array
+{
+    $ordigitaj = [];
+    $i = 0;
+    while ($i < count($rezultoj)) {
+        $vorto = mb_strtolower($rezultoj[$i]['vorto'], 'UTF-8');
+        $fino = $i;
+        while ($fino < count($rezultoj) && mb_strtolower($rezultoj[$fino]['vorto'], 'UTF-8') === $vorto)
+            $fino++;
+        $grupo = array_slice($rezultoj, $i, $fino - $i);
+        /* Stable: the others keep their order */
+        $kiel_tajpite = array_filter($grupo, fn($r) => str_starts_with($r['vorto'], $tajpita));
+        array_push($ordigitaj, ...$kiel_tajpite, ...array_filter($grupo, fn($r) => !str_starts_with($r['vorto'], $tajpita)));
+        $i = $fino;
+    }
+    return $ordigitaj;
+}
+
+/* How many of the first results the app orders by word (LESSER_CHECKED) */
+const UNUAJ = 24;
+
+/** The entries of the same word in the app's order for them (rango, from
+ * its inSearchOrder: "raison", kialo then tialo), as the app does
+ * (lesserLast): among the first results only, the others as they are */
+function malpliaj_laste(array $rezultoj): array
+{
+    $i = 0;
+    while ($i < min(count($rezultoj), UNUAJ)) {
+        $vorto = mb_strtolower($rezultoj[$i]['vorto'], 'UTF-8');
+        $fino = $i;
+        while ($fino < count($rezultoj) && mb_strtolower($rezultoj[$fino]['vorto'], 'UTF-8') === $vorto)
+            $fino++;
+        $fino = min($fino, $i + UNUAJ);
+        if ($fino - $i > 1) {
+            $grupo = array_slice($rezultoj, $i, $fino - $i);
+            usort($grupo, fn($a, $b) => $a['rango'] <=> $b['rango']);
+            array_splice($rezultoj, $i, $fino - $i, $grupo);
+        }
+        $i = $fino;
+    }
+    return $rezultoj;
 }
 
 /** The word as searched in a language, as the app does (searchFilter):

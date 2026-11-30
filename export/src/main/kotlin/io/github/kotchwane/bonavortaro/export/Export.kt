@@ -27,15 +27,14 @@ import io.github.kotchwane.bonavortaro.ReaderSettings
 import io.github.kotchwane.bonavortaro.SearchResult
 import io.github.kotchwane.bonavortaro.Trie
 import io.github.kotchwane.bonavortaro.WordPreview
+import io.github.kotchwane.bonavortaro.orderKey
+import io.github.kotchwane.bonavortaro.sortKey
 import java.util.IdentityHashMap
 import java.util.Locale
 import java.io.File
 import java.io.Writer
 import kotlin.system.exitProcess
 
-/* How many entries an index can have: the Esperanto one, the largest,
- * has some hundred thousand */
-private const val MOST_ENTRIES = 4_000_000
 
 /* The rows of one INSERT */
 private const val ROWS_PER_INSERT = 500
@@ -132,31 +131,32 @@ private class Export(val assets: Assets, val folder: File, val kept: (String) ->
                         languageNames[section.language] = section.header.text.trim()
                 val notes = originNotes(assets, eo.map { it.index to plainTitle(it.value.header) }, file)
                 File(pages, "$file.html").writeText(articlePage(data, number, links, languageNames, kept, notes))
-                articleRows.add("$number, ${quote(file)}, ${quote(eo.firstOrNull()?.let { plainTitle(it.value.header) } ?: plainTitle(data.title))}")
+                articleRows.add("$number, ${quote(file)}, ${quote(eo.firstOrNull()?.let { plainTitle(it.value.header) } ?: plainTitle(data.title))}, ${if ('/' in data.title.text) 1 else 0}")
                 for ((index, section) in eo) {
                     val preview = WordPreview(plainTitle(section.header), definitionOf(section.content))
                     previews[key(number, index)] = preview
                     sectionRows.add("$number, $index, ${quote(preview.title)}, ${quote(preview.definition)}")
                 }
             }
-            Inserts(sql, "INSERT INTO artikoloj (numero, dosiero, titolo) VALUES ").use { inserts -> articleRows.forEach(inserts::add) }
+            Inserts(sql, "INSERT INTO artikoloj (numero, dosiero, titolo, radiko) VALUES ").use { inserts -> articleRows.forEach(inserts::add) }
             Inserts(sql, "INSERT INTO sekcioj (artikolo, sekcio, vorto, difino) VALUES ").use { inserts -> sectionRows.forEach(inserts::add) }
             println("$count articles")
-            Inserts(sql, "INSERT INTO vortoj (lingvo, vorto, artikolo, sekcio, ekzemplo, rango) VALUES ").use { entries ->
-                val results = arrayOfNulls<SearchResult>(MOST_ENTRIES)
+            Inserts(sql, "INSERT INTO vortoj (lingvo, sxlosilo, vorto, artikolo, sekcio, ekzemplo, ordo, rango) VALUES ").use { entries ->
                 val indices = assets.list("indices").filter { it.startsWith("index-") && it.endsWith(".bin") }
                 for (index in indices) {
                     val language = index.removePrefix("index-").removeSuffix(".bin")
                     if (!kept(language))
                         continue
                     val trie = assets.open("indices/$index").use { Trie(it) }
-                    val found = trie.search("", results)
-                    val ranks = if (language == "eo") IdentityHashMap() else ranks(results, found, language)
-                    for (i in 0 until found) {
-                        val result = results[i]!!
-                        entries.add("${quote(language)}, ${quote(result.word)}, ${result.article}, ${wordSection(result)}, ${if (result.isExample) 1 else 0}, ${ranks[result] ?: 0}")
+                    val found = ArrayList<Pair<String, SearchResult>>()
+                    trie.forEachEntry { key, result -> found.add(key to result) }
+                    val ordered = searchOrder(found, language)
+                    val ranks = if (language == "eo") IdentityHashMap() else ranks(ordered, language)
+                    for ((at, entry) in ordered.withIndex()) {
+                        val (key, result) = entry
+                        entries.add("${quote(language)}, ${quote(key)}, ${quote(result.word)}, ${result.article}, ${wordSection(result)}, ${if (result.isExample) 1 else 0}, $at, ${ranks[result] ?: 0}")
                     }
-                    println("$language: $found")
+                    println("$language: ${found.size}")
                 }
             }
         }
@@ -166,20 +166,67 @@ private class Export(val assets: Assets, val folder: File, val kept: (String) ->
         println("Written in $folder")
     }
 
-    /** The place of each entry among the entries of the same word, as the
-     * app orders them ("raison": kialo, then tialo): the app's own order,
-     * by DictionarySearch.inSearchOrder, from the index's. The index
-     * doesn't always give them next to each other: it files "donner raison
-     * à" under "raison" too. Esperanto's words keep the index's order, as
-     * in the app. */
-    fun ranks(results: Array<SearchResult?>, found: Int, language: String): IdentityHashMap<SearchResult, Int> {
+    /**
+     * The entries of an index in the order the app's search gives them
+     * (DictionarySearch.searchAs), so that the website, which only sorts by
+     * this place, lists them as the app does: from the index's order, by
+     * the app's orderKey, which puts an expression where the word it is
+     * filed under is ("se comprendre" right after "comprendre", before
+     * "comprendre à moitié"), computed for the key it is filed under. The
+     * entries of the same word are then ordered as the app does (ranks).
+     * Exact for a word typed in full; for a part of one, the app may place
+     * an expression by an earlier word of it ("co" in "commencer à
+     * comprendre").
+     */
+    fun searchOrder(entries: List<Pair<String, SearchResult>>, language: String): List<Pair<String, SearchResult>> {
+        val esperanto = language == "eo"
+        /* The order the app's search finds them in (Trie.searchIgnoringAccents):
+         * the keys in alphabetical order, accents aside, the one without
+         * accent first ("cote", "coté", "côte"); under each key, the word
+         * itself, then the word with a clarification, then the expressions
+         * ("livre", "livre (monnaie)", "dans le livre") */
+        fun kind(key: String, word: String): Int {
+            val lower = word.lowercase(Locale.ROOT)
+            return if (lower == key) 0 else if (lower.startsWith("$key (")) 1 else 2
+        }
+        val found = entries.withIndex()
+            .sortedWith(compareBy<IndexedValue<Pair<String, SearchResult>>> { sortKey(it.value.first, esperanto) }
+                .thenBy { it.value.first }
+                .thenBy { kind(it.value.first, it.value.second.word) }
+                .thenBy { it.index })
+            .map { it.value }
+        /* Then by the app's orderKey, keeping that order where it is the same */
+        val sorted = found.withIndex()
+            .map { (at, entry) -> Triple(orderKey(entry.second.word, sortKey(entry.first, esperanto), esperanto), at, entry) }
+            .sortedWith(compareBy<Triple<String, Int, Pair<String, SearchResult>>> { it.first }.thenBy { it.second })
+            .map { it.third }
+            .toMutableList()
+        return sorted
+    }
+
+    /**
+     * The place of each entry among the entries of the same word that
+     * follow each other, in the app's order for them (inSearchOrder:
+     * "raison", kialo then tialo). The app orders them so only among the
+     * first results of a search, the ones seen; index.php does the same with
+     * these places.
+     */
+    fun ranks(ordered: List<Pair<String, SearchResult>>, language: String): IdentityHashMap<SearchResult, Int> {
         val ranks = IdentityHashMap<SearchResult, Int>()
-        val groups = LinkedHashMap<String, MutableList<SearchResult>>()
-        for (i in 0 until found)
-            groups.getOrPut(results[i]!!.word.lowercase(Locale.ROOT)) { ArrayList(1) }.add(results[i]!!)
-        for (group in groups.values)
-            if (group.size > 1)
-                DictionarySearch.inSearchOrder(dictionary, group, language).forEachIndexed { rank, result -> ranks[result] = rank }
+        var start = 0
+        while (start < ordered.size) {
+            val word = ordered[start].second.word.lowercase(Locale.ROOT)
+            var end = start + 1
+            while (end < ordered.size && ordered[end].second.word.lowercase(Locale.ROOT) == word)
+                end++
+            /* In the order the app gives them to it: written as typed first
+             * (inTypedCase), for a word typed in small letters, the usual */
+            if (end - start > 1)
+                DictionarySearch.inSearchOrder(dictionary, ordered.subList(start, end).map { it.second }
+                    .sortedBy { if (it.word.firstOrNull()?.isUpperCase() == true) 1 else 0 }, language)
+                    .forEachIndexed { rank, result -> ranks[result] = rank }
+            start = end
+        }
         return ranks
     }
 
@@ -283,7 +330,10 @@ DROP TABLE IF EXISTS vortoj, sekcioj, artikoloj;
 CREATE TABLE artikoloj (
   numero SMALLINT UNSIGNED NOT NULL PRIMARY KEY,
   dosiero VARCHAR(64) NOT NULL,
-  titolo VARCHAR(255) NOT NULL
+  titolo VARCHAR(255) NOT NULL,
+  -- Whether the article is of a root and its endings, "am/i", rather than
+  -- of a word of its own, "pro" (the app's hasRoot)
+  radiko TINYINT(1) NOT NULL
 ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;
 
 CREATE TABLE sekcioj (
@@ -296,13 +346,19 @@ CREATE TABLE sekcioj (
 
 CREATE TABLE vortoj (
   lingvo VARCHAR(8) NOT NULL,
+  -- The key the index files the entry under: "comprendre" for "commencer
+  -- à comprendre", which a search for "compr" finds
+  sxlosilo VARCHAR(1000) NOT NULL,
   vorto VARCHAR(1000) NOT NULL,
   artikolo SMALLINT UNSIGNED NOT NULL,
   sekcio SMALLINT UNSIGNED NOT NULL,
   ekzemplo TINYINT(1) NOT NULL,
-  -- Among the entries of the same word, the place the app gives it
+  -- The place the app's search gives it in its language
+  ordo INT UNSIGNED NOT NULL,
+  -- Among the entries of the same word next to it, its place in the app's
+  -- order for them, which the app applies to its first results only
   rango SMALLINT UNSIGNED NOT NULL,
-  KEY serco (lingvo, vorto(100))
+  KEY serco (lingvo, sxlosilo(100))
 ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;
 
 """
