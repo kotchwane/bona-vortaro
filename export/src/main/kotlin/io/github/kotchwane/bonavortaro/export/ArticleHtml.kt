@@ -477,11 +477,12 @@ fun articlePage(
         if (cards.size >= 4) {
             /* Shown at once, to go to a word in one tap; past the first
              * ones, the script folds the others behind "+ N" */
-            append("<nav class=\"vortlisto\" aria-label=\"Vortoj de la artikolo\">")
+            /* On a wide screen, in the left margin, staying in view */
+            append("<nav class=\"vortlisto\" aria-label=\"Vortoj de la artikolo\"><div class=\"vortlisto-ena\">")
             append(cards.withIndex().joinToString(" ") { (at, card) ->
                 "<a href=\"#s${card.index}\"${if (at >= SHOWN_WORDS) " class=\"pli\"" else ""}>${escapeHtml(plainTitle(card.value.header))}</a>"
             })
-            append("</nav>\n")
+            append("</div></nav>\n")
         }
         for ((index, section) in words) {
             /* A part of the article, "I.", "II.", without text of its own:

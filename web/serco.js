@@ -791,7 +791,31 @@
         list.classList.remove('faldita');
         unfold.remove();
       });
-      list.append(unfold);
+      list.querySelector('.vortlisto-ena').append(unfold);
+    }
+    followWordList();
+  }
+
+  /* On a wide screen, the list in the margin shows the word being read */
+  let reading = null;
+  function followWordList() {
+    reading?.disconnect();
+    const links = new Map([...main.querySelectorAll('.vortlisto a')].map(link => [link.getAttribute('href').slice(1), link]));
+    if (links.size === 0 || !window.IntersectionObserver)
+      return;
+    const visible = new Set();
+    reading = new IntersectionObserver(entries => {
+      for (const entry of entries)
+        if (entry.isIntersecting) visible.add(entry.target); else visible.delete(entry.target);
+      /* The highest of the cards in view */
+      const top = [...visible].sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top)[0];
+      for (const [id, link] of links)
+        link.classList.toggle('nuna', top?.id === id);
+    }, { rootMargin: '-120px 0px -40% 0px' });
+    for (const id of links.keys()) {
+      const card = document.getElementById(id);
+      if (card)
+        reading.observe(card);
     }
   }
   foldWordList();
