@@ -175,6 +175,7 @@ function sercxi(PDO $db, string $lingvo, string $serco): array
     $plena = count($kongruaj) >= PLEJ_MULTE;
     $komencantaj = array_slice($kongruaj, 0, PLEJ_MULTE);
     $viki = vikivortaro($db, $lingvo, $serco, $prefikso);
+    $listo = $lingvo === 'eo' ? bona_lingvo($db, $serco, $prefikso) : [];
 
     /* As the app (inflected): the entries of the likeliest other form of
      * a word with an ending that is in no dictionary, "hundojn" hundo,
@@ -182,7 +183,10 @@ function sercxi(PDO $db, string $lingvo, string $serco): array
      * accusative, or of a root ("pro" isn't "prosperas"); else Vikivortaro's */
     $radikaj = [];
     $tajpita = mb_strtolower($serco, 'UTF-8');
-    $ekzakta = (bool)array_filter(array_merge($komencantaj, $viki), fn($r) => mb_strtolower($r['vorto'], 'UTF-8') === $tajpita);
+    $ekzakta = (bool)array_filter(array_merge($komencantaj, $viki, $listo), fn($r) => mb_strtolower($r['vorto'], 'UTF-8') === $tajpita);
+    /* A word only the list proposes, typed in full: what instead of */
+    if ($lingvo === 'eo' && !$ekzakta)
+        $GLOBALS['propono'] = propono($db, trim($serco));
     if ($lingvo === 'eo' && !$ekzakta && (!($komencantaj || $viki) || preg_match(FLEKSITA, $tajpita) || in_array($tajpita, PRONOMOJ, true))) {
         $peto = $db->prepare($elekto . 'v.sxlosilo = ? ORDER BY v.ordo LIMIT 16');
         foreach (array_slice(kandidatoj($tajpita), 1) as $formo) {
@@ -213,9 +217,12 @@ function sercxi(PDO $db, string $lingvo, string $serco): array
         $komencantaj = malpliaj_laste($komencantaj);
     /* When Reta Vortaro's words stop at the limit, Vikivortaro's after the
      * last one aren't shown either */
-    if ($plena && $komencantaj)
+    if ($plena && $komencantaj) {
         $viki = array_values(array_filter($viki, fn($r) => $r['ordo'] <= end($komencantaj)['ordo']));
-    $cxiuj = miksitaj($komencantaj, $viki);
+        $listo = array_values(array_filter($listo, fn($r) => $r['ordo'] <= end($komencantaj)['ordo']));
+    }
+    /* Then the list's words among them all, as the app */
+    $cxiuj = miksitaj(miksitaj($komencantaj, $viki), $listo);
     if ($radikaj)
         $cxiuj = array_values(array_filter($cxiuj, fn($r) =>
             !array_filter($radikaj, fn($l) => $l['vorto'] === $r['vorto'])));
@@ -275,6 +282,29 @@ function vikivortaro(PDO $db, string $lingvo, string $serco, string $sxirmita): 
     return array_slice(array_values(array_filter($peto->fetchAll(PDO::FETCH_ASSOC),
         fn($r) => akcentoj_kongruas($serco, $r['sxlosilo']) ||
             ($r['faldita'] !== null && akcentoj_kongruas($literumo, $r['faldita'])))), 0, VIKI_PLEJ_MULTE);
+}
+
+/** The words only "Vortoj de la bona lingvo" has starting with [serco],
+ * as the app's BonaLingvo.search */
+function bona_lingvo(PDO $db, string $serco, string $prefikso): array
+{
+    $peto = $db->prepare('SELECT "bl" AS fonto, vorto, sxlosilo, malrekomendata, konsilo, pagxo, ordo
+        FROM bonalingvo WHERE sxlosilo LIKE ? ORDER BY ordo LIMIT ' . (3 * VIKI_PLEJ_MULTE));
+    $peto->execute([$prefikso]);
+    return array_slice(array_values(array_filter($peto->fetchAll(PDO::FETCH_ASSOC),
+        fn($r) => akcentoj_kongruas($serco, $r['sxlosilo']))), 0, VIKI_PLEJ_MULTE);
+}
+
+/** A word the list proposes that no dictionary has, typed in full ("uato"):
+ * the word as the list writes it, and the words it is proposed instead of,
+ * as links; null for any other word */
+function propono(PDO $db, string $vorto): ?array
+{
+    if ($vorto === '' || str_contains($vorto, '(') || str_contains($vorto, ')'))
+        return null;
+    $peto = $db->prepare('SELECT vorto, anstataux FROM proponoj WHERE sxlosilo = ?');
+    $peto->execute([mb_strtolower($vorto, 'UTF-8')]);
+    return $peto->fetch(PDO::FETCH_ASSOC) ?: null;
 }
 
 /** Vikivortaro's words among Reta Vortaro's, as the app's mixed: each
@@ -365,6 +395,7 @@ function serco_en(string $serco, string $lingvo): string
 
 $trovita = null;
 $rezultoj = [];
+$propono = null;
 $eraro = null;
 $plenaj = false;
 /* The languages searched, for the page without results */
@@ -382,8 +413,11 @@ if ($serco !== '') {
             $ordo = [$nur, ...array_values(array_diff($ordo, [$nur]))];
         foreach ($ordo as $lingvo) {
             $provitaj[] = $lingvo;
+            $GLOBALS['propono'] = null;
             $rezultoj = sercxi($db, $lingvo, serco_en($serco, $lingvo));
-            if ($rezultoj) {
+            $propono = $GLOBALS['propono'];
+            /* A proposal of the list is something found, as in the app */
+            if ($rezultoj || $propono) {
                 $trovita = $lingvo;
                 break;
             }
@@ -447,6 +481,8 @@ $nomo_de = fn(string $lingvo) => $lingvo === 'eo' ? 'Esperanto' : $lingvoj[$ling
 </div>
 <?php elseif ($eraro !== null): ?>
 <p class="averto"><?= h($eraro) ?></p>
+<?php elseif (!$rezultoj && $propono): ?>
+<p class="propono"><i>Vortoj de la bona lingvo</i> proponas „<?= h($propono['vorto']) ?>“ anstataŭ <?= $propono['anstataux'] ?>.</p>
 <?php elseif (!$rezultoj): ?>
 <p class="averto">Neniu rezulto por «<?= h($serco) ?>» en <?= h(implode(', ', array_map($nomo_de, $provitaj))) ?>.</p>
 <p class="konsilo">Kontrolu la literumon, aŭ provu pli mallongan vorton: la serĉo trovas la vortojn, kiuj komenciĝas per ĝi. Por la ĉapelitaj literoj, vi povas tajpi <i>cx</i>, <i>gx</i>, <i>ux</i>… La lingvojn de la serĉo vi elektas en la agordoj.</p>
@@ -469,7 +505,7 @@ $nomo_de = fn(string $lingvo) => $lingvo === 'eo' ? 'Esperanto' : $lingvoj[$ling
 <?php elseif ($r['fonto'] === 'viki'): ?>
 <?php /* A word its Wiktionary translates, dotted under, as in the app; the
        * Esperanto word bold when Reta Vortaro has it, which the row opens */ ?>
-<li class="el-viki"><a href="<?= $r['dosiero'] !== null ? 'vortoj/' . h($r['dosiero']) . '.html#s' . (int)$r['sekcio'] : 'vikivortaro/' . h((string)$r['pagxo']) . '.html' ?>">
+<li class="el-viki"><a href="<?= $r['dosiero'] !== null ? 'vortoj/' . h($r['dosiero']) . '.html#s' . (int)$r['sekcio'] : h((string)$r['pagxo']) . '.html' ?>">
 <span class="linio"><span class="viki" lang="<?= h($trovita) ?>"><?= h($r['vorto']) ?></span> <span class="sago">→</span> <?php if ($r['dosiero'] !== null): ?><b lang="eo"><?= h($r['vikieo']) ?></b><?php else: ?><span class="vikivorto" lang="eo"><?= h($r['vikieo']) ?></span><?php endif ?><?php if ($r['konsilo'] !== ''): ?> <span class="malrekomendata">malrekomendata</span><?php endif ?></span>
 <?php if ($r['konsilo'] !== ''): ?><span class="difino konsilo"><?= $r['konsilo'] ?></span>
 <?php elseif ($r['dosiero'] !== null && $r['ekzemplo'] && $r['eo'] !== null): ?><span class="difino">ekzemplo ĉe <?= h($r['eo']) ?></span>
@@ -477,9 +513,16 @@ $nomo_de = fn(string $lingvo) => $lingvo === 'eo' ? 'Esperanto' : $lingvoj[$ling
 <?php elseif ($r['dosiero'] === null && $r['vikidifino'] !== ''): ?><span class="difino"><?= h($r['vikidifino']) ?></span>
 <?php endif ?>
 </a></li>
+<?php elseif ($r['fonto'] === 'bl'): ?>
+<?php /* A word only "Vortoj de la bona lingvo" has: not bold, marked if
+       * advised against, what to say instead under it, as in the app */ ?>
+<li class="el-listo"><a href="<?= h($r['pagxo']) ?>.html">
+<span class="linio"><span class="vikivorto"><?= h($r['vorto']) ?></span><?php if ($r['malrekomendata']): ?> <span class="malrekomendata">malrekomendata</span><?php endif ?></span>
+<span class="difino konsilo"><?= $r['konsilo'] ?></span>
+</a></li>
 <?php else: ?>
 <?php /* An Esperanto word only Vikivortaro has: not bold, as in the app */ ?>
-<li class="el-viki"><a href="vikivortaro/<?= h($r['pagxo']) ?>.html">
+<li class="el-viki"><a href="<?= h($r['pagxo']) ?>.html">
 <span class="linio"><span class="vikivorto"><?= h($r['vorto']) ?></span><?php if ($r['konsilo'] !== ''): ?> <span class="malrekomendata">malrekomendata</span><?php endif ?></span>
 <span class="difino<?= $r['konsilo'] !== '' ? ' konsilo' : '' ?>"><?php
     $lingvonomo = $lingvoj[$r['vikio']] ?? $r['vikio'];
@@ -500,8 +543,14 @@ $nomo_de = fn(string $lingvo) => $lingvo === 'eo' ? 'Esperanto' : $lingvoj[$ling
 <?php endif ?>
 <?php endforeach ?>
 </ul>
-<?php if (array_filter($rezultoj, fn($r) => $r['fonto'] !== 'revo')): ?>
+<?php if (array_filter($rezultoj, fn($r) => $r['fonto'] === 'viki' || $r['fonto'] === 'vikieo')): ?>
 <p class="konsilo">La punktite substrekitaj tradukoj kaj la ne grasaj vortoj venas el <a href="https://eo.wiktionary.org/">Vikivortaro</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.eo">CC BY-SA 4.0</a>).</p>
+<?php endif ?>
+<?php if (array_filter($rezultoj, fn($r) => $r['fonto'] === 'bl')): ?>
+<p class="konsilo">La vortoj ne grasaj kun „prefere …“ aŭ „ankaŭ eblas diri …“ sub ili venas el <a href="https://labonalingvo.org/"><i>Vortoj de la bona lingvo</i></a>.</p>
+<?php endif ?>
+<?php if ($propono): ?>
+<p class="propono"><i>Vortoj de la bona lingvo</i> proponas „<?= h($propono['vorto']) ?>“ anstataŭ <?= $propono['anstataux'] ?>.</p>
 <?php endif ?>
 <?php if ($plenaj): ?>
 <p class="konsilo">Jen la unuaj rezultoj: tajpu pli por trovi la aliajn.</p>

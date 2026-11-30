@@ -224,6 +224,21 @@ object BonaLingvo {
         return by.map { it to Vikivortaro.revoEsperanto(index, it.word) }
     }
 
+    /** Every entry of the list, in the order of their keys: for the tools
+     * that export the dictionary (the website). Disk access. */
+    fun allEntries(dictionary: Dictionary): List<BonaLingvoEntry> = data(dictionary).sorted
+
+    /** Every word the list proposes that no dictionary has nor the list as
+     * its own word ([proposing]), by its key, with the word as the list
+     * writes it and the words it is proposed instead of: for the tools that
+     * export the dictionary. Disk access. */
+    fun allProposed(dictionary: Dictionary, index: Trie): Map<String, Pair<String, List<Pair<BonaLingvoEntry, SearchResult?>>>> =
+        data(dictionary).byPreferred.mapNotNull { (key, entries) ->
+            val written = proposedWord(entries, key)
+            val instead = proposing(dictionary, written, index)
+            if (instead.isEmpty()) null else key to (written to instead)
+        }.toMap()
+
     /** The word that [entries] propose as the list writes it, for a word
      * typed without its accents: "ambau" is "ambaŭ" */
     fun proposedWord(entries: List<BonaLingvoEntry>, typed: String): String =

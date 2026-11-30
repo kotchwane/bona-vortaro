@@ -147,3 +147,26 @@ private fun bonaLingvoAdvice(entry: BonaLingvoEntry, index: Trie, links: Links):
     return "Laŭ <a class=\"bl-nomo\" href=\"${BonaLingvo.SITE}\"><i>Vortoj de la bona lingvo</i></a>, $says. " +
         notes.replaceFirstChar { it.uppercase(Locale.ROOT) }
 }
+
+/**
+ * The page of a word only "Vortoj de la bona lingvo" has, as the app's
+ * (its ListOnlyNote): the word, marked if advised against, that it isn't
+ * in the dictionary, what the list says of it, and what to say instead,
+ * each word a link to its article, or to its search.
+ */
+fun listOnlyPage(entry: BonaLingvoEntry, index: Trie, links: Links): String = buildString {
+    val word = entry.word
+    append(pageStart(escapeHtml(word), "../", description = "Laŭ Vortoj de la bona lingvo, " +
+        (if (entry.discouraged) "ĝi estas malrekomendata" else "ekzistas pli simplaj vortoj") + "."))
+    append("<article>\n<section class=\"vorto vikivortaro\">")
+    append("<div class=\"vorto-kapo\"><h1 class=\"kapvorto-viki\">${escapeHtml(word)}</h1>")
+    if (entry.discouragedEverywhere)
+        append(" <span class=\"malrekomendata\">malrekomendata</span>")
+    append("</div>")
+    append("<p class=\"fonto-linio\">el Vortoj de la bona lingvo · ne en Reta Vortaro</p>")
+    append("<p class=\"ne-en-vortaro\"><i>${escapeHtml(word)}</i> ne estas en la vortaro.</p>")
+    append("<p class=\"rim bl\">${bonaLingvoAdvice(entry, index, links)}</p>")
+    append("</section>\n")
+    append("<p class=\"fonto-artikolo\">$BONA_LINGVO_CREDIT</p>\n</article>\n")
+    append(pageEnd())
+}

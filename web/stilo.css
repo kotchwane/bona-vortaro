@@ -447,3 +447,6 @@ main.sxargas { opacity: 0.5; }
 .sencoj { margin: 8px 0; padding-left: 1.5em; }
 .konsisto { color: var(--pala); }
 .priskribo { display: block; color: var(--pala); font-style: italic; }
+.propono { font-size: 1.1rem; }
+.propono a { font-weight: 700; }
+.ne-en-vortaro { color: var(--pala); font-size: 1.1rem; }

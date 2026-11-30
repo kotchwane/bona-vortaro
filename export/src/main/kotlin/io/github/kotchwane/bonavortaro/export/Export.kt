@@ -26,6 +26,7 @@ import io.github.kotchwane.bonavortaro.DirectoryAssets
 import io.github.kotchwane.bonavortaro.ReaderSettings
 import io.github.kotchwane.bonavortaro.SearchResult
 import io.github.kotchwane.bonavortaro.BonaLingvo
+import io.github.kotchwane.bonavortaro.BonaLingvoEntry
 import io.github.kotchwane.bonavortaro.Trie
 import io.github.kotchwane.bonavortaro.VikiLanguage
 import io.github.kotchwane.bonavortaro.VikiResult
@@ -168,6 +169,17 @@ private class Export(val assets: Assets, val folder: File, val kept: (String) ->
             for (word in vikiEsperanto.keys)
                 File(vikiPages, "${pageNames.of(word)}.html").writeText(vikiPage(dictionary, esperantoIndex, links, word, languageNames))
             println("${vikiEsperanto.size} pages of Vikivortaro")
+            /* The words only "Vortoj de la bona lingvo" has: a page each */
+            listOnly = BonaLingvo.allEntries(dictionary)
+                .filter { Vikivortaro.revoEsperanto(esperantoIndex, it.word) == null && it.word !in vikiEsperanto }
+                .associateBy { it.word }
+            val listPages = File(folder, "bonalingvo")
+            listPages.mkdirs()
+            for (entry in listOnly.values)
+                File(listPages, "${pageNames.of(entry.word)}.html").writeText(listOnlyPage(entry, esperantoIndex, links))
+            println("${listOnly.size} pages of Vortoj de la bona lingvo")
+            this.vikiEsperanto = vikiEsperanto
+            val listRows = ArrayList<String>()
             val vikiRows = ArrayList<String>()
             val vikiEsperantoRows = ArrayList<String>()
             Inserts(sql, "INSERT INTO vortoj (lingvo, sxlosilo, faldita, vorto, artikolo, sekcio, ekzemplo, ordo, rango) VALUES ").use { entries ->
@@ -186,9 +198,7 @@ private class Export(val assets: Assets, val folder: File, val kept: (String) ->
                     /* Vikivortaro's words among them, as the app's mixed: each
                      * after Reta Vortaro's that come before it or with it */
                     val viki = vikiItems(language, vikiEsperanto, vikiRows, vikiEsperantoRows)
-                    var next = 0
-                    var place = 0
-                    fun revo(i: Int) {
+                    fun revo(i: Int, place: Int) {
                         val (key, result) = ordered[i]
                         /* The letters typed as two, as the app's search
                          * (Trie's LETTER_PAIRS): "oe" finds "œ", "Strasse"
@@ -197,15 +207,15 @@ private class Export(val assets: Assets, val folder: File, val kept: (String) ->
                         for ((letter, two) in LETTER_PAIRS)
                             pairs = pairs.replace(letter, two)
                         val folded = pairs.takeIf { it != key }?.let(::quote) ?: "NULL"
-                        entries.add("${quote(language)}, ${quote(key)}, $folded, ${quote(result.word)}, ${result.article}, ${wordSection(result)}, ${if (result.isExample) 1 else 0}, ${place++}, ${ranks[result] ?: 0}")
+                        entries.add("${quote(language)}, ${quote(key)}, $folded, ${quote(result.word)}, ${result.article}, ${wordSection(result)}, ${if (result.isExample) 1 else 0}, $place, ${ranks[result] ?: 0}")
                     }
-                    for ((key, add) in viki) {
-                        while (next < ordered.size && revoKeys[next] <= key)
-                            revo(next++)
-                        add(place++)
-                    }
-                    while (next < ordered.size)
-                        revo(next++)
+                    /* In Esperanto, then the list's own words among them all,
+                     * as the app mixes them in too */
+                    var all = mixedKeys(ordered.indices.map { i -> revoKeys[i] to { place: Int -> revo(i, place) } }, viki)
+                    if (esperanto)
+                        all = mixedKeys(all, listItems(listRows))
+                    for ((place, item) in all.withIndex())
+                        item.second(place)
                     println("$language: ${found.size}" + if (viki.isEmpty()) "" else " and ${viki.size} of Vikivortaro")
                 }
             }
@@ -213,6 +223,10 @@ private class Export(val assets: Assets, val folder: File, val kept: (String) ->
                 .use { inserts -> vikiRows.forEach(inserts::add) }
             Inserts(sql, "INSERT INTO vikieo (vorto, sxlosilo, vikio, difino, priskribo, fremdaj, konsilo, pagxo, ordo) VALUES ")
                 .use { inserts -> vikiEsperantoRows.forEach(inserts::add) }
+            Inserts(sql, "INSERT INTO bonalingvo (vorto, sxlosilo, malrekomendata, konsilo, pagxo, ordo) VALUES ")
+                .use { inserts -> listRows.forEach(inserts::add) }
+            Inserts(sql, "INSERT INTO proponoj (sxlosilo, vorto, anstataux) VALUES ")
+                .use { inserts -> proposalRows().forEach(inserts::add) }
         }
         writeLanguages()
         copyIcons()
@@ -286,6 +300,44 @@ private class Export(val assets: Assets, val folder: File, val kept: (String) ->
 
     val pageNames = PageNames()
 
+    /* The Esperanto words only Vikivortaro has, and those only the list has */
+    var vikiEsperanto: Map<String, Map<String, VikiResult>> = emptyMap()
+    var listOnly: Map<String, BonaLingvoEntry> = emptyMap()
+
+    /** The page of an Esperanto word Reta Vortaro doesn't have, from the
+     * site's root, if it has one: Vikivortaro's, else the list's */
+    fun pageOf(word: String): String? = when (word) {
+        in vikiEsperanto -> "vikivortaro/${pageNames.of(word)}"
+        in listOnly -> "bonalingvo/${pageNames.of(word)}"
+        else -> null
+    }
+
+    /** The words only the list has, as its search gives them (BonaLingvo.search:
+     * in the order of the search in Esperanto), each with its key among the
+     * others and what writes its row */
+    fun listItems(rows: MutableList<String>): List<Pair<String, (Int) -> Unit>> =
+        listOnly.values.sortedBy { sortKey(it.word, esperanto = true) }.map { entry ->
+            orderKey(entry.word, sortKey(entry.word, true), true) to { place: Int ->
+                rows.add("${quote(entry.word)}, ${quote(entry.word.lowercase(Locale.ROOT))}, ${if (entry.discouragedEverywhere) 1 else 0}, " +
+                    "${quote(preferredLineHtml(entry))}, ${quote(pageOf(entry.word)!!)}, $place")
+            }
+        }
+
+    /** The words the list proposes that no dictionary has, typed in full:
+     * "Vortoj de la bona lingvo proponas „uato“ anstataŭ ŭato", each word it
+     * is proposed instead of a link, to its article or its page */
+    fun proposalRows(): List<String> =
+        BonaLingvo.allProposed(dictionary, esperantoIndex).map { (key, proposal) ->
+            val (written, instead) = proposal
+            val links = instead.joinToString(", ") { (entry, found) ->
+                val href = found?.let { links.article(it.article, it.mark, -1)?.let { link -> "vortoj/$link" } }
+                    ?: pageOf(entry.word)?.let { "$it.html" }
+                    ?: ("?q=" + java.net.URLEncoder.encode(entry.word, "UTF-8"))
+                "<a href=\"${escapeHtml(href)}\">${escapeHtml(entry.word)}</a>"
+            }
+            "${quote(key)}, ${quote(written)}, ${quote(links)}"
+        }
+
     /**
      * Vikivortaro's words of a language as its search gives them, each
      * with the key that puts it among Reta Vortaro's (orderKey) and what
@@ -308,14 +360,14 @@ private class Export(val assets: Assets, val folder: File, val kept: (String) ->
                     val advice = BonaLingvo.discouraged(dictionary, word)?.let(::preferredLineHtml).orEmpty()
                     for ((code, result) in vikiEsperanto.getValue(word))
                         esperantoRows.add("${quote(word)}, ${quote(word.lowercase(Locale.ROOT))}, ${quote(code)}, ${quote(result.definition.orEmpty())}, " +
-                            "${quote(result.description.orEmpty())}, ${quote(result.foreignWords.joinToString(", "))}, ${quote(advice)}, ${quote(pageNames.of(word))}, $place")
+                            "${quote(result.description.orEmpty())}, ${quote(result.foreignWords.joinToString(", "))}, ${quote(advice)}, ${quote("vikivortaro/" + pageNames.of(word))}, $place")
                 }
             }
         val viki = VikiLanguage.of(language) ?: return emptyList()
         return Vikivortaro.allResults(dictionary, viki).map { result ->
             orderKey(result.foreign, sortKey(result.foreign, false), false) to { place: Int ->
                 val revo = result.revo
-                val page = if (revo == null && result.esperanto in vikiEsperanto) quote(pageNames.of(result.esperanto)) else "NULL"
+                val page = if (revo == null) pageOf(result.esperanto)?.let(::quote) ?: "NULL" else "NULL"
                 val advice = BonaLingvo.discouraged(dictionary, result)?.let(::preferredLineHtml).orEmpty()
                 /* In German, umlauts and ß spelled out, as its search finds
                  * them: "Strasse" Straße */
@@ -327,6 +379,20 @@ private class Export(val assets: Assets, val folder: File, val kept: (String) ->
                     "${quote(result.definition.orEmpty())}, ${quote(advice)}, $place")
             }
         }
+    }
+
+    /** [others] among [words], each after those whose key comes before
+     * its own or is the same, in their order: the app's mixed */
+    fun mixedKeys(words: List<Pair<String, (Int) -> Unit>>, others: List<Pair<String, (Int) -> Unit>>): List<Pair<String, (Int) -> Unit>> {
+        val mixed = ArrayList<Pair<String, (Int) -> Unit>>(words.size + others.size)
+        var next = 0
+        for (other in others) {
+            while (next < words.size && words[next].first <= other.first)
+                mixed.add(words[next++])
+            mixed.add(other)
+        }
+        mixed.addAll(words.subList(next, words.size))
+        return mixed
     }
 
     /** The Esperanto section a result shows: a translation points to its
@@ -429,7 +495,7 @@ private class Inserts(val out: Writer, val start: String) : AutoCloseable {
  * "hundo" finds "Hundo" and "cevalo" "ĉevalo" */
 private const val SCHEMA = """-- The search index of Bona vortaro, written by its export (export/)
 SET NAMES utf8mb4;
-DROP TABLE IF EXISTS vortoj, vikivortoj, vikieo, sekcioj, artikoloj;
+DROP TABLE IF EXISTS vortoj, vikivortoj, vikieo, bonalingvo, proponoj, sekcioj, artikoloj;
 
 CREATE TABLE artikoloj (
   numero SMALLINT UNSIGNED NOT NULL PRIMARY KEY,
@@ -493,6 +559,28 @@ CREATE TABLE vikivortoj (
   ordo INT UNSIGNED NOT NULL,
   KEY serco (lingvo, sxlosilo(100)),
   KEY faldita (lingvo, faldita(100))
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;
+
+-- The words only "Vortoj de la bona lingvo" has, with what to say instead
+CREATE TABLE bonalingvo (
+  vorto VARCHAR(255) NOT NULL,
+  sxlosilo VARCHAR(255) NOT NULL,
+  -- Advised against in all its senses
+  malrekomendata TINYINT(1) NOT NULL,
+  -- "prefere …" or "ankaŭ eblas diri …" (HTML)
+  konsilo VARCHAR(2000) NOT NULL,
+  pagxo VARCHAR(255) NOT NULL,
+  ordo INT UNSIGNED NOT NULL,
+  KEY serco (sxlosilo(100))
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;
+
+-- The words the list proposes that no dictionary has, by their key
+-- (accents and case aside), with the words they are proposed instead of
+CREATE TABLE proponoj (
+  sxlosilo VARCHAR(255) NOT NULL PRIMARY KEY,
+  vorto VARCHAR(255) NOT NULL,
+  -- The words it is proposed instead of, links (HTML)
+  anstataux VARCHAR(2000) NOT NULL
 ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;
 
 -- The Esperanto words only Vikivortaro has, once for each Wiktionary
