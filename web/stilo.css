@@ -546,7 +546,8 @@ main.sxargas { opacity: 0.5; }
 /* Translations once the reader chose their languages */
 .neniu-traduko { grid-column: 1 / -1; justify-self: start; padding: 4px 0; border: 0; background: none; color: var(--pala); font: inherit; font-size: 0.95rem; font-style: italic; cursor: pointer; }
 .neniu-traduko:hover { color: var(--ligilo); }
-.ciuj-lingvoj { display: block; margin: 4px 2px 12px; padding: 8px 0; border: 0; background: none; color: var(--ligilo); font: inherit; cursor: pointer; }
+.ciuj-lingvoj { margin: 4px 2px 12px; color: var(--pala); font-style: italic; }
+.ciuj-lingvoj .ligilo { padding: 6px 0; border: 0; background: none; color: var(--ligilo); font: inherit; text-decoration: underline; text-underline-offset: 0.15em; cursor: pointer; }
 
 /* The menu of the tab "+": the languages of the search, in place */
 .lingvo-menuo { position: fixed; z-index: 20; padding: 12px; border: 1px solid var(--linio); border-radius: 12px; background: var(--karto); box-shadow: 0 10px 30px rgb(0 0 0 / 0.18); font-size: 0.95rem; }

@@ -179,9 +179,10 @@
     /* The reader chose: one link for the whole article, at its end */
     const end = main.querySelector('article .fonto-artikolo');
     if (!offer && hidden.size > 0 && end) {
-      const all = element('button', { type: 'button', class: 'ciuj-lingvoj', 'aria-expanded': 'false' });
-      const label = `Ĉiuj tradukoj de la artikolo: ${hidden.size} ${hidden.size === 1 ? 'lingvo' : 'lingvoj'}`;
+      const all = element('button', { type: 'button', class: 'ligilo', 'aria-expanded': 'false' });
+      const label = `${hidden.size} ${hidden.size === 1 ? 'lingvo' : 'lingvoj'}`;
       all.textContent = label;
+      const line = element('p', { class: 'ciuj-lingvoj' }, 'Ĉiuj tradukoj de la artikolo: ', all);
       all.addEventListener('click', () => {
         const open = all.getAttribute('aria-expanded') !== 'true';
         for (const line of main.querySelectorAll('.traduko'))
@@ -189,9 +190,9 @@
             line.classList.toggle('kasxita', !open);
         main.querySelectorAll('.neniu-traduko').forEach(it => { it.hidden = open; });
         all.setAttribute('aria-expanded', String(open));
-        all.textContent = open ? 'Kaŝi la aliajn lingvojn' : label;
+        all.textContent = open ? 'kaŝi la aliajn lingvojn' : label;
       });
-      end.before(all);
+      end.before(line);
     }
   }
 
@@ -325,6 +326,11 @@
   /* The width from which the settings are a panel beside the page */
   const WIDE = '(min-width: 1000px)';
   async function openSettings() {
+    /* The gear again: closed */
+    if (dialog?.open) {
+      dialog.close();
+      return;
+    }
     const all = await languageNames();
     dialog?.remove();
     /* As in the app, a language added to the search is shown in the
@@ -378,7 +384,16 @@
       dialog.classList.add('panelo');
       /* The page beside it, not under it */
       root.classList.add('kun-panelo');
-      dialog.addEventListener('close', () => root.classList.remove('kun-panelo'));
+      /* A click outside closes it: each change is already kept */
+      const outsidePanel = event => {
+        if (dialog?.open && !dialog.contains(event.target) && !event.target.closest('.agordoj-butono'))
+          dialog.close();
+      };
+      document.addEventListener('pointerdown', outsidePanel, true);
+      dialog.addEventListener('close', () => {
+        root.classList.remove('kun-panelo');
+        document.removeEventListener('pointerdown', outsidePanel, true);
+      });
       dialog.show();
       dialog.addEventListener('keydown', event => { if (event.key === 'Escape') { dialog.close(); gear?.focus(); } });
     } else {
@@ -406,8 +421,9 @@
 
   /* Where the menu goes: under the "+", within the window */
   function placeLanguageMenu() {
+    showPlus();
     const plus = main.querySelector('.langeto-plus');
-    if (!languageMenu || !plus)
+    if (!languageMenu || !plus || plus.getBoundingClientRect().width === 0)
       return;
     const at = plus.getBoundingClientRect();
     const width = Math.min(320, window.innerWidth - 32);
@@ -456,7 +472,11 @@
         .slice(0, 8);
       matches.replaceChildren(...candidates.map(([code, name]) => {
         const add = element('button', { type: 'button' }, '+ ' + name);
-        add.addEventListener('click', () => { filter.value = ''; change(chosen.concat([code]), code, null); filter.focus(); });
+        add.addEventListener('click', () => {
+          change(chosen.concat([code]), code, null);
+          /* Done: the new tab shows the language added */
+          closeLanguageMenu();
+        });
         return element('li', {}, add);
       }));
       if (candidates.length === 0)
@@ -575,6 +595,10 @@
    * letter adds it, the next ones replace it. Back then comes to the page
    * the search started from, an article where it was */
   let pushed = false;
+  /* Whether the page shows results of a search, rather than its own
+   * content: Firefox also says "popstate" when a link goes to a word of
+   * the same article, which then isn't a return from a search */
+  let showingResults = false;
   function goTo(address) {
     if (!pushed) {
       history.replaceState({ ...(history.state || {}), scroll: window.scrollY }, '');
@@ -608,6 +632,7 @@
   }
 
   function showArticle(scroll) {
+    showingResults = false;
     if (running)
       running.abort();
     main.innerHTML = article.html;
@@ -620,6 +645,7 @@
   }
 
   function showResults(typed) {
+    showingResults = true;
     document.title = (typed ? typed + ' – ' : '') + 'Bona vortaro';
     /* An answer to an older word must not replace the newer one */
     if (running)
@@ -656,6 +682,9 @@
 
   /* Back and forward: the article the search started from, or a search */
   window.addEventListener('popstate', event => {
+    /* A link to another word of the article: the browser's own move */
+    if (article && !showingResults && !event.state?.search)
+      return;
     pushed = false;
     const query = new URLSearchParams(location.search).get('q') ?? '';
     chosenTab = new URLSearchParams(location.search).get('en');
@@ -705,7 +734,9 @@
     });
   }
   /* The tab "+", as in the app: in the results, replaced at each search */
-  const showPlus = () => main.querySelectorAll('.langeto-plus').forEach(plus => { plus.hidden = false; });
+  function showPlus() {
+    main.querySelectorAll('.langeto-plus').forEach(plus => { plus.hidden = false; });
+  }
   new MutationObserver(showPlus).observe(main, { childList: true });
   showPlus();
   main.addEventListener('click', event => {
