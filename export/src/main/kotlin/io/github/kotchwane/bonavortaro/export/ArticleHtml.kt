@@ -388,6 +388,8 @@ fun articlePage(
     shown: (String) -> Boolean = { true },
     /** Where the words come from, by section, as HTML (Origins) */
     origins: Map<Int, String> = emptyMap(),
+    /** What "Vortoj de la bona lingvo" says of them, by section, as HTML */
+    advice: Map<Int, String> = emptyMap(),
 ): String {
     val words = data.sections.withIndex().filter { it.value.language == "eo" }
     val found = translationsByWord(data, number)
@@ -412,7 +414,7 @@ fun articlePage(
         for ((index, section) in words) {
             /* A part of the article, "I.", "II.", without text of its own:
              * a heading over its words, not a card, as in the app */
-            if (section.content.text.isBlank() && byWord[index].isNullOrEmpty() && index !in origins) {
+            if (section.content.text.isBlank() && byWord[index].isNullOrEmpty() && index !in origins && index !in advice) {
                 append("<h2 class=\"subartikolo\" id=\"s$index\">${escapeHtml(withoutMarks(section.header))}</h2>\n")
                 continue
             }
@@ -424,6 +426,8 @@ fun articlePage(
             append("</div>")
             origins[index]?.let { append("<p class=\"deveno\"><span class=\"deveno-etikedo\">deveno</span> $it</p>") }
             append("<div class=\"enhavo\">${textHtml(content, links, number)}</div>")
+            /* After the card's own remarks, as in the app */
+            advice[index]?.let { append("<p class=\"rim bl\">$it</p>") }
             byWord[index]?.filter { shown(it.language) }?.takeIf { it.isNotEmpty() }
                 ?.let { append(translationBox(it, links, number, languageNames)) }
             append("</section>\n")
@@ -447,6 +451,8 @@ fun articlePage(
             if (origins.isNotEmpty())
                 append(" <span>La devenoj: <a href=\"https://archive.org/details/EsperantoEtymologicalDictionary\">Rajki</a> (CC0), " +
                     "<a href=\"https://eo.wiktionary.org/\">Vikivortaro</a> (<a href=\"https://creativecommons.org/licenses/by-sa/4.0/deed.eo\">CC BY-SA 4.0</a>).</span>")
+            if (advice.isNotEmpty())
+                append(" <span>$BONA_LINGVO_CREDIT</span>")
             append("</p>\n")
         }
         append("</article>\n")
@@ -498,9 +504,16 @@ fun pageEnd(root: String = "../"): String = "</main>\n${footer(root)}</body>\n</
 /** The foot of every page: what the site is, and where its parts come
  * from. index.php has the same. */
 fun footer(root: String): String = """<footer class="piedo">
-<p><a href="$root">Bona vortaro</a> estas la retejo de la samnoma Android-apo, kun la artikoloj de <a href="https://reta-vortaro.de/">Reta Vortaro</a> (GPL 2). La devenoj de la vortoj: <a href="https://archive.org/details/EsperantoEtymologicalDictionary">Rajki</a> (CC0) kaj <a href="https://eo.wiktionary.org/">Vikivortaro</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.eo">CC BY-SA 4.0</a>). <a href="https://github.com/kotchwane/bona-vortaro">Fontkodo kaj la apo</a>.</p>
+<p><a href="$root">Bona vortaro</a> estas la retejo de la samnoma Android-apo, kun la artikoloj de <a href="https://reta-vortaro.de/">Reta Vortaro</a> (GPL 2). La devenoj de la vortoj: <a href="https://archive.org/details/EsperantoEtymologicalDictionary">Rajki</a> (CC0) kaj <a href="https://eo.wiktionary.org/">Vikivortaro</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.eo">CC BY-SA 4.0</a>). $BONA_LINGVO_CREDIT <a href="https://github.com/kotchwane/bona-vortaro">Fontkodo kaj la apo</a>.</p>
 </footer>
 """
+
+/** The attribution of "Vortoj de la bona lingvo", in the words its authors
+ * agreed to (CC BY-SA 4.0), as the app's "Pri" */
+const val BONA_LINGVO_CREDIT = "La rimarkoj de <a href=\"https://labonalingvo.org/\"><i>Vortoj de la bona lingvo</i></a> " +
+    "estas publikigitaj laŭ la permesilo <a href=\"https://creativecommons.org/licenses/by-sa/4.0/deed.eo\">CC BY-SA 4.0</a>. " +
+    "Atribuo: Renato Corsetti, Noam Mohr, kaj la laborgrupo de la Bona Lingvo, labonalingvo.org. " +
+    "La listo estas adaptita por Bona vortaro, kiu montras nur tion, kion la laborgrupo jam kontrolis."
 
 /* The icon of the site: the star of the app's name */
 const val ICON = """<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%230f7a35' d='M12 1.5l3.1 7.1 7.7.7-5.8 5.1 1.7 7.6L12 18l-6.7 4 1.7-7.6-5.8-5.1 7.7-.7z'/%3E%3C/svg%3E">"""

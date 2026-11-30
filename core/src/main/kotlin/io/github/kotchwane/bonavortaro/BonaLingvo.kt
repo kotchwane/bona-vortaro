@@ -77,6 +77,17 @@ class BonaLingvoEntry(val word: String, val context: String, val simplifications
     }
 }
 
+/** What the list says of the words of an article's card, which neither
+ * Reta Vortaro's own remarks say: a line for each headword, or for each
+ * group of headwords whose advice is nearly the same ([several]: the card
+ * has more than one headword, each line then names its own) */
+class BonaLingvoRemark(val several: Boolean, val lines: List<Line>) {
+    /** [headwords] the line is about, the [entry] (only what is about the
+     * article), and [extras], the words to say for one headword only:
+     * "por „dezajno“ ankaŭ modelo" */
+    class Line(val headwords: List<String>, val entry: BonaLingvoEntry, val extras: List<Pair<String, List<String>>>)
+}
+
 /**
  * "Vortoj de la bona lingvo" (labonalingvo.org), by Renato Corsetti, Noam
  * Mohr and the working group of La Bona Lingvo: neologisms, and the
@@ -218,6 +229,70 @@ object BonaLingvo {
     fun proposedWord(entries: List<BonaLingvoEntry>, typed: String): String =
         entries.flatMap { it.preferred }.map { withoutBrackets(it.word) }
             .firstOrNull { Vikivortaro.key(it) == Vikivortaro.key(typed) } ?: typed
+
+    /**
+     * For the words of an article's cards ([words]: their section and
+     * title, "faraĉi, fuŝfari"), in the article [file], what the list says
+     * of them, by section; not for a card whose remarks of Reta Vortaro
+     * already do ([hasOwnRemark], about 1,750 words: "Laŭ BL…"). A headword
+     * as written: "Xyz" the name isn't the list's "xyz". The app and the
+     * website show it each in its own way. Disk access: not on the main
+     * thread.
+     */
+    fun remarks(
+        dictionary: Dictionary,
+        words: List<Pair<Int, String>>,
+        file: String?,
+        hasOwnRemark: (section: Int) -> Boolean,
+    ): Map<Int, BonaLingvoRemark> = words.mapNotNull { (section, title) ->
+        if (hasOwnRemark(section))
+            return@mapNotNull null
+        val headwords = title.split(",").map { it.trim() }.filter { it.isNotEmpty() }
+        val found = headwords.mapNotNull { headword ->
+            exactEntry(dictionary, headword)?.takeIf { it.word == headword }?.let { entry ->
+                /* Of a word that heads several articles, what is about this one */
+                val here = entry.simplifications.filter { it.article == null || it.article == file }
+                if (here.isEmpty()) null else headword to BonaLingvoEntry(entry.word, entry.context, here)
+            }
+        }
+        when {
+            found.isEmpty() -> null
+            headwords.size > 1 -> section to BonaLingvoRemark(true, merged(found))
+            else -> section to BonaLingvoRemark(false, listOf(BonaLingvoRemark.Line(listOf(found[0].first), found[0].second, emptyList())))
+        }
+    }.toMap()
+
+    /* The headwords of a card whose advice is nearly the same, as for the
+     * spellings of a word, on one line: their shared words to say once, then
+     * those of each one alone. "dizajno", "dezajno": "fasono, aspekto…; por
+     * „dezajno“ ankaŭ modelo". Only advice without contexts, which then says
+     * nothing more than the separate lines did; any other on its own line */
+    private fun merged(found: List<Pair<String, BonaLingvoEntry>>): List<BonaLingvoRemark.Line> {
+        val lines = mutableListOf<MutableList<Pair<String, BonaLingvoEntry>>>()
+        val plain = { entry: BonaLingvoEntry -> entry.context.isEmpty() && entry.preferred.all { it.context.isEmpty() } }
+        val words = { entry: BonaLingvoEntry -> entry.preferred.map { it.word } }
+        for (headword in found) {
+            val (_, entry) = headword
+            val line = if (!plain(entry)) null else lines.firstOrNull { line ->
+                val first = line[0].second
+                plain(first) && first.discouraged == entry.discouraged &&
+                    (words(first).toSet() intersect words(entry).toSet()).size * 2 >= (words(first) + words(entry)).toSet().size
+            }
+            if (line != null) line.add(headword) else lines.add(mutableListOf(headword))
+        }
+        return lines.map { line ->
+            if (line.size == 1)
+                return@map BonaLingvoRemark.Line(listOf(line[0].first), line[0].second, emptyList())
+            val shared = line.map { words(it.second).toSet() }.reduce { a, b -> a intersect b }
+            val first = line[0].second
+            val entry = BonaLingvoEntry(first.word, first.context, first.simplifications.filter {
+                it.discouraged != first.discouraged || it.word in shared
+            })
+            val extras = line.map { (headword, entry) -> headword to words(entry).filter { it !in shared } }
+                .filter { it.second.isNotEmpty() }
+            BonaLingvoRemark.Line(line.map { it.first }, entry, extras)
+        }
+    }
 
     /** The entry of a word, if the group advises against it. Disk access:
      * not on the main thread. */

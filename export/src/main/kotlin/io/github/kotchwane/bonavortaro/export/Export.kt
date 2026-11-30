@@ -109,6 +109,9 @@ private class Export(val assets: Assets, val folder: File, val kept: (String) ->
         },
     )
 
+    /* The Esperanto index, for the links of the list's words */
+    val esperantoIndex: Trie by lazy { assets.open("indices/index-eo.bin").use { Trie(it) } }
+
     fun key(article: Int, section: Int) = (article.toLong() shl 16) or section.toLong()
 
     fun run() {
@@ -129,8 +132,18 @@ private class Export(val assets: Assets, val folder: File, val kept: (String) ->
                 for (section in data.sections)
                     if (section.language != "eo" && section.language !in languageNames)
                         languageNames[section.language] = section.header.text.trim()
-                val notes = originNotes(assets, eo.map { it.index to plainTitle(it.value.header) }, file)
-                File(pages, "$file.html").writeText(articlePage(data, number, links, languageNames, kept, notes))
+                val titles = eo.map { it.index to plainTitle(it.value.header) }
+                val notes = originNotes(assets, titles, file)
+                /* A card whose remarks already say what the list says */
+                val advice = bonaLingvoNotes(dictionary, esperantoIndex, links, number, titles, file) { section ->
+                    data.sections[section].content.let { content ->
+                        content.spans.any { span ->
+                            span.type == Span.NOTE && content.text.substring(span.start, (span.start + span.length).coerceAtMost(content.text.length))
+                                .let { it.contains("bona lingvo", ignoreCase = true) || it.contains("BL:") }
+                        }
+                    }
+                }
+                File(pages, "$file.html").writeText(articlePage(data, number, links, languageNames, kept, notes, advice))
                 articleRows.add("$number, ${quote(file)}, ${quote(eo.firstOrNull()?.let { plainTitle(it.value.header) } ?: plainTitle(data.title))}, ${if ('/' in data.title.text) 1 else 0}")
                 for ((index, section) in eo) {
                     val preview = WordPreview(plainTitle(section.header), definitionOf(section.content))
