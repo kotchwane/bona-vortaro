@@ -45,6 +45,12 @@
   const KEY = 'bonavortaro-agordoj';
   let timer = null;
   let running = null;
+  /* The tab the reader chose, searched first while they type, as in the
+   * app; none at first: Esperanto, then their languages */
+  let chosenTab = new URLSearchParams(location.search).get('en');
+  /* The languages of the address, a link someone shared: kept until the
+   * reader changes theirs in the settings */
+  let pageLanguages = new URLSearchParams(location.search).get('l');
 
   /* ---- The settings ---- */
 
@@ -213,7 +219,7 @@
     /* As in the app, a language added to the search is shown in the
      * translations too, and leaves them with it */
     const translations = languageList('tradukoj', all, showTranslations);
-    const searched = languageList('serco', all, () => { if (!article || word.value.trim() !== '') search(); },
+    const searched = languageList('serco', all, () => { pageLanguages = null; if (!article || word.value.trim() !== '') search(); },
       code => { if (!settings.tradukoj.includes(code)) settings.tradukoj = settings.tradukoj.concat([code]); after(); },
       code => { settings.tradukoj = settings.tradukoj.filter(it => it !== code); after(); });
     function after() {
@@ -278,9 +284,16 @@
         showArticle(0);
       return;
     }
-    const parameters = new URLSearchParams({ q: typed, l: settings.serco.join(',') });
+    const parameters = searchParameters(typed);
     goTo(new URL(typed ? '?' + parameters : '', searchPage));
     showResults(typed);
+  }
+
+  function searchParameters(typed) {
+    const parameters = new URLSearchParams({ q: typed, l: pageLanguages ?? settings.serco.join(',') });
+    if (chosenTab)
+      parameters.set('en', chosenTab);
+    return parameters;
   }
 
   function showArticle(scroll) {
@@ -302,7 +315,8 @@
     running = new AbortController();
     main.setAttribute('aria-busy', 'true');
     main.classList.add('sxargas');
-    const parameters = new URLSearchParams({ q: typed, l: settings.serco.join(','), parto: '1' });
+    const parameters = searchParameters(typed);
+    parameters.set('parto', '1');
     const asked = new URL('?' + parameters, searchPage);
     fetch(asked, { signal: running.signal })
       .then(answer => answer.ok ? answer.text() : Promise.reject(new Error(String(answer.status))))
@@ -330,6 +344,8 @@
   window.addEventListener('popstate', event => {
     pushed = false;
     const query = new URLSearchParams(location.search).get('q') ?? '';
+    chosenTab = new URLSearchParams(location.search).get('en');
+    pageLanguages = new URLSearchParams(location.search).get('l') ?? pageLanguages;
     if (article && query === '' && location.pathname === new URL(article.address).pathname) {
       word.value = '';
       showClear();
@@ -353,8 +369,13 @@
   });
   /* The form, sent with Enter, in the languages of the settings too */
   const languagesField = element('input', { type: 'hidden', name: 'l' });
-  form.append(languagesField);
-  form.addEventListener('submit', () => { languagesField.value = settings.serco.join(','); });
+  const tabField = element('input', { type: 'hidden', name: 'en' });
+  form.append(languagesField, tabField);
+  form.addEventListener('submit', () => {
+    languagesField.value = pageLanguages ?? settings.serco.join(',');
+    tabField.value = chosenTab || '';
+    tabField.disabled = !chosenTab;
+  });
   if (gear) {
     gear.hidden = false;
     gear.addEventListener('click', openSettings);
@@ -363,7 +384,19 @@
   const showPlus = () => main.querySelectorAll('.langeto-plus').forEach(plus => { plus.hidden = false; });
   new MutationObserver(showPlus).observe(main, { childList: true });
   showPlus();
-  main.addEventListener('click', event => { if (event.target.closest('.langeto-plus')) openSettings(); });
+  main.addEventListener('click', event => {
+    if (event.target.closest('.langeto-plus')) {
+      openSettings();
+      return;
+    }
+    /* A tab: its language first from now on, without loading the page */
+    const tab = event.target.closest('.langetoj a');
+    if (tab && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
+      event.preventDefault();
+      chosenTab = new URL(tab.href).searchParams.get('en');
+      search();
+    }
+  });
 
   /* The search page, sent by the form or opened from a link: in the
    * languages of the settings, if the reader chose them */

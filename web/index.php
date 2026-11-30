@@ -50,8 +50,12 @@ $miaj = lingvoj_de((string)($_GET['l'] ?? ''), $lingvoj)
     ?: (isset($lingvoj['en']) ? ['en'] : []);
 /* Only the results, for the search as one types (serco.js) */
 $parto = isset($_GET['parto']);
-/* A language asked for: no other is tried */
+/* The tab the reader chose: its language is searched first, then the
+ * others, as in the app (its searchOrder) */
 $nur = isset($_GET['en'], $lingvoj[$_GET['en']]) ? (string)$_GET['en'] : null;
+/* A tab chosen is one of the tabs, even out of the reader's languages */
+if ($nur !== null && $nur !== 'eo' && !in_array($nur, $miaj, true))
+    $miaj[] = $nur;
 
 function h(string $teksto): string
 {
@@ -170,7 +174,10 @@ if ($serco !== '') {
             PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
             PDO::ATTR_EMULATE_PREPARES => false,
         ]);
-        foreach ($nur !== null ? [$nur] : ['eo', ...$miaj] as $lingvo) {
+        $ordo = ['eo', ...$miaj];
+        if ($nur !== null)
+            $ordo = [$nur, ...array_values(array_diff($ordo, [$nur]))];
+        foreach ($ordo as $lingvo) {
             $provitaj[] = $lingvo;
             $rezultoj = sercxi($db, $lingvo, serco_en($serco, $lingvo));
             if ($rezultoj) {
@@ -193,8 +200,9 @@ function ligilo(string $serco, array $miaj, ?string $en): string
 }
 if ($parto)
     header('Content-Type: text/html; charset=utf-8');
-/* The tab that is shown as chosen: the language the results are in */
-$langeto = $trovita ?? 'eo';
+/* The tab that is shown as chosen: the language the results are in; the
+ * one the reader chose, even if it has none; else Esperanto */
+$langeto = $trovita ?? $nur ?? 'eo';
 ?>
 <?php if (!$parto): ?>
 <!doctype html>
