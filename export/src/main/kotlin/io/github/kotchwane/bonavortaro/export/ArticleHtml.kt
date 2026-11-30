@@ -263,7 +263,9 @@ private fun officialBadge(data: TextData): String {
     val marks = officialMarks(data).map { data.text.substring(it.start, it.start + it.length).trim() }.distinct()
     val oldest = marks.minByOrNull { if (it == "*") 0 else it.toInt() } ?: return ""
     val label = if (oldest == "*") "Fundamento" else "${oldest}a Oficiala Aldono"
-    return " <span class=\"oficiala\" title=\"Oficiala vorto: ${escapeHtml(label)}\">${escapeHtml(label)}</span>"
+    /* As in the app, it tells what it means: the page about officiality */
+    val level = if (oldest == "*") 0 else oldest.toInt()
+    return " <a class=\"oficiala\" href=\"../pri/oficialeco.html#aldono-$level\" title=\"Oficiala vorto: ${escapeHtml(label)}\">${escapeHtml(label)}</a>"
 }
 
 /** The labels a word's text starts with, its field and its kind
@@ -427,6 +429,9 @@ private fun translationBox(
     append("</div>")
 }
 
+/* The words of a long article listed at its top before "+ N" */
+private const val SHOWN_WORDS = 12
+
 /** The page of an article, as the app's cards: its title, a card for each
  * word with its translations, then all the translations by language */
 fun articlePage(
@@ -443,6 +448,8 @@ fun articlePage(
     /** The dictionary, for what the Wiktionaries add to the translations;
      * none without it */
     dictionary: Dictionary? = null,
+    /** The roots before and after it, to read on from one to the next */
+    neighbours: Pair<Neighbour?, Neighbour?> = null to null,
 ): String {
     val words = data.sections.withIndex().filter { it.value.language == "eo" }
     val found = translationsByWord(data, number)
@@ -462,9 +469,13 @@ fun articlePage(
         /* The words of a long article, to go to one: the cards are many */
         val cards = words.filter { it.value.content.text.isNotBlank() }
         if (cards.size >= 4) {
-            append("<details class=\"vortlisto\"><summary>${cards.size} vortoj en ĉi tiu artikolo</summary><nav aria-label=\"Vortoj de la artikolo\">")
-            append(cards.joinToString(" ") { "<a href=\"#s${it.index}\">${escapeHtml(plainTitle(it.value.header))}</a>" })
-            append("</nav></details>\n")
+            /* Shown at once, to go to a word in one tap; past the first
+             * ones, the script folds the others behind "+ N" */
+            append("<nav class=\"vortlisto\" aria-label=\"Vortoj de la artikolo\">")
+            append(cards.withIndex().joinToString(" ") { (at, card) ->
+                "<a href=\"#s${card.index}\"${if (at >= SHOWN_WORDS) " class=\"pli\"" else ""}>${escapeHtml(plainTitle(card.value.header))}</a>"
+            })
+            append("</nav>\n")
         }
         for ((index, section) in words) {
             /* A part of the article, "I.", "II.", without text of its own:
@@ -519,9 +530,39 @@ fun articlePage(
             append("</p>\n")
         }
         append("</article>\n")
+        append(neighboursHtml(neighbours))
         append(pageEnd())
     }
 }
+
+/** A root next to an article's, in the order of the dictionary: its page,
+ * its title ("hund/o") and the start of its definition */
+class Neighbour(val file: String, val root: String, val definition: String)
+
+/** The title of an article with the slash of its root, without its marks:
+ * "hund/o" */
+fun rootTitle(data: ArticleData): String = withoutMarks(data.title)
+
+/* As the app's NeighbourRoots: "Foliumi la vortaron", the previous root, a
+ * root at random (hazarda.php), the next root */
+private fun neighboursHtml(neighbours: Pair<Neighbour?, Neighbour?>): String = buildString {
+    append("<nav class=\"najbaroj\" aria-labelledby=\"najbaroj-titolo\"><p class=\"najbaroj-titolo\" id=\"najbaroj-titolo\">Foliumi la vortaron</p><div class=\"najbaroj-kartoj\">")
+    fun card(neighbour: Neighbour?, label: String, side: String) {
+        if (neighbour == null) {
+            append("<span class=\"najbaro malplena\"></span>")
+            return
+        }
+        append("<a class=\"najbaro $side\" href=\"${escapeHtml(neighbour.file)}.html\"><span class=\"najbaro-etikedo\">$label</span>")
+        append("<span class=\"najbaro-radiko\">${escapeHtml(neighbour.root)}</span><span class=\"najbaro-difino\">${escapeHtml(neighbour.definition)}</span></a>")
+    }
+    card(neighbours.first, "‹ antaŭa radiko", "antaua")
+    append("<a class=\"hazarda\" href=\"../hazarda.php\" title=\"Hazarda radiko\" aria-label=\"Hazarda radiko\">$DICE<span>hazarda radiko</span></a>")
+    card(neighbours.second, "sekva radiko ›", "sekva")
+    append("</div></nav>\n")
+}
+
+/** A die showing five, as the app's: a root at random */
+const val DICE = """<svg class="kubo" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="7.5" cy="7.5" r="1.9"/><circle cx="16.5" cy="7.5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="7.5" cy="16.5" r="1.9"/><circle cx="16.5" cy="16.5" r="1.9"/></svg>"""
 
 /** The version of the style and the script, in their addresses: a
  * browser that kept an older one fetches the new one (Export sets it) */
@@ -529,7 +570,11 @@ var VERSION = "0"
 
 /* Before the page is drawn: the reader's choices of what to show, kept in
  * the browser (serco.js), so that nothing appears then disappears */
-const val HEAD_SCRIPT = """<script>(function(){var c=document.documentElement.classList;c.add('js');try{var a=JSON.parse(localStorage.getItem('bonavortaro-agordoj')||'{}');if(a.deveno===false)c.add('sen-deveno');if(a.fontoj===false)c.add('sen-fontoj')}catch(e){}})()</script>"""
+const val HEAD_SCRIPT = """<script>(function(){var r=document.documentElement,c=r.classList;c.add('js');try{var a=JSON.parse(localStorage.getItem('bonavortaro-agordoj')||'{}');if(a.deveno===false)c.add('sen-deveno');if(a.fontoj===false)c.add('sen-fontoj');if(a.etoso==='hela'||a.etoso==='malhela')r.setAttribute('data-etoso',a.etoso);if(a.grandeco&&a.grandeco!==5)r.style.fontSize=100*Math.pow(1.2,a.grandeco-5)+'%'}catch(e){}})()</script>"""
+
+/* The shortcut of the theme: a moon by day, a sun by night (stilo.css
+ * shows the one that fits); serco.js switches between them */
+const val THEME_BUTTON = """<button type="button" class="etoso-butono" aria-label="Ŝanĝi la etoson" title="Hela aŭ malhela etoso" hidden><svg class="luno" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.39 5.39 0 0 1-4.4 2.26 5.4 5.4 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/></svg><svg class="suno" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM2 13h2a1 1 0 0 0 0-2H2a1 1 0 0 0 0 2zm18 0h2a1 1 0 0 0 0-2h-2a1 1 0 0 0 0 2zM11 2v2a1 1 0 0 0 2 0V2a1 1 0 0 0-2 0zm0 18v2a1 1 0 0 0 2 0v-2a1 1 0 0 0-2 0zM5.99 4.58a1 1 0 0 0-1.41 1.41l1.06 1.06a1 1 0 0 0 1.41-1.41L5.99 4.58zm12.37 12.37a1 1 0 0 0-1.41 1.41l1.06 1.06a1 1 0 0 0 1.41-1.41l-1.06-1.06zm1.06-10.96a1 1 0 0 0-1.41-1.41l-1.06 1.06a1 1 0 0 0 1.41 1.41l1.06-1.06zM7.05 18.36a1 1 0 0 0-1.41-1.41l-1.06 1.06a1 1 0 0 0 1.41 1.41l1.06-1.06z"/></svg></button>"""
 
 /* The button of the settings, a gear as in the app; serco.js opens them */
 const val SETTINGS_BUTTON = """<button type="button" class="agordoj-butono" aria-label="Agordoj" title="Agordoj" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.14 12.94c.04-.3.06-.61.06-.94s-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.48.48 0 0 0-.59.22L2.74 8.87a.47.47 0 0 0 .12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.47.47 0 0 0-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg></button>"""
@@ -557,7 +602,7 @@ $HEAD_SCRIPT
 <body>
 <p class="marko"><a class="nomo" href="${root}">Bona vortaro<span class="stelo" aria-hidden="true">★</span></a><a class="lau" href="https://reta-vortaro.de/">laŭ Reta Vortaro</a></p>
 <header class="supro">
-<div class="serco-linio"><form class="serco" id="serco" action="${root}" method="get" role="search">$MAGNIFIER<input type="search" name="q" value="$query" placeholder="Serĉi vorton…" aria-label="Serĉi vorton" autocomplete="off" spellcheck="false"><button type="button" class="vakigi" aria-label="Vakigi" hidden>×</button></form>$SETTINGS_BUTTON</div>
+<div class="serco-linio"><form class="serco" id="serco" action="${root}" method="get" role="search">$MAGNIFIER<input type="search" name="q" value="$query" placeholder="Serĉi vorton…" aria-label="Serĉi vorton" autocomplete="off" spellcheck="false"><button type="button" class="vakigi" aria-label="Vakigi" hidden>×</button></form>$THEME_BUTTON$SETTINGS_BUTTON</div>
 </header>
 <main>
 """
@@ -567,6 +612,7 @@ fun pageEnd(root: String = "../"): String = "</main>\n${footer(root)}</body>\n</
 /** The foot of every page: what the site is, and where its parts come
  * from. index.php has the same. */
 fun footer(root: String): String = """<footer class="piedo">
+<p class="pri-ligiloj"><a href="${root}pri/apo.html">Pri Bona vortaro</a> · <a href="${root}pri/gvidilo.html">Kiel uzi la apon</a> · <a href="${root}pri/nomo.html">Kial „Bona vortaro“?</a> · <a href="${root}pri/kontribui.html">Plibonigi la vortaron</a> · <a href="${root}pri/oficialeco.html">Oficialeco de la vortoj</a></p>
 <p><a href="$root">Bona vortaro</a> estas la retejo de la samnoma Android-apo, kun la artikoloj de <a href="https://reta-vortaro.de/">Reta Vortaro</a> (GPL 2). La devenoj de la vortoj: <a href="https://archive.org/details/EsperantoEtymologicalDictionary">Rajki</a> (CC0) kaj <a href="https://eo.wiktionary.org/">Vikivortaro</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.eo">CC BY-SA 4.0</a>). $BONA_LINGVO_CREDIT <a href="https://github.com/kotchwane/bona-vortaro">Fontkodo kaj la apo</a>.</p>
 </footer>
 """

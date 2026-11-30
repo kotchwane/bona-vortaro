@@ -129,6 +129,13 @@ private class Export(val assets: Assets, val folder: File, val kept: (String) ->
             /* Kept until all are read: one INSERT can't wait for another */
             val articleRows = ArrayList<String>()
             val sectionRows = ArrayList<String>()
+            /* Each root's title and the start of its definition, for the
+             * neighbours of each page */
+            val summaries = (0 until count).map { number ->
+                val data = ArticleFiles.article(assets, number)
+                Neighbour(links.file(number) ?: "", rootTitle(data),
+                    data.sections.firstOrNull { it.language == "eo" && it.content.text.isNotBlank() }?.let { definitionOf(it.content) }.orEmpty())
+            }
             for (number in 0 until count) {
                 val data = ArticleFiles.article(assets, number)
                 val file = links.file(number) ?: error("No file for the article $number")
@@ -148,7 +155,8 @@ private class Export(val assets: Assets, val folder: File, val kept: (String) ->
                         }
                     }
                 }
-                File(pages, "$file.html").writeText(articlePage(data, number, links, languageNames, kept, notes, advice, dictionary))
+                File(pages, "$file.html").writeText(articlePage(data, number, links, languageNames, kept, notes, advice, dictionary,
+                    summaries.getOrNull(number - 1) to summaries.getOrNull(number + 1)))
                 articleRows.add("$number, ${quote(file)}, ${quote(eo.firstOrNull()?.let { plainTitle(it.value.header) } ?: plainTitle(data.title))}, ${if ('/' in data.title.text) 1 else 0}")
                 for ((index, section) in eo) {
                     val preview = WordPreview(plainTitle(section.header), definitionOf(section.content))
@@ -229,6 +237,8 @@ private class Export(val assets: Assets, val folder: File, val kept: (String) ->
                 .use { inserts -> proposalRows().forEach(inserts::add) }
         }
         writeLanguages()
+        /* The pages "Pri", from the app's texts */
+        InfoPages(AppStrings(File("app/src/main/res/values/strings.xml")), assets, links).write(folder)
         copyIcons()
         copyWeb()
         println("Written in $folder")

@@ -70,6 +70,11 @@
       tradukoj: Array.isArray(kept.tradukoj) ? kept.tradukoj : browserLanguages(),
       langeto: typeof kept.langeto === 'string' ? kept.langeto : null,
       deveno: kept.deveno !== false,
+      historio: kept.historio !== false,
+      /* The app's Etoso: "sistemo", "hela" or "malhela"; and the text
+       * size, 2 to 9, as the app's (5: 100 %, each step 1.2 times) */
+      etoso: ['hela', 'malhela'].includes(kept.etoso) ? kept.etoso : 'sistemo',
+      grandeco: Number.isInteger(kept.grandeco) && kept.grandeco >= 2 && kept.grandeco <= 9 ? kept.grandeco : 5,
       fontoj: kept.fontoj !== false,
       kept: Object.keys(kept).length > 0,
     };
@@ -91,10 +96,22 @@
     settings.kept = true;
   }
 
+  /* The text size in percent, as the app's textScale */
+  const scale = size => Math.round(100 * Math.pow(1.2, size - 5));
+
+  /* Whether the page is dark now: by the reader's choice, else the system's */
+  const dark = () => settings.etoso === 'malhela' ||
+    (settings.etoso === 'sistemo' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+
   /* What the settings change in the page itself */
   function applySettings() {
     root.classList.toggle('sen-deveno', !settings.deveno);
     root.classList.toggle('sen-fontoj', !settings.fontoj);
+    if (settings.etoso === 'sistemo')
+      root.removeAttribute('data-etoso');
+    else
+      root.setAttribute('data-etoso', settings.etoso);
+    root.style.fontSize = settings.grandeco === 5 ? '' : `${scale(settings.grandeco)}%`;
     showTranslations();
   }
 
@@ -210,15 +227,49 @@
     return { elements: [list, add], draw };
   }
 
-  function checkbox(key, label) {
+  function checkbox(key, label, changed = () => {}) {
     const box = element('input', { type: 'checkbox' });
     box.checked = settings[key];
     box.addEventListener('change', () => {
       settings[key] = box.checked;
       saveSettings();
       applySettings();
+      changed();
     });
     return element('label', { class: 'elekto' }, box, ' ', label);
+  }
+
+  /* Laŭ la sistemo, Hela, Malhela, as the app's */
+  function themeChoice() {
+    const choices = element('div', { class: 'elektoj', role: 'radiogroup', 'aria-label': 'Etoso' });
+    for (const [value, label] of [['sistemo', 'Laŭ la sistemo'], ['hela', 'Hela'], ['malhela', 'Malhela']]) {
+      const input = element('input', { type: 'radio', name: 'etoso', value });
+      input.checked = settings.etoso === value;
+      input.addEventListener('change', () => {
+        settings.etoso = value;
+        saveSettings();
+        applySettings();
+      });
+      choices.append(element('label', { class: 'elekto' }, input, ' ', label));
+    }
+    return choices;
+  }
+
+  /* The text of the articles and of the lists of words, as the app's */
+  function textSize() {
+    const value = element('span', {});
+    const input = element('input', { type: 'range', min: '2', max: '9', step: '1', 'aria-label': 'Grandeco de la teksto' });
+    input.value = String(settings.grandeco);
+    const show = () => { value.textContent = settings.grandeco === 5 ? `Defaŭlta (${scale(5)} %)` : `${scale(settings.grandeco)} %`; };
+    input.addEventListener('input', () => {
+      settings.grandeco = Number(input.value);
+      saveSettings();
+      applySettings();
+      show();
+    });
+    show();
+    return element('div', {}, element('div', { class: 'grandeco' }, input, value),
+      element('p', { class: 'ekzemplo' }, 'Ekzemplo: Eĥoŝanĝo ĉiuĵaŭde.'));
   }
 
   let dialog = null;
@@ -249,6 +300,22 @@
         element('section', {},
           checkbox('deveno', 'Montri la devenon de la vortoj'),
           checkbox('fontoj', 'Montri la fontojn de la ekzemploj')),
+        element('section', {},
+          element('h3', {}, 'Etoso'),
+          themeChoice(),
+          element('h3', {}, 'Grandeco de la teksto'),
+          textSize()),
+        element('section', {},
+          element('h3', {}, 'Historio'),
+          checkbox('historio', 'Konservi la historion', () => { if (!settings.historio) clearHistory(); showHistory(); }),
+          element('p', { class: 'klarigo' }, 'La vortoj, kiujn vi malfermas el la serĉo, aperas sub „Lastaj serĉoj“. Malŝalti ĝin ankaŭ forviŝas ĝin.')),
+        element('section', {},
+          element('h3', {}, 'Pri'),
+          element('ul', { class: 'pri-listo' }, ...[
+            ['pri/apo.html', 'Pri Bona vortaro'], ['pri/gvidilo.html', 'Kiel uzi la apon'],
+            ['pri/nomo.html', 'Kial „Bona vortaro“?'], ['pri/kontribui.html', 'Plibonigi la vortaron'],
+            ['pri/oficialeco.html', 'Oficialeco de la vortoj'],
+          ].map(([page, label]) => element('li', {}, element('a', { href: new URL(page, searchPage).href }, label))))),
         element('p', { class: 'klarigo' }, 'La agordoj restas nur en ĉi tiu retumilo.'),
         element('button', { class: 'fermi', value: 'fermi' }, 'Fermi')));
     document.body.append(dialog);
@@ -256,6 +323,80 @@
     dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
     dialog.showModal();
     dialog.querySelector('h2').focus();
+  }
+
+  /* ---- The history: the words opened from the search, as the app's ---- */
+
+  const HISTORY = 'bonavortaro-historio';
+  const HISTORY_KEPT = 50;
+
+  function readHistory() {
+    try { return JSON.parse(localStorage.getItem(HISTORY) || '[]') || []; } catch (e) { return []; }
+  }
+
+  function saveHistory(history) {
+    try { localStorage.setItem(HISTORY, JSON.stringify(history.slice(0, HISTORY_KEPT))); } catch (e) { /* not kept */ }
+  }
+
+  function clearHistory() {
+    try { localStorage.removeItem(HISTORY); } catch (e) { /* nothing kept */ }
+  }
+
+  /* A result opened: kept first, once, with what its row said */
+  main.addEventListener('click', event => {
+    const link = event.target.closest('.rezultoj a');
+    if (!link || link.closest('.historio') || !settings.historio)
+      return;
+    const row = link.closest('li');
+    const address = new URL(link.href);
+    const entry = {
+      ligilo: address.pathname.slice(searchPage.pathname.length) + address.hash,
+      linio: row.querySelector('.linio')?.innerText.trim() ?? link.innerText.trim(),
+      difino: row.querySelector('.difino')?.innerText.trim() ?? '',
+    };
+    saveHistory([entry, ...readHistory().filter(it => it.ligilo !== entry.ligilo || it.linio !== entry.linio)]);
+  });
+
+  /* Under "Lastaj serĉoj", on the search page while nothing is typed */
+  function showHistory() {
+    main.querySelector('.historio')?.remove();
+    if (article || word.value.trim() !== '' || !main.querySelector('.hejmo'))
+      return;
+    const history = settings.historio ? readHistory() : [];
+    const section = element('section', { class: 'historio', 'aria-labelledby': 'historio-titolo' },
+      element('h2', { id: 'historio-titolo' }, 'Lastaj serĉoj'));
+    if (!settings.historio)
+      section.append(element('p', { class: 'konsilo' }, 'La historio estas malŝaltita en la agordoj.'));
+    else if (history.length === 0)
+      section.append(element('p', { class: 'konsilo' }, 'Ĉi tie aperos la vortoj, kiujn vi serĉos.'));
+    else {
+      const list = element('ul', { class: 'rezultoj' });
+      for (const entry of history) {
+        const remove = element('button', { type: 'button', class: 'forigi', 'aria-label': `Forigi el la historio: ${entry.linio}`, title: 'Forigi el la historio' }, '×');
+        remove.addEventListener('click', () => {
+          saveHistory(readHistory().filter(it => it.ligilo !== entry.ligilo || it.linio !== entry.linio));
+          showHistory();
+          main.querySelector('.historio .forigi, .historio h2')?.focus();
+        });
+        list.append(element('li', {},
+          element('a', { href: new URL(entry.ligilo, searchPage).href },
+            element('span', { class: 'linio' }, entry.linio),
+            ...(entry.difino ? [element('span', { class: 'difino' }, entry.difino)] : [])),
+          remove));
+      }
+      const clear = element('button', { type: 'button', class: 'forvisxi' }, 'Forviŝi la historion');
+      clear.addEventListener('click', () => {
+        if (confirm('Ĉu forviŝi la tutan historion?')) {
+          clearHistory();
+          showHistory();
+        }
+      });
+      section.append(list, clear);
+    }
+    /* After the random root, as in the app */
+    const home = main.querySelector('.hejmo');
+    const random = home.querySelector('.hazarda-radiko');
+    if (random) random.after(section); else home.prepend(section);
   }
 
   /* ---- The search ---- */
@@ -313,6 +454,7 @@
     document.title = article.title;
     status.textContent = '';
     applySettings();
+    foldWordList();
     window.scrollTo(0, scroll);
   }
 
@@ -334,6 +476,7 @@
         /* Links written for the search page, followed from an article */
         for (const link of main.querySelectorAll('a[href]'))
           link.href = new URL(link.getAttribute('href'), asked).href;
+        showHistory();
         const found = main.querySelectorAll('.rezultoj li').length;
         status.textContent = typed === '' ? '' : found === 0 ? 'Neniu rezulto' : found === 1 ? 'Unu rezulto' : `${found} rezultoj`;
       })
@@ -389,6 +532,16 @@
     gear.hidden = false;
     gear.addEventListener('click', openSettings);
   }
+  /* The shortcut of the theme: to the other one, kept as the Etoso */
+  const themeButton = document.querySelector('.etoso-butono');
+  if (themeButton) {
+    themeButton.hidden = false;
+    themeButton.addEventListener('click', () => {
+      settings.etoso = dark() ? 'hela' : 'malhela';
+      saveSettings();
+      applySettings();
+    });
+  }
   /* The tab "+", as in the app: in the results, replaced at each search */
   const showPlus = () => main.querySelectorAll('.langeto-plus').forEach(plus => { plus.hidden = false; });
   new MutationObserver(showPlus).observe(main, { childList: true });
@@ -418,6 +571,23 @@
     history.replaceState(null, '', new URL('?' + searchParameters(typedAtLoad), searchPage));
     showResults(typedAtLoad);
   }
+  /* The words of a long article past the first ones, behind "+ N" */
+  function foldWordList() {
+    for (const list of main.querySelectorAll('.vortlisto')) {
+      const more = list.querySelectorAll('.pli');
+      if (more.length === 0 || list.querySelector('button'))
+        continue;
+      list.classList.add('faldita');
+      const unfold = element('button', { type: 'button', 'aria-expanded': 'false' }, `+ ${more.length}`);
+      unfold.addEventListener('click', () => {
+        list.classList.remove('faldita');
+        unfold.remove();
+      });
+      list.append(unfold);
+    }
+  }
+  foldWordList();
+
   /* The height of the bar, under which the tabs stay and the words opened
    * stop */
   const bar = document.querySelector('.supro');
@@ -425,4 +595,5 @@
     new ResizeObserver(() => root.style.setProperty('--supro-alteco', bar.offsetHeight + 'px')).observe(bar);
   showClear();
   applySettings();
+  showHistory();
 })();

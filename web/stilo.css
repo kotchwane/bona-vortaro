@@ -80,9 +80,11 @@
   --akcento-fono: #f2dccd;
   color-scheme: light dark;
 }
-/* "stelnokto": from the deep navy of the sky to a deep teal */
+/* "stelnokto": from the deep navy of the sky to a deep teal; by the
+ * system's setting, unless the reader chose one in the settings (Etoso:
+ * data-etoso on the page) */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-etoso="hela"]) {
     --fono: #0c1834;
     --fono-supre: #0a1330;
     --fono-sube: #0d2b33;
@@ -100,8 +102,30 @@
     --stelo: #47c26b;
     --ligilo-fono: #1e4a35;
     --akcento-fono: #4a3524;
+    color-scheme: dark;
   }
 }
+:root[data-etoso="malhela"] {
+  --fono: #0c1834;
+  --fono-supre: #0a1330;
+  --fono-sube: #0d2b33;
+  --karto: #101e3e;
+  --kampo: rgba(255, 255, 255, 0.10);
+  --teksto: #ede6d6;
+  --kapvorto: #f1e8d2;
+  --pala: #afbbc8;
+  --ligilo: #8fd19e;
+  --sur-ligilo: #0a1330;
+  --akcento: #e2b07a;
+  --linio: #2c3a5c;
+  --strio: #6f7d95;
+  --peceto: #1d2a4a;
+  --stelo: #47c26b;
+  --ligilo-fono: #1e4a35;
+  --akcento-fono: #4a3524;
+  color-scheme: dark;
+}
+:root[data-etoso="hela"] { color-scheme: light; }
 
 * { box-sizing: border-box; }
 html { background: var(--fono-supre); }
@@ -110,7 +134,8 @@ body {
   min-height: 100vh;
   background: linear-gradient(180deg, var(--fono-supre) 0%, var(--fono) 45%, var(--fono-sube) 100%) fixed;
   color: var(--teksto);
-  font: 18px/1.6 "Noto Serif", Georgia, "Times New Roman", serif;
+  /* The text size of the settings scales the page's (its root's) */
+  font: 1.125rem/1.6 "Noto Serif", Georgia, "Times New Roman", serif;
 }
 a { color: var(--ligilo); text-underline-offset: 0.15em; }
 main { max-width: 720px; margin: 0 auto; padding: 8px 16px 48px; }
@@ -244,6 +269,7 @@ main { max-width: 720px; margin: 0 auto; padding: 8px 16px 48px; }
 .vorto-kapo h2 { margin: 0; color: var(--kapvorto); font-size: 1.6rem; line-height: 1.25; }
 .vorto-kapo .alineo, .vorto-kapo br { display: none; }
 .oficiala {
+  text-decoration: none;
   padding: 1px 9px;
   border-radius: 8px;
   background: var(--ligilo);
@@ -276,6 +302,7 @@ main { max-width: 720px; margin: 0 auto; padding: 8px 16px 48px; }
   border-radius: 999px;
   background: var(--ligilo-fono);
   color: var(--ligilo);
+  margin-right: 0.3em;
   font-size: 0.85em;
   font-weight: 600;
   line-height: 1.5;
@@ -328,7 +355,7 @@ i .mis, .ekz .mis { font-style: normal; }
 .fonto-artikolo { color: var(--pala); font-size: 0.85rem; font-style: italic; }
 
 @media (max-width: 480px) {
-  body { font-size: 17px; }
+  body { font-size: 1.0625rem; }
   .nomo { font-size: 1.5rem; }
   .lau { font-size: 0.8rem; }
   .vorto { padding: 12px 12px 14px 18px; }
@@ -410,11 +437,12 @@ main.sxargas { opacity: 0.5; }
 .provu a { font-weight: 600; }
 .konsilo { color: var(--pala); font-size: 0.95rem; }
 
-/* The words of a long article */
-.vortlisto { margin: 0 2px 16px; }
-.vortlisto summary { color: var(--ligilo); cursor: pointer; min-height: 32px; }
-.vortlisto nav { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-.vortlisto nav a { padding: 2px 10px; border: 1px solid var(--linio); border-radius: 999px; background: var(--karto); text-decoration: none; }
+/* The words of a long article, to go to one */
+.vortlisto { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 2px 16px; }
+.vortlisto a { padding: 2px 10px; border: 1px solid var(--linio); border-radius: 999px; background: var(--karto); text-decoration: none; font-size: 0.95rem; }
+.vortlisto a:hover { border-color: var(--ligilo); }
+.vortlisto.faldita .pli { display: none; }
+.vortlisto button { padding: 2px 10px; border: 0; border-radius: 999px; background: none; color: var(--ligilo); font: inherit; font-size: 0.95rem; cursor: pointer; }
 
 /* The foot of the pages */
 .piedo { max-width: 720px; margin: 0 auto; padding: 16px 16px 32px; border-top: 1px solid var(--linio); color: var(--pala); font-size: 0.85rem; font-style: italic; }
@@ -450,3 +478,67 @@ main.sxargas { opacity: 0.5; }
 .propono { font-size: 1.1rem; }
 .propono a { font-weight: 700; }
 .ne-en-vortaro { color: var(--pala); font-size: 1.1rem; }
+
+/* The history, on the search page while nothing is typed */
+.historio h2 { margin: 16px 0 4px; color: var(--ligilo); font-size: 0.85rem; letter-spacing: 0.08em; text-transform: uppercase; }
+.historio .rezultoj li { display: flex; align-items: center; }
+.historio .rezultoj a { flex: 1; min-width: 0; }
+.historio .forigi { flex: none; width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; color: var(--pala); font-size: 1.4rem; cursor: pointer; }
+.historio .forigi:hover { background: var(--peceto); }
+.forvisxi { margin: 8px 0 16px; padding: 6px 0; border: 0; background: none; color: var(--ligilo); font: inherit; font-size: 0.95rem; cursor: pointer; }
+
+/* The shortcut of the theme, a moon or a sun, beside the gear */
+.etoso-butono { flex: none; width: 44px; height: 44px; padding: 10px; border: 0; border-radius: 50%; background: none; cursor: pointer; }
+.etoso-butono svg { width: 24px; height: 24px; fill: var(--pala); }
+.etoso-butono:hover { background: var(--peceto); }
+.etoso-butono[hidden] { display: none; }
+.agordoj .elektoj { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.agordoj .grandeco { display: flex; align-items: center; gap: 12px; }
+.agordoj .grandeco input { flex: 1; accent-color: var(--ligilo); }
+.agordoj .ekzemplo { margin: 4px 0 0; color: var(--pala); }
+.etoso-butono .suno { display: none; }
+:root[data-etoso="malhela"] .etoso-butono .suno { display: inline; }
+:root[data-etoso="malhela"] .etoso-butono .luno { display: none; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-etoso="hela"]) .etoso-butono .suno { display: inline; }
+  :root:not([data-etoso="hela"]) .etoso-butono .luno { display: none; }
+}
+
+/* "Foliumi la vortaron": the roots before and after, and one at random,
+ * as at the end of the app's articles */
+.najbaroj { max-width: 720px; margin: 8px auto 24px; padding: 0 16px; }
+.najbaroj-titolo { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; color: var(--pala); font-size: 0.9rem; font-style: italic; }
+.najbaroj-titolo::before, .najbaroj-titolo::after { content: ""; flex: 1; border-top: 1px solid var(--linio); }
+.najbaroj-kartoj { display: flex; gap: 8px; align-items: stretch; }
+.najbaro { flex: 1; min-width: 0; display: flex; flex-direction: column; padding: 10px 12px; border: 1px solid var(--linio); border-radius: 12px; background: var(--karto); color: inherit; text-decoration: none; }
+.najbaro.sekva { text-align: right; }
+.najbaro.malplena { visibility: hidden; }
+.najbaro:hover, .hazarda:hover { border-color: var(--ligilo); }
+.najbaro-etikedo { color: var(--pala); font-size: 0.8rem; }
+.najbaro-radiko { overflow: hidden; color: var(--kapvorto); font-weight: 700; white-space: nowrap; text-overflow: ellipsis; }
+.najbaro-difino { display: -webkit-box; overflow: hidden; color: var(--pala); font-size: 0.85rem; font-style: italic; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.hazarda { flex: none; width: 84px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 8px; border: 1px solid var(--linio); border-radius: 12px; background: var(--karto); color: var(--kapvorto); text-decoration: none; font-size: 0.75rem; text-align: center; }
+.kubo { width: 30px; height: 30px; fill: currentColor; }
+/* On the search page, before anything is typed: a root to discover */
+.hazarda-radiko { display: flex; align-items: center; gap: 16px; margin: 12px 0; padding: 14px 16px; border: 1px solid var(--linio); border-radius: 12px; background: var(--karto); color: inherit; text-decoration: none; }
+.hazarda-radiko:hover { border-color: var(--ligilo); }
+.hazarda-radiko .kubo { flex: none; color: var(--kapvorto); }
+.hazarda-radiko b { display: block; color: var(--kapvorto); }
+.hazarda-radiko span { color: var(--pala); font-size: 0.9rem; font-style: italic; }
+
+/* The pages "Pri" */
+.pagxo { max-width: 680px; }
+.pagxo h1 { color: var(--kapvorto); font-size: 1.8rem; margin: 8px 0 12px; }
+.pagxo h2 { color: var(--kapvorto); font-size: 1.25rem; margin: 24px 0 6px; }
+.pagxo h3 { color: var(--kapvorto); font-size: 1.1rem; margin: 18px 0 4px; }
+.pagxo .jaro { color: var(--pala); font-weight: 400; }
+.pagxo .ligiloj { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.citajxo { margin: 16px 0; padding: 0 0 0 16px; border-left: 3px solid var(--ligilo); }
+.citajxo p { margin: 0; color: var(--kapvorto); font-size: 1.2rem; font-style: italic; }
+.citajxo footer { color: var(--pala); font-size: 0.95rem; }
+.aldono details { margin: 4px 0 8px; }
+.aldono summary { color: var(--ligilo); cursor: pointer; }
+.oficiala-listo { columns: 2 14em; margin: 8px 0; padding-left: 1.2em; font-size: 0.95rem; }
+.pri-ligiloj { font-style: normal; }
+.pri-listo { margin: 0; padding-left: 1.2em; }
+.pri-listo li { margin: 4px 0; }
