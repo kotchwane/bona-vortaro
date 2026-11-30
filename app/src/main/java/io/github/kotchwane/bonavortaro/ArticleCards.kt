@@ -1132,42 +1132,30 @@ fun vikiWordsOf(
     entry: WordEntry,
     vikiSearch: VikiSearch?,
     languages: List<VikiLanguage>,
-): Map<String, List<String>> {
-    /* Not a form Reta Vortaro has under several entries, whose sense
-     * Wiktionary doesn't tell: "korveto", the ship and the bird */
-    val forms = entry.title.toString().split(',').map { it.trim() }.filter { it.isNotEmpty() }
-        .filterNot { Vikivortaro.ambiguous(context.dictionary, it) }
-    return languages.associate { language ->
-        /* Its examples' too: "bonjour!" for "saluton!" */
-        val revo = entry.translations.filter { it.language == language.code }
+): Map<String, List<String>> =
+    /* Its examples' too: "bonjour!" for "saluton!" */
+    Vikivortaro.addedWords(context.dictionary, entry.title.toString(), { code ->
+        entry.translations.filter { it.language == code }
             .joinToString(", ") { (listOf(it.text) + it.examples.map { e -> e.text }).joinToString(", ") }
-        val words = forms.flatMap { Vikivortaro.foreignFor(context.dictionary, language, it, revo) }
-        val searched = vikiSearch?.takeIf { s -> s.language == language.code && forms.any { it == s.esperanto } }
-        language.code to (listOfNotNull(searched?.foreign) + words).distinctBy { Vikivortaro.key(it) }
-    }.filterValues { it.isNotEmpty() }
-}
+    }, languages, vikiSearch)
 
 /** And to its examples that Reta Vortaro translates, but not into their
  * language: "bonvolu", "s'il vous plaît"; with the example searched, which
- * Reta Vortaro may translate into no language: "drinki kiel funelo". Disk
- * access: not on the main thread. */
+ * Reta Vortaro may translate into no language: "drinki kiel funelo" (see
+ * [Vikivortaro.addedExamples]). Disk access: not on the main thread. */
 fun vikiExamplesOf(
     context: Context,
     entry: WordEntry,
     example: SearchedExample?,
     languages: List<VikiLanguage>,
-): List<VikiExample> = languages.flatMap { language ->
-    val translation = entry.translations.firstOrNull { it.language == language.code }
-    val said = translation?.examples.orEmpty().map { it.example }.toSet()
-    val revo = translation?.let { (listOf(it.text) + it.examples.map { e -> e.text }).joinToString(", ") }
-    (entry.translations.flatMap { it.examples }.map { it.example } +
-        listOfNotNull(example?.takeIf { it.language == "eo" }?.example)).distinct()
-        .filter { it !in said }
-        .mapNotNull { phrase ->
-            Vikivortaro.foreignForExample(context.dictionary, language, phrase, revo).takeIf { it.isNotEmpty() }
-                ?.let { VikiExample(language.code, phrase, it) }
-        }
-}
+): List<VikiExample> =
+    Vikivortaro.addedExamples(
+        context.dictionary,
+        entry.translations.flatMap { it.examples }.map { it.example } + listOfNotNull(example?.takeIf { it.language == "eo" }?.example),
+        { code -> entry.translations.firstOrNull { it.language == code }?.examples.orEmpty().map { it.example }.toSet() },
+        { code -> entry.translations.firstOrNull { it.language == code }?.let { (listOf(it.text) + it.examples.map { e -> e.text }).joinToString(", ") } },
+        languages,
+    ).map { (language, phrase, words) -> VikiExample(language, phrase, words) }
 
 /** The words that the Wiktionary of [language] gives for an example of the
  * word */

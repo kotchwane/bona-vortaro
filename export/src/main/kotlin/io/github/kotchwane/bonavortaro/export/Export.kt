@@ -148,7 +148,7 @@ private class Export(val assets: Assets, val folder: File, val kept: (String) ->
                         }
                     }
                 }
-                File(pages, "$file.html").writeText(articlePage(data, number, links, languageNames, kept, notes, advice))
+                File(pages, "$file.html").writeText(articlePage(data, number, links, languageNames, kept, notes, advice, dictionary))
                 articleRows.add("$number, ${quote(file)}, ${quote(eo.firstOrNull()?.let { plainTitle(it.value.header) } ?: plainTitle(data.title))}, ${if ('/' in data.title.text) 1 else 0}")
                 for ((index, section) in eo) {
                     val preview = WordPreview(plainTitle(section.header), definitionOf(section.content))

@@ -411,6 +411,56 @@ object Vikivortaro {
             language.code to data(dictionary, language).foreignOf[word].orEmpty().distinctBy { key(it) }.map { it to senses[it] }
         }.filterValues { it.isNotEmpty() }
 
+    /**
+     * What the Wiktionaries of [languages] add to the translations of a word
+     * in their languages, for each of its forms ([title]: "kukurbeto,
+     * itala kukurbo"); [revo]: Reta Vortaro's translations of the word and
+     * of its examples in a language, as text, which they don't repeat; the
+     * word [searched] first, if the article was opened from it. By language,
+     * those that add something. Not for a form Reta Vortaro has under
+     * several entries, whose sense Wiktionary doesn't tell: "korveto", the
+     * ship and the bird. Disk access: not on the main thread.
+     */
+    fun addedWords(
+        dictionary: Dictionary,
+        title: String,
+        revo: (language: String) -> String,
+        languages: List<VikiLanguage>,
+        searched: VikiSearch? = null,
+    ): Map<String, List<String>> {
+        val forms = title.split(',').map { it.trim() }.filter { it.isNotEmpty() }
+            .filterNot { ambiguous(dictionary, it) }
+        return languages.associate { language ->
+            val said = revo(language.code)
+            val words = forms.flatMap { foreignFor(dictionary, language, it, said) }
+            val first = searched?.takeIf { s -> s.language == language.code && forms.any { it == s.esperanto } }
+            language.code to (listOfNotNull(first?.foreign) + words).distinctBy { key(it) }
+        }.filterValues { it.isNotEmpty() }
+    }
+
+    /**
+     * What the Wiktionaries of [languages] give for the examples of a word
+     * ([examples], the Esperanto phrases) that Reta Vortaro translates, but
+     * not into their language: "bonvolu", "s'il vous plaît". [said]: the
+     * examples Reta Vortaro translates into a language; [revo]: its
+     * translations into it, as text, which they don't repeat. In order:
+     * language, example, its words. Disk access: not on the main thread.
+     */
+    fun addedExamples(
+        dictionary: Dictionary,
+        examples: List<String>,
+        said: (language: String) -> Set<String>,
+        revo: (language: String) -> String?,
+        languages: List<VikiLanguage>,
+    ): List<Triple<String, String, List<String>>> = languages.flatMap { language ->
+        val already = said(language.code)
+        val translations = revo(language.code)
+        examples.distinct().filter { it !in already }.mapNotNull { phrase ->
+            foreignForExample(dictionary, language, phrase, translations).takeIf { it.isNotEmpty() }
+                ?.let { Triple(language.code, phrase, it) }
+        }
+    }
+
     /* Whether each Esperanto word is on a new root, kept for the next
      * keystrokes: "s", "sp", "spr" analyse the same words (round 9); a
      * few thousand at most, emptied past that */

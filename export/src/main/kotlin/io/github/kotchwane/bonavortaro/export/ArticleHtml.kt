@@ -20,6 +20,9 @@ package io.github.kotchwane.bonavortaro.export
 import io.github.kotchwane.bonavortaro.ArticleData
 import io.github.kotchwane.bonavortaro.SectionData
 import io.github.kotchwane.bonavortaro.TextData
+import io.github.kotchwane.bonavortaro.Dictionary
+import io.github.kotchwane.bonavortaro.VikiLanguage
+import io.github.kotchwane.bonavortaro.Vikivortaro
 import java.util.Locale
 
 /* The types of the spans, as prevodb writes them (ArticleLoader's SPAN_*) */
@@ -350,6 +353,37 @@ private fun translationsByWord(data: ArticleData, number: Int): Translations {
     return Translations(byWord, others)
 }
 
+/* What the Wiktionaries add to a card's translations (core's
+ * Vikivortaro.addedWords and addedExamples, as the app): Reta Vortaro's
+ * translations of the word and of its examples given as text, which they
+ * don't repeat */
+private fun wiktionaryAdds(
+    dictionary: Dictionary,
+    title: String,
+    translations: List<WordTranslation>,
+    shown: (String) -> Boolean,
+): Pair<Map<String, List<String>>, List<Triple<String, String, List<String>>>> {
+    val languages = VikiLanguage.ALL.filter { shown(it.code) }
+    /* An example's part: its Esperanto, then its translation */
+    fun exampleOf(part: WordTranslation) = part.text.spans.firstOrNull { it.type == Span.EXAMPLE }
+        ?.let { part.text.text.substring(it.start, it.start + it.length).trim() }
+    fun translationOf(part: WordTranslation) = part.text.spans.firstOrNull { it.type == Span.EXAMPLE }
+        ?.let { (part.text.text.substring(0, it.start) + part.text.text.substring(it.start + it.length)).trim() }
+        ?: part.text.text
+    val revo = { code: String ->
+        translations.filter { it.language == code }.joinToString(", ") { translationOf(it) }
+    }
+    val words = Vikivortaro.addedWords(dictionary, title, revo, languages)
+    val examples = Vikivortaro.addedExamples(
+        dictionary,
+        translations.filter { it.example }.mapNotNull(::exampleOf),
+        { code -> translations.filter { it.language == code && it.example }.mapNotNull(::exampleOf).toSet() },
+        { code -> revo(code).takeIf { translations.any { it.language == code } } },
+        languages,
+    )
+    return words to examples
+}
+
 /** The box of a word's translations, one line by language: the script of
  * the site shows the reader's language only, with a button for the others */
 private fun translationBox(
@@ -357,9 +391,16 @@ private fun translationBox(
     links: Links,
     number: Int,
     languageNames: Map<String, String>,
+    /** What the Wiktionaries add, dotted under: words by language, and the
+     * words they give for examples (language, example, words) */
+    vikiWords: Map<String, List<String>> = emptyMap(),
+    vikiExamples: List<Triple<String, String, List<String>>> = emptyList(),
 ): String = buildString {
     append("<div class=\"tradukoj\"><p class=\"tradukoj-titolo\">Tradukoj</p>")
-    for ((language, inLanguage) in translations.groupBy { it.language }.entries.sortedBy { languageNames[it.key] ?: it.key }) {
+    val byLanguage = translations.groupBy { it.language }
+    val languages = (byLanguage.keys + vikiWords.keys + vikiExamples.map { it.first }).distinct()
+    for (language in languages.sortedBy { languageNames[it] ?: it }) {
+        val inLanguage = byLanguage[language].orEmpty()
         append("<p class=\"traduko\" data-lingvo=\"${escapeHtml(language)}\"><span class=\"lingvo\">")
         append(escapeHtml(languageNames[language] ?: language))
         append("</span> <span class=\"teksto\" lang=\"${escapeHtml(language)}\">")
@@ -369,9 +410,18 @@ private fun translationBox(
             (if (translation.sense.isEmpty()) "" else "<span class=\"senco\">${escapeHtml(translation.sense)}</span> ") +
                 textHtml(translation.text, links, number)
         })
+        /* Then the Wiktionary's, dotted under, as in the app */
+        vikiWords[language]?.let { added ->
+            if (words.isNotEmpty())
+                append(", ")
+            append(added.joinToString(", ") { "<span class=\"viki\">${escapeHtml(it)}</span>" })
+        }
         /* Each example on its own line: the example, then its translation */
         for (example in examples)
             append("<span class=\"ekz-traduko\">${textHtml(example.text, links, number)}</span>")
+        for ((_, phrase, added) in vikiExamples.filter { it.first == language })
+            append("<span class=\"ekz-traduko\"><span class=\"ekz\" lang=\"eo\">${escapeHtml(phrase)}</span>" +
+                added.joinToString(", ") { "<span class=\"viki\">${escapeHtml(it)}</span>" } + "</span>")
         append("</span></p>")
     }
     append("</div>")
@@ -390,6 +440,9 @@ fun articlePage(
     origins: Map<Int, String> = emptyMap(),
     /** What "Vortoj de la bona lingvo" says of them, by section, as HTML */
     advice: Map<Int, String> = emptyMap(),
+    /** The dictionary, for what the Wiktionaries add to the translations;
+     * none without it */
+    dictionary: Dictionary? = null,
 ): String {
     val words = data.sections.withIndex().filter { it.value.language == "eo" }
     val found = translationsByWord(data, number)
@@ -400,6 +453,8 @@ fun articlePage(
     /* The article's title: "kial", not the "I." of its first part */
     val title = plainTitle(data.title)
 
+    /* Whether a card has words of Wiktionary, which the foot then names */
+    var fromWiktionary = false
     return buildString {
         val description = words.firstOrNull()?.let { definitionOf(it.value.content) }.orEmpty()
         append(pageStart(escapeHtml(title), "../", description = description))
@@ -428,8 +483,13 @@ fun articlePage(
             append("<div class=\"enhavo\">${textHtml(content, links, number)}</div>")
             /* After the card's own remarks, as in the app */
             advice[index]?.let { append("<p class=\"rim bl\">$it</p>") }
-            byWord[index]?.filter { shown(it.language) }?.takeIf { it.isNotEmpty() }
-                ?.let { append(translationBox(it, links, number, languageNames)) }
+            val translations = byWord[index]?.filter { shown(it.language) }.orEmpty()
+            val (vikiWords, vikiExamples) = dictionary?.let { wiktionaryAdds(it, plainTitle(section.header), translations, shown) }
+                ?: (emptyMap<String, List<String>>() to emptyList())
+            if (vikiWords.isNotEmpty() || vikiExamples.isNotEmpty())
+                fromWiktionary = true
+            if (translations.isNotEmpty() || vikiWords.isNotEmpty() || vikiExamples.isNotEmpty())
+                append(translationBox(translations, links, number, languageNames, vikiWords, vikiExamples))
             append("</section>\n")
         }
         if (others.isNotEmpty()) {
@@ -451,6 +511,9 @@ fun articlePage(
             if (origins.isNotEmpty())
                 append(" <span>La devenoj: <a href=\"https://archive.org/details/EsperantoEtymologicalDictionary\">Rajki</a> (CC0), " +
                     "<a href=\"https://eo.wiktionary.org/\">Vikivortaro</a> (<a href=\"https://creativecommons.org/licenses/by-sa/4.0/deed.eo\">CC BY-SA 4.0</a>).</span>")
+            if (fromWiktionary)
+                append(" La punktite substrekitaj tradukoj venas el <a href=\"https://eo.wiktionary.org/\">Vikivortaro</a> " +
+                    "(<a href=\"https://creativecommons.org/licenses/by-sa/4.0/deed.eo\">CC BY-SA 4.0</a>), elektitaj kaj adaptitaj por Bona vortaro.")
             if (advice.isNotEmpty())
                 append(" <span>$BONA_LINGVO_CREDIT</span>")
             append("</p>\n")
