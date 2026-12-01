@@ -898,9 +898,11 @@
    * languages of the settings, if the reader chose them */
   const asked = new URLSearchParams(location.search);
   const typedAtLoad = word.value.trim();
-  if (!article && typedAtLoad !== '' &&
-      ((settings.kept && !asked.has('l')) || (chosenTab && !asked.has('en')))) {
-    history.replaceState(null, '', new URL('?' + searchParameters(typedAtLoad), searchPage));
+  if (!article && ((settings.kept && !asked.has('l')) || (chosenTab && !asked.has('en')))) {
+    /* The home page too, whose tabs are the browser's languages until
+     * then; its address stays the site's */
+    if (typedAtLoad !== '')
+      history.replaceState(null, '', new URL('?' + searchParameters(typedAtLoad), searchPage));
     showResults(typedAtLoad);
   }
   /* Opened at its first word (an older link, the history): at its top,
@@ -982,6 +984,19 @@
     }
   }
   foldWordList();
+
+  /* The way home in the bar: the star, once the name of the site, at the
+   * top, is out of view (user, 2026-12-01) */
+  const homeButton = document.querySelector('.hejmo-butono');
+  const name = document.querySelector('.marko');
+  if (homeButton && name && window.IntersectionObserver) {
+    new IntersectionObserver(([entry]) => {
+      const shown = !entry.isIntersecting;
+      homeButton.classList.toggle('videbla', shown);
+      /* Reached by the keyboard only when it is there */
+      homeButton.tabIndex = shown ? 0 : -1;
+    }).observe(name);
+  }
 
   /* The height of the bar, under which the tabs stay and the words opened
    * stop */
