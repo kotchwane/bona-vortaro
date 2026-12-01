@@ -689,6 +689,9 @@
       .then(answer => answer.ok ? answer.text() : Promise.reject(new Error(String(answer.status))))
       .then(results => {
         main.innerHTML = results;
+        /* A new search starts at the top, as in the app, even typed from
+         * the bottom of an article (user, 2026-12-01) */
+        window.scrollTo(0, 0);
         /* Links written for the search page, followed from an article */
         for (const link of main.querySelectorAll('a[href]'))
           link.href = new URL(link.getAttribute('href'), asked).href;
