@@ -912,6 +912,23 @@
       top();
       window.addEventListener('load', () => setTimeout(top), { once: true });
       document.fonts?.ready.then(top);
+    } else {
+      /* Opened at another word: the browser goes to it at once, but the
+       * script then hides translations and folds the list above it, and
+       * the fonts come; Firefox was left at the bottom of the page, the
+       * word above the screen (user, 2026-12-01). Brought back under the
+       * bar once all is there, unless the reader has scrolled meanwhile */
+      const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      if (target) {
+        let moved = false;
+        const stop = () => { moved = true; };
+        for (const kind of ['wheel', 'touchmove', 'keydown', 'pointerdown'])
+          window.addEventListener(kind, stop, { once: true, passive: true });
+        const back = () => { if (!moved) target.scrollIntoView({ block: 'start' }); };
+        requestAnimationFrame(back);
+        window.addEventListener('load', () => setTimeout(back), { once: true });
+        document.fonts?.ready.then(back);
+      }
     }
   }
 

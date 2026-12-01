@@ -650,7 +650,7 @@ $HEAD_SCRIPT
 <body>
 <p class="marko"><a class="nomo" href="${root}">Bona vortaro<span class="stelo" aria-hidden="true">★</span></a><a class="lau" href="https://reta-vortaro.de/">laŭ Reta Vortaro</a></p>
 <header class="supro">
-<div class="serco-linio"><form class="serco" id="serco" action="${root}" method="get" role="search">$MAGNIFIER<input type="search" name="q" value="$query" placeholder="Serĉi vorton…" aria-label="Serĉi vorton" autocomplete="off" spellcheck="false"><button type="button" class="vakigi" aria-label="Vakigi" hidden>×</button></form>$THEME_BUTTON$SETTINGS_BUTTON</div>
+<div class="serco-linio"><form class="serco" id="serco" action="${root}" method="get" role="search">$MAGNIFIER<input type="search" name="q" value="$query" placeholder="Serĉi vorton…" aria-label="Serĉi vorton" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"><button type="button" class="vakigi" aria-label="Vakigi" hidden>×</button></form>$THEME_BUTTON$SETTINGS_BUTTON</div>
 </header>
 <main>
 """
