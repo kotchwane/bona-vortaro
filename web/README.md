@@ -22,6 +22,10 @@ MariaDB, for a shared hosting that runs PHP (no Java on the server).
 
 ## Deploy
 
+`scripts/publish-website.sh <user@host> <folder of the site> <database>`
+does it all over SSH (rsync, and MariaDB's client with the server's
+`~/.my.cnf`), keeping the host's own `.htaccess` lines; or by hand:
+
 1. Import `vortaro.sql` into the database (`mariadb <base> < vortaro.sql`, or
    the host's phpMyAdmin; compress it with gzip if the upload is limited).
 2. Copy the rest of the folder to the site. Apache needs `.htaccess`: it
