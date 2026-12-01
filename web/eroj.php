@@ -22,17 +22,15 @@
  * one the app opens (the table analizeroj, written by the export). JSON */
 declare(strict_types=1);
 
+require __DIR__ . '/komuna.php';
+sekurecaj_kapoj();
 header('Content-Type: application/json; charset=utf-8');
 $formoj = array_slice(array_values(array_unique(array_filter(
-    explode(',', (string)($_GET['f'] ?? '')), fn($f) => $f !== '' && mb_strlen($f) <= 100))), 0, 40);
+    explode(',', parametro('f')), fn($f) => $f !== '' && mb_strlen($f) <= 100))), 0, 40);
 $eroj = new stdClass();
 if ($formoj) {
     try {
-        $agordo = require __DIR__ . '/config.php';
-        $db = new PDO($agordo['dsn'], $agordo['uzanto'], $agordo['pasvorto'], [
-            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-            PDO::ATTR_EMULATE_PREPARES => false,
-        ]);
+        $db = datumbazo();
         $peto = $db->prepare('SELECT e.formo, a.dosiero, a.unua, e.sekcio, s.difino
             FROM analizeroj e JOIN artikoloj a ON a.numero = e.artikolo
             LEFT JOIN sekcioj s ON s.artikolo = e.artikolo AND s.sekcio = e.sekcio

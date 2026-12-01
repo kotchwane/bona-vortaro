@@ -18,10 +18,14 @@
 package io.github.kotchwane.bonavortaro.export
 
 import io.github.kotchwane.bonavortaro.ArticleFiles
+import io.github.kotchwane.bonavortaro.BonaLingvoEntry
+import io.github.kotchwane.bonavortaro.Simplification
 import io.github.kotchwane.bonavortaro.DirectoryAssets
 import io.github.kotchwane.bonavortaro.SpanData
 import io.github.kotchwane.bonavortaro.TextData
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -102,5 +106,36 @@ class ArticleHtmlTest {
             }
             assertTrue("article $number", open.isEmpty())
         }
+    }
+
+    /* index.php prints the list's advice as the export wrote it, HTML: each
+     * word of the data must be escaped (security review, 2026-12-01) */
+    @Test
+    fun theListsAdviceIsEscaped() {
+        val entry = BonaLingvoEntry("<b>x</b>", "", listOf(Simplification("<img src=x onerror=alert(1)>", "(<i>ĉe</i>)", true)))
+        val html = preferredLineHtml(entry)
+        assertFalse(html, "<img" in html || "<i>" in html)
+        assertTrue(html, "&lt;img" in html)
+    }
+
+    /* A source that isn't a web address isn't a link: "javascript:" would
+     * run on the page */
+    @Test
+    fun onlyWebAddressesAreLinks() {
+        val links = Links(listOf("a"), listOf("javascript:alert(1)", "HTTPS://example.org", "data:text/html,x"), listOf())
+        assertNull(links.source(1))
+        assertEquals("HTTPS://example.org", links.source(2))
+        assertNull(links.source(3))
+    }
+
+    /* The policy allows the inline script by its digest: the digest of the
+     * script the pages carry, and every page has the policy */
+    @Test
+    fun thePolicyAllowsTheInlineScript() {
+        val script = HEAD_SCRIPT.removePrefix("<script>").removeSuffix("</script>")
+        val digest = java.util.Base64.getEncoder().encodeToString(java.security.MessageDigest.getInstance("SHA-256").digest(script.toByteArray()))
+        assertTrue(CONTENT_SECURITY_POLICY, "'sha256-$digest'" in CONTENT_SECURITY_POLICY)
+        val page = pageStart("hundo", "../")
+        assertTrue(page.indexOf("Content-Security-Policy") in 0 until page.indexOf("<script"))
     }
 }

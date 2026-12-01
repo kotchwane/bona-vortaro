@@ -79,7 +79,9 @@ class Links(
         if (article == from) "#s$section"
         else file(article)?.let { if (firstWords.getOrNull(article) == section) "$it.html" else "$it.html#s$section" }
 
-    fun source(number: Int): String? = sources.getOrNull(number - 1)
+    /** Only a web address: a "javascript:" one in the data would run on
+     * the page (security review, 2026-12-01) */
+    fun source(number: Int): String? = sources.getOrNull(number - 1)?.takeIf { isWebAddress(it) }
 
     fun field(number: Int): String? = fields.getOrNull(number - 1)
 
@@ -616,9 +618,35 @@ const val DICE = """<svg class="kubo" viewBox="0 0 24 24" aria-hidden="true"><re
  * browser that kept an older one fetches the new one (Export sets it) */
 var VERSION = "0"
 
+/** Whether an address is a web page's, http or https */
+fun isWebAddress(address: String) = address.startsWith("https://", ignoreCase = true) || address.startsWith("http://", ignoreCase = true)
+
 /* Before the page is drawn: the reader's choices of what to show, kept in
  * the browser (serco.js), so that nothing appears then disappears */
 const val HEAD_SCRIPT = """<script>(function(){var r=document.documentElement,c=r.classList;c.add('js');try{var a=JSON.parse(localStorage.getItem('bonavortaro-agordoj')||'{}');if(a.deveno===false)c.add('sen-deveno');if(a.fontoj===false)c.add('sen-fontoj');if(a.etoso==='hela'||a.etoso==='malhela')r.setAttribute('data-etoso',a.etoso);if(a.grandeco&&a.grandeco!==5)r.style.fontSize=100*Math.pow(1.2,a.grandeco-5)+'%'}catch(e){}})()</script>"""
+
+/** The digest of HEAD_SCRIPT's code, by which the policy allows it, the
+ * only script written in the pages */
+val HEAD_SCRIPT_HASH: String = "sha256-" + java.util.Base64.getEncoder().encodeToString(
+    java.security.MessageDigest.getInstance("SHA-256")
+        .digest(HEAD_SCRIPT.removePrefix("<script>").removeSuffix("</script>").toByteArray(Charsets.UTF_8)),
+)
+
+/**
+ * What the pages may load (security review, 2026-12-01): only the site's
+ * own files, and its one inline script by its digest; styles written in
+ * the pages too (the icons of the fields are masks given in "style"); the
+ * icon of the site is a data: image. The static pages give it in a meta
+ * tag, the PHP pages as a header (komuna.php, where the export writes it),
+ * with frame-ancestors, which only a header can give.
+ */
+val CONTENT_SECURITY_POLICY = "default-src 'self'; script-src 'self' '$HEAD_SCRIPT_HASH'; style-src 'self' 'unsafe-inline'; " +
+    "img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'"
+
+/* In every page's head, before any script: the policy, and the address of
+ * a page not sent to the sites it links to, only the site's name */
+val SECURITY_META = "<meta http-equiv=\"Content-Security-Policy\" content=\"$CONTENT_SECURITY_POLICY\">\n" +
+    "<meta name=\"referrer\" content=\"strict-origin-when-cross-origin\">"
 
 /* The shortcut of the theme: a moon by day, a sun by night (stilo.css
  * shows the one that fits); serco.js switches between them */
@@ -637,6 +665,7 @@ fun pageStart(title: String, root: String, query: String = "", description: Stri
 <html lang="eo">
 <head>
 <meta charset="utf-8">
+$SECURITY_META
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>$title – Bona vortaro</title>
 ${if (description.isEmpty()) "" else "<meta name=\"description\" content=\"${escapeHtml(description)}\">\n<meta property=\"og:description\" content=\"${escapeHtml(description)}\">\n"}<meta property="og:title" content="$title – Bona vortaro">

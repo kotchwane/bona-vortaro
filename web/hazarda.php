@@ -20,10 +20,11 @@
  * all, opened. Never kept by the browser: each visit draws another. */
 declare(strict_types=1);
 
+require __DIR__ . '/komuna.php';
+sekurecaj_kapoj();
 header('Cache-Control: no-store');
 try {
-    $agordo = require __DIR__ . '/config.php';
-    $db = new PDO($agordo['dsn'], $agordo['uzanto'], $agordo['pasvorto'], [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+    $db = datumbazo();
     $kiom = (int)$db->query('SELECT COUNT(*) FROM artikoloj')->fetchColumn();
     $peto = $db->prepare('SELECT dosiero FROM artikoloj WHERE numero = ?');
     $peto->execute([random_int(0, max(0, $kiom - 1))]);
