@@ -498,7 +498,10 @@ fun articlePage(
         append("<article>\n<div class=\"artikolo-titolo\"><h1>${escapeHtml(withoutMarks(data.title))}</h1>${officialBadge(data.title)}</div>\n")
         /* The words of a long article, to go to one: the cards are many */
         val cards = words.filter { it.value.content.text.isNotBlank() }
-        if (cards.size >= 4) {
+        /* In the margin from 2 words, so that every article has it (user,
+         * 2026-12-01); above the cards, on a narrower screen, from 4: a
+         * shorter list would only repeat the cards just under it */
+        if (cards.size >= 2) {
             /* Shown at once, to go to a word in one tap; past the first
              * ones, the script folds the others behind "+ N" */
             /* On a wide screen, in the left margin, staying in view */
@@ -511,7 +514,7 @@ fun articlePage(
             val (own, others) = cards.partition { card -> startsWithRoot(plainTitle(card.value.header), roots) }
             val grouped = cards.size > SHOWN_WORDS && own.isNotEmpty() && others.isNotEmpty()
             val shown = if (grouped) own + others else cards
-            append("<nav class=\"vortlisto\" aria-label=\"Vortoj de la artikolo\"><div class=\"vortlisto-ena\">")
+            append("<nav class=\"vortlisto${if (cards.size < 4) " mallonga" else ""}\" aria-label=\"Vortoj de la artikolo\"><div class=\"vortlisto-ena\">")
             append("<p class=\"vortlisto-titolo\">${escapeHtml(heading)} <span>· ${cards.size} vortoj</span></p>")
             shown.forEachIndexed { at, card ->
                 if (grouped && at == 0)

@@ -443,6 +443,8 @@ main.sxargas { opacity: 0.5; }
 .vortlisto a { padding: 2px 10px; border: 1px solid var(--linio); border-radius: 999px; background: var(--karto); color: var(--teksto); text-decoration: none; font-size: 0.95rem; white-space: nowrap; }
 .vortlisto a:hover { border-color: var(--ligilo); }
 .vortlisto.faldita .pli { display: none; }
+/* A list of 2 or 3 words: only in the margin */
+.vortlisto.mallonga { display: none; }
 /* The root of the article in each word (rootMarked); the title and the
  * groups only in the margin */
 .vortlisto .rad { color: var(--kapvorto); font-weight: 700; }
