@@ -27,13 +27,22 @@ does it all over SSH (rsync, and MariaDB's client with the server's
 `~/.my.cnf`), keeping the host's own `.htaccess` lines; or by hand:
 
 1. Import `vortaro.sql` into the database (`mariadb <base> < vortaro.sql`, or
-   the host's phpMyAdmin; compress it with gzip if the upload is limited).
+   the host's phpMyAdmin; compress it with gzip if the upload is limited). It
+   fills new tables (`*_nova`), then swaps them for the old ones at once: the
+   search never stops.
 2. Copy the rest of the folder to the site. Apache needs `.htaccess`: it
    serves `analizo/*.mjs` as JavaScript, without which browsers refuse the
    module.
-3. On the server only, copy `config.example.php` as `config.php` next to
-   `index.php` and fill in the connection. It holds the database's password:
-   it is never committed (`web/.gitignore`) nor written by the export.
+3. On the server only, copy `config.example.php` as `bonavortaro-config.php`
+   **next to the site's folder**, not in it (`~/sites/bonavortaro-config.php`
+   for `~/sites/bonavortaro/`), fill in the connection, and `chmod 600` it.
+   It holds the database's password: out of the folder, nothing can serve it
+   by mistake, nor a copy of it. It is never committed nor written by the
+   export. (`config.php` beside `index.php` still works, for a while.)
+
+The PHP pages send their security headers themselves (`komuna.php`): the
+`.htaccess` ones need `mod_headers`, which FDN doesn't have. The static
+pages carry the same policy in a `<meta>` tag.
 
 ## Try it locally
 
@@ -44,7 +53,8 @@ docker run -d --name bonavortaro-db -p 127.0.0.1:3307:3306 \
   -e MARIADB_RANDOM_ROOT_PASSWORD=1 -e MARIADB_DATABASE=bonavortaro \
   -e MARIADB_USER=bonavortaro -e MARIADB_PASSWORD=<local password> mariadb:11.4
 docker exec -i bonavortaro-db mariadb -ubonavortaro -p<local password> bonavortaro < export/build/retejo/vortaro.sql
-# config.php in export/build/retejo/: dsn mysql:host=127.0.0.1;port=3307;dbname=bonavortaro;charset=utf8mb4
+# export/build/bonavortaro-config.php (next to retejo/), from config.example.php:
+#   dsn mysql:host=127.0.0.1;port=3307;dbname=bonavortaro;charset=utf8mb4
 php -S 127.0.0.1:8088 -t export/build/retejo
 ```
 

@@ -12,10 +12,15 @@
     Header set Cache-Control "public, max-age=31536000, immutable"
   </FilesMatch>
 </IfModule>
-# The database's password stays out of reach, whatever happens to PHP
-<Files "config.php">
+# The database's password stays out of reach, whatever happens to PHP: the
+# settings, any copy of them an editor or a hand may leave (config.php~,
+# config.php.bak, #config.php#), backups and dumps, and komuna.php, which
+# is only included (security review, 2026-12-01)
+<FilesMatch "(^config|^bonavortaro-config|^komuna\.php$|~$|^#|^\.|\.(bak|orig|old|swp|sql|gz|tgz|zip|log)$)">
   Require all denied
-</Files>
+</FilesMatch>
+# No list of a folder's files (vortoj/, analizo/…)
+Options -Indexes
 # The analysis of the words is a JavaScript module, which the browsers
 # load only with this type
 AddType text/javascript .mjs

@@ -174,8 +174,8 @@ private class Export(val assets: Assets, val folder: File, val kept: (String) ->
                     sectionRows.add("$number, $index, ${quote(preview.title)}, ${quote(preview.definition)}, ${if (several) 1 else 0}")
                 }
             }
-            Inserts(sql, "INSERT INTO artikoloj (numero, dosiero, titolo, radiko, unua) VALUES ").use { inserts -> articleRows.forEach(inserts::add) }
-            Inserts(sql, "INSERT INTO sekcioj (artikolo, sekcio, vorto, difino, pluraj) VALUES ").use { inserts -> sectionRows.forEach(inserts::add) }
+            Inserts(sql, "INSERT INTO artikoloj_nova (numero, dosiero, titolo, radiko, unua) VALUES ").use { inserts -> articleRows.forEach(inserts::add) }
+            Inserts(sql, "INSERT INTO sekcioj_nova (artikolo, sekcio, vorto, difino, pluraj) VALUES ").use { inserts -> sectionRows.forEach(inserts::add) }
             println("$count articles")
             /* The Esperanto words only Vikivortaro has: a page each */
             val vikiEsperanto = Vikivortaro.allEsperanto(dictionary)
@@ -197,7 +197,7 @@ private class Export(val assets: Assets, val folder: File, val kept: (String) ->
             val listRows = ArrayList<String>()
             val vikiRows = ArrayList<String>()
             val vikiEsperantoRows = ArrayList<String>()
-            Inserts(sql, "INSERT INTO vortoj (lingvo, sxlosilo, faldita, vorto, artikolo, sekcio, ekzemplo, ordo, rango) VALUES ").use { entries ->
+            Inserts(sql, "INSERT INTO vortoj_nova (lingvo, sxlosilo, faldita, vorto, artikolo, sekcio, ekzemplo, ordo, rango) VALUES ").use { entries ->
                 val indices = assets.list("indices").filter { it.startsWith("index-") && it.endsWith(".bin") }
                 for (index in indices) {
                     val language = index.removePrefix("index-").removeSuffix(".bin")
@@ -234,15 +234,16 @@ private class Export(val assets: Assets, val folder: File, val kept: (String) ->
                     println("$language: ${found.size}" + if (viki.isEmpty()) "" else " and ${viki.size} of Vikivortaro")
                 }
             }
-            Inserts(sql, "INSERT INTO vikivortoj (lingvo, sxlosilo, faldita, vorto, eo, artikolo, sekcio, ekzemplo, pagxo, difino, konsilo, ordo) VALUES ")
+            Inserts(sql, "INSERT INTO vikivortoj_nova (lingvo, sxlosilo, faldita, vorto, eo, artikolo, sekcio, ekzemplo, pagxo, difino, konsilo, ordo) VALUES ")
                 .use { inserts -> vikiRows.forEach(inserts::add) }
-            Inserts(sql, "INSERT INTO vikieo (vorto, sxlosilo, vikio, difino, priskribo, fremdaj, konsilo, pagxo, ordo) VALUES ")
+            Inserts(sql, "INSERT INTO vikieo_nova (vorto, sxlosilo, vikio, difino, priskribo, fremdaj, konsilo, pagxo, ordo) VALUES ")
                 .use { inserts -> vikiEsperantoRows.forEach(inserts::add) }
-            Inserts(sql, "INSERT INTO bonalingvo (vorto, sxlosilo, malrekomendata, konsilo, pagxo, ordo) VALUES ")
+            Inserts(sql, "INSERT INTO bonalingvo_nova (vorto, sxlosilo, malrekomendata, konsilo, pagxo, ordo) VALUES ")
                 .use { inserts -> listRows.forEach(inserts::add) }
-            Inserts(sql, "INSERT INTO proponoj (sxlosilo, vorto, anstataux, partoj) VALUES ")
+            Inserts(sql, "INSERT INTO proponoj_nova (sxlosilo, vorto, anstataux, partoj) VALUES ")
                 .use { inserts -> proposalRows().forEach(inserts::add) }
             writeAnalysis(sql)
+            sql.write(SWAP)
         }
         writeLanguages()
         /* The pages "Pri", from the app's texts */
@@ -474,7 +475,7 @@ private class Export(val assets: Assets, val folder: File, val kept: (String) ->
         target.resolve("formoj.txt").writeText(exact.keys.sorted().joinToString("\n", postfix = "\n") { form ->
             (if (exact.getValue(form)) form else "^$form") + (entries.level(form)?.let { "\t$it" } ?: "")
         })
-        Inserts(sql, "INSERT INTO analizeroj (formo, artikolo, sekcio) VALUES ").use { inserts ->
+        Inserts(sql, "INSERT INTO analizeroj_nova (formo, artikolo, sekcio) VALUES ").use { inserts ->
             for (form in exact.keys.sorted())
                 entries.result(form)?.let { inserts.add("${quote(form)}, ${it.article}, ${wordSection(it)}") }
         }
@@ -507,7 +508,12 @@ private class Export(val assets: Assets, val folder: File, val kept: (String) ->
             val target = File(folder, it.relativeTo(web).path)
             target.parentFile.mkdirs()
             if (it.name == "index.php")
-                target.writeText(it.readText().replace("href=\"stilo.css\"", "href=\"stilo.css?v=$VERSION\"").replace("src=\"serco.js\"", "src=\"serco.js?v=$VERSION\""))
+                target.writeText(it.readText().replace("href=\"stilo.css\"", "href=\"stilo.css?v=$VERSION\"").replace("src=\"serco.js\"", "src=\"serco.js?v=$VERSION\"")
+                    /* The inline script, the same as the static pages' (komuna.php
+                     * sends the policy) */
+                    .replace("{{KAPA_SKRIPTO}}", HEAD_SCRIPT))
+            else if (it.name == "komuna.php")
+                target.writeText(it.readText().replace("{{CSP}}", CONTENT_SECURITY_POLICY))
             else
                 it.copyTo(target, overwrite = true)
         }
@@ -566,13 +572,29 @@ private class Inserts(val out: Writer, val start: String) : AutoCloseable {
     }
 }
 
+/* The new tables in the place of the old ones, all at once: RENAME TABLE
+ * is atomic, so a search reads either the old index or the new one, never
+ * half of each nor none (security review, 2026-12-01). The first time,
+ * empty old tables stand in for the missing ones */
+private val SWAP = buildString {
+    val tables = listOf("vortoj", "vikivortoj", "vikieo", "bonalingvo", "proponoj", "analizeroj", "sekcioj", "artikoloj")
+    append("\n")
+    for (table in tables)
+        append("CREATE TABLE IF NOT EXISTS $table LIKE ${table}_nova;\n")
+    append("DROP TABLE IF EXISTS ${tables.joinToString(", ") { "${it}_malnova" }};\n")
+    append("RENAME TABLE ${tables.joinToString(", ") { "$it TO ${it}_malnova, ${it}_nova TO $it" }};\n")
+    append("DROP TABLE ${tables.joinToString(", ") { "${it}_malnova" }};\n")
+}
+
 /* The tables: utf8mb4_unicode_520_ci compares without case and accents,
  * "hundo" finds "Hundo" and "cevalo" "ĉevalo" */
 private const val SCHEMA = """-- The search index of Bona vortaro, written by its export (export/)
 SET NAMES utf8mb4;
-DROP TABLE IF EXISTS vortoj, vikivortoj, vikieo, bonalingvo, proponoj, analizeroj, sekcioj, artikoloj;
+-- Filled as new tables, *_nova, which the end of the file puts in the
+-- place of the old ones at once (SWAP): the search never stops
+DROP TABLE IF EXISTS vortoj_nova, vikivortoj_nova, vikieo_nova, bonalingvo_nova, proponoj_nova, analizeroj_nova, sekcioj_nova, artikoloj_nova;
 
-CREATE TABLE artikoloj (
+CREATE TABLE artikoloj_nova (
   numero SMALLINT UNSIGNED NOT NULL PRIMARY KEY,
   dosiero VARCHAR(64) NOT NULL,
   titolo VARCHAR(255) NOT NULL,
@@ -583,7 +605,7 @@ CREATE TABLE artikoloj (
   unua SMALLINT UNSIGNED NOT NULL
 ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;
 
-CREATE TABLE sekcioj (
+CREATE TABLE sekcioj_nova (
   artikolo SMALLINT UNSIGNED NOT NULL,
   sekcio SMALLINT UNSIGNED NOT NULL,
   vorto VARCHAR(255) NOT NULL,
@@ -593,7 +615,7 @@ CREATE TABLE sekcioj (
   PRIMARY KEY (artikolo, sekcio)
 ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;
 
-CREATE TABLE vortoj (
+CREATE TABLE vortoj_nova (
   lingvo VARCHAR(8) NOT NULL,
   -- The key the index files the entry under: "comprendre" for "commencer
   -- à comprendre", which a search for "compr" finds
@@ -617,7 +639,7 @@ CREATE TABLE vortoj (
 -- The words a Wiktionary (French, English, German) translates into
 -- Esperanto that Reta Vortaro doesn't give: their article if Reta Vortaro
 -- has the Esperanto word, else the page of the word in vikivortaro/
-CREATE TABLE vikivortoj (
+CREATE TABLE vikivortoj_nova (
   lingvo VARCHAR(8) NOT NULL,
   sxlosilo VARCHAR(1000) NOT NULL,
   -- In German, its umlauts and ß spelled out ("strasse"), if it has any
@@ -639,7 +661,7 @@ CREATE TABLE vikivortoj (
 ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;
 
 -- The words only "Vortoj de la bona lingvo" has, with what to say instead
-CREATE TABLE bonalingvo (
+CREATE TABLE bonalingvo_nova (
   vorto VARCHAR(255) NOT NULL,
   sxlosilo VARCHAR(255) NOT NULL,
   -- Advised against in all its senses
@@ -653,7 +675,7 @@ CREATE TABLE bonalingvo (
 
 -- The words the list proposes that no dictionary has, by their key
 -- (accents and case aside), with the words they are proposed instead of
-CREATE TABLE proponoj (
+CREATE TABLE proponoj_nova (
   sxlosilo VARCHAR(255) NOT NULL PRIMARY KEY,
   vorto VARCHAR(255) NOT NULL,
   -- The words it is proposed instead of, links (HTML)
@@ -665,7 +687,7 @@ CREATE TABLE proponoj (
 -- The entry of each form the analysis of a word looks up ("kafejo",
 -- "-ej", "mal-"), in small letters, as the app chooses it: written so
 -- exactly (accents and hyphens count), the official one first
-CREATE TABLE analizeroj (
+CREATE TABLE analizeroj_nova (
   formo VARCHAR(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL PRIMARY KEY,
   artikolo SMALLINT UNSIGNED NOT NULL,
   sekcio SMALLINT UNSIGNED NOT NULL
@@ -673,7 +695,7 @@ CREATE TABLE analizeroj (
 
 -- The Esperanto words only Vikivortaro has, once for each Wiktionary
 -- (vikio) that has them, with what it says of them
-CREATE TABLE vikieo (
+CREATE TABLE vikieo_nova (
   vorto VARCHAR(1000) NOT NULL,
   sxlosilo VARCHAR(1000) NOT NULL,
   vikio VARCHAR(8) NOT NULL,

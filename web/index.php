@@ -24,12 +24,19 @@
  */
 declare(strict_types=1);
 
+require __DIR__ . '/komuna.php';
+sekurecaj_kapoj();
+/* Checked again at each visit; the page depends on the browser's
+ * languages when the address doesn't give them */
+header('Cache-Control: no-cache');
+header('Vary: Accept-Language');
+
 const PLEJ_MULTE = 128;
 
 /** @var array<string, string> $lingvoj */
 $lingvoj = require __DIR__ . '/lingvoj.php';
 
-$serco = trim((string)($_GET['q'] ?? ''));
+$serco = trim(parametro('q'));
 /** The languages of a list ("fr,en", or the browser's "fr-FR,fr;q=0.9,en;q=0.8")
  * that the dictionary has, once each, without Esperanto, searched first */
 function lingvoj_de(string $listo, array $lingvoj): array
@@ -45,14 +52,14 @@ function lingvoj_de(string $listo, array $lingvoj): array
 
 /* The reader's languages, the search's tabs after Esperanto: those of the
  * settings (serco.js sends them), else the browser's, else English */
-$miaj = lingvoj_de((string)($_GET['l'] ?? ''), $lingvoj)
+$miaj = lingvoj_de(parametro('l'), $lingvoj)
     ?: lingvoj_de((string)($_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? ''), $lingvoj)
     ?: (isset($lingvoj['en']) ? ['en'] : []);
 /* Only the results, for the search as one types (serco.js) */
 $parto = isset($_GET['parto']);
 /* The tab the reader chose: its language is searched first, then the
  * others, as in the app (its searchOrder) */
-$nur = isset($_GET['en'], $lingvoj[$_GET['en']]) ? (string)$_GET['en'] : null;
+$nur = isset($lingvoj[parametro('en')]) ? parametro('en') : null;
 /* A tab chosen is one of the tabs, even out of the reader's languages */
 if ($nur !== null && $nur !== 'eo' && !in_array($nur, $miaj, true))
     $miaj[] = $nur;
@@ -411,11 +418,7 @@ $provitaj = [];
 if ($serco !== '') {
     $serco = mb_substr($serco, 0, 100);
     try {
-        $agordo = require __DIR__ . '/config.php';
-        $db = new PDO($agordo['dsn'], $agordo['uzanto'], $agordo['pasvorto'], [
-            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-            PDO::ATTR_EMULATE_PREPARES => false,
-        ]);
+        $db = datumbazo();
         $ordo = ['eo', ...$miaj];
         if ($nur !== null)
             $ordo = [$nur, ...array_values(array_diff($ordo, [$nur]))];
@@ -433,6 +436,9 @@ if ($serco !== '') {
     } catch (Throwable $e) {
         error_log('Bona vortaro: ' . $e->getMessage());
         $eraro = 'La serĉo ne funkcias nun. Bonvolu reprovi poste.';
+        /* Not a page to keep, for search engines nor caches */
+        http_response_code(503);
+        header('Retry-After: 300');
     }
 }
 
@@ -473,6 +479,11 @@ function ligilo(string $serco, array $miaj, ?string $en): string
 }
 if ($parto)
     header('Content-Type: text/html; charset=utf-8');
+/* Printed as they are, without h(): the columns konsilo (bonalingvo,
+ * vikivortoj, vikieo) and anstataux (proponoj) hold HTML, links and bold
+ * words, which the export built with each word of the data escaped
+ * (preferredLineHtml, proposalRows; ArticleHtmlTest checks it). Anything
+ * else from the database goes through h() */
 /* The tab that is shown as chosen, as in the app: the one the reader
  * chose, else Esperanto, wherever the results come from */
 $langeto = $nur ?? 'eo';
@@ -491,7 +502,7 @@ $nomo_de = fn(string $lingvo) => $lingvo === 'eo' ? 'Esperanto' : $lingvoj[$ling
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%230f7a35' d='M12 1.5l3.1 7.1 7.7.7-5.8 5.1 1.7 7.6L12 18l-6.7 4 1.7-7.6-5.8-5.1 7.7-.7z'/%3E%3C/svg%3E">
 <link rel="preload" href="tiparoj/noto-serif-latin-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="stilo.css">
-<script>(function(){var r=document.documentElement,c=r.classList;c.add('js');try{var a=JSON.parse(localStorage.getItem('bonavortaro-agordoj')||'{}');if(a.deveno===false)c.add('sen-deveno');if(a.fontoj===false)c.add('sen-fontoj');if(a.etoso==='hela'||a.etoso==='malhela')r.setAttribute('data-etoso',a.etoso);if(a.grandeco&&a.grandeco!==5)r.style.fontSize=100*Math.pow(1.2,a.grandeco-5)+'%'}catch(e){}})()</script>
+{{KAPA_SKRIPTO}}
 <script src="serco.js" defer></script>
 </head>
 <body>

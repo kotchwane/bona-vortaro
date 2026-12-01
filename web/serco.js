@@ -921,7 +921,14 @@
        * the fonts come; Firefox was left at the bottom of the page, the
        * word above the screen (user, 2026-12-01). Brought back under the
        * bar once all is there, unless the reader has scrolled meanwhile */
-      const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      /* "#%" can't be decoded: then no word to go back to, rather than
+       * the rest of the script stopped */
+      let target = null;
+      try {
+        target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      } catch (error) {
+        /* An address made by hand */
+      }
       if (target) {
         let moved = false;
         const stop = () => { moved = true; };
