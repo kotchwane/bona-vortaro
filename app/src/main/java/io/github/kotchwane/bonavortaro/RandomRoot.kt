@@ -55,7 +55,7 @@ object RandomRoot {
     private fun count(context: Context): Int =
         count ?: synchronized(this) {
             count ?: try {
-                ArticleFiles.count(context)
+                ArticleFiles.count(context.dictionary)
             } catch (e: IOException) {
                 0
             }.also { count = it }

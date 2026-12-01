@@ -62,53 +62,25 @@ object WordAnalyses {
     private var entries: IndexEntries? = null
 
     /** How a word missing from the dictionary may be built, with what its
-     * pieces mean; null if it can't be cut. Disk access: not on the main
-     * thread. */
+     * pieces mean; null if it can't be cut (Analyses.withRoot). Disk
+     * access: not on the main thread. */
     @Synchronized
     fun find(context: Context, word: String, needsEnding: Boolean = false): ShownAnalysis? {
         val index = index(context) ?: return null
-        /* Nothing worth showing for a beginning without its root */
-        val readings = WordAnalyser.analyse(word, index, needsEnding = needsEnding)
-            .filter { analysis -> analysis.pieces.any { it.kind == WordPiece.Kind.ROOT } }
-            .map { ShownReading(it, shownPieces(context, index, it)) }
-        return if (readings.isEmpty()) null else ShownAnalysis(readings)
+        return shown(context, index, Analyses.withRoot(word, index, needsEnding))
     }
 
-    /** How a word only Wiktionary has is built, shown under its words
-     * only when the cut can be trusted (user, 2026-11-10): not for a word
-     * advised against, whose page says what to say instead; as the English
-     * Wiktionary cuts it when it says ("mar·virin"), and not if it says
-     * the word was borrowed whole ("oceloto"); else the app's own cut, but
-     * not of a word that looks like one of its translations, which the
-     * reader understands anyway and the cut gets wrong ("valino", val·in·o
-     * for valine; "holdingo", hold·ing·o for holding company). Disk access:
-     * not on the main thread. */
+    /** How a word only Wiktionary has is built, under its words, when the
+     * cut can be trusted (Analyses.forWiktionaryWord). Disk access: not on
+     * the main thread. */
+    @Synchronized
     fun forWiktionaryWord(context: Context, word: String, foreign: List<String>, discouraged: Boolean): ShownAnalysis? {
-        if (discouraged)
-            return null
-        val made = Vikivortaro.madeOf(context, word)
-        if (made == Vikivortaro.BORROWED)
-            return null
-        val shown = find(context, word, needsEnding = true) ?: return null
-        if (made != null)
-            return shown.readings.firstOrNull { agrees(it.analysis, made.split('·')) }?.let { ShownAnalysis(listOf(it)) }
-        val lookalike = foreign.any { words ->
-            Frequency.looksLike(words, word) || words.split(' ', '-').any { it.length > 3 && Frequency.looksLike(it, word) }
-        }
-        return shown.takeUnless { lookalike }
+        val index = index(context) ?: return null
+        return shown(context, index, Analyses.forWiktionaryWord(context.dictionary, index, word, foreign, discouraged).orEmpty())
     }
 
-    /** Whether a cut of the app agrees with the stems Wiktionary gives,
-     * as finely or less: "kaf·o·farist" with kaf·far·ist, not
-     * "neregul·ar" with ne·regular */
-    internal fun agrees(analysis: WordAnalysis, stems: List<String>): Boolean {
-        val ours = analysis.pieces.filter { it.kind != WordPiece.Kind.ENDING && it.kind != WordPiece.Kind.LINK }
-            .map { it.text.lowercase(java.util.Locale.ROOT) }
-        if (!analysis.complete || ours.joinToString("") != stems.joinToString(""))
-            return false
-        fun cuts(parts: List<String>) = parts.runningFold(0) { at, part -> at + part.length }.drop(1).dropLast(1).toSet()
-        return cuts(stems).containsAll(cuts(ours))
-    }
+    private fun shown(context: Context, index: IndexEntries, readings: List<WordAnalysis>): ShownAnalysis? =
+        if (readings.isEmpty()) null else ShownAnalysis(readings.map { ShownReading(it, shownPieces(context, index, it)) })
 
     /** A word "Vortoj de la bona lingvo" proposes, as the group cut it
      * ("urin·kanal·inflam·o"), with what its parts mean. Disk access: not
@@ -121,8 +93,8 @@ object WordAnalyses {
     }
 
     private fun index(context: Context): IndexEntries? = entries ?: try {
-        val levels = OfficialLists.articleLevels(OfficialLists.get(context))
-        IndexEntries(TrieCache.getTrie(context, "eo")) { levels[it] }.also { entries = it }
+        val levels = Officiality.articleLevels(OfficialLists.get(context))
+        IndexEntries(TrieCache.getTrie(context.dictionary, "eo")) { levels[it] }.also { entries = it }
     } catch (e: IOException) {
         Log.w(TAG, "Failed to load the index of Esperanto")
         null
@@ -130,15 +102,14 @@ object WordAnalyses {
 
     private fun shownPieces(context: Context, index: IndexEntries, analysis: WordAnalysis) =
         analysis.pieces.mapNotNull { piece ->
+            val entry = piece.entry
             when {
-                piece.entry != null -> index.result(piece.entry)?.let {
-                    /* A suffix by its word, like "ulo", even when that word
-                     * says nothing on its own (ejo) or only by the suffix
-                     * (igi): the word as label, the suffix's definition */
-                    val label = SUFFIX_WORDS[piece.text]?.takeIf { word -> index.result(word) != null }
-                    ShownPiece(label ?: piece.entry, it, SearchPreviews.get(context, it)?.definition)
+                entry != null -> index.result(entry)?.let {
+                    /* A suffix by its word, like "ulo" */
+                    val label = WordAnalysis.SUFFIX_WORDS[piece.text]?.takeIf { word -> index.result(word) != null }
+                    ShownPiece(label ?: entry, it, SearchPreviews.get(context, it)?.definition)
                 }
-                piece.kind == WordPiece.Kind.ENDING && piece.text in VERB_ENDINGS ->
+                piece.kind == WordPiece.Kind.ENDING && piece.text in WordAnalysis.VERB_ENDINGS ->
                     ShownPiece("-${piece.text}", null, null, ending = piece.text)
                 else -> null
             }
@@ -146,8 +117,6 @@ object WordAnalyses {
 
 }
 
-private val VERB_ENDINGS = setOf("as", "is", "os", "us", "u")
-private val SUFFIX_WORDS = mapOf("ej" to "ejo", "ig" to "igi", "iĝ" to "iĝi")
 
 /* The rows shown at first; the others on demand */
 private const val SHOWN_PIECES = 5
@@ -239,19 +208,10 @@ fun WordAnalysisView(shown: ShownAnalysis, onOpen: (SearchResult) -> Unit, modif
     }
 }
 
-/** "kafej + estro", "mal + antaŭvidebla": the ending with the last piece, as
- * the reader thinks of words; a verb ending apart, as it has its row
- * ("sentem + u"); the vowel that joins two pieces with the first, of
- * which it is most often the ending ("ago + povo", "dube + flava"); what
+/** "kafej + estro", "mal + antaŭvidebla" (WordAnalysis.shownParts); what
  * couldn't be recognised fainter */
 private fun cutWord(analysis: WordAnalysis, faint: androidx.compose.ui.graphics.Color) = buildAnnotatedString {
-    val shown = mutableListOf<String>()
-    for (piece in analysis.pieces) {
-        val glued = shown.isNotEmpty() &&
-            (piece.kind == WordPiece.Kind.LINK || piece.kind == WordPiece.Kind.ENDING && piece.text !in VERB_ENDINGS)
-        if (glued) shown[shown.lastIndex] += piece.text else shown.add(piece.text)
-    }
-    append(shown.joinToString(" + "))
+    append(analysis.shownParts().joinToString(" + "))
     if (!analysis.complete)
         withStyle(SpanStyle(color = faint)) { append(" + …" + analysis.unrecognised) }
 }

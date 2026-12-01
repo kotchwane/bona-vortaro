@@ -151,9 +151,9 @@ class SearchActivity : BonaActivity() {
 
         /* Vikivortaro's data, which the search in Esperanto reads too:
          * read meanwhile, rather than at the first word typed */
-        lifecycleScope.launch(Dispatchers.IO) { Vikivortaro.preload(applicationContext) }
-        lifecycleScope.launch(Dispatchers.IO) { BonaLingvo.preload(applicationContext) }
-        lifecycleScope.launch(Dispatchers.IO) { Frequency.preload(applicationContext) }
+        lifecycleScope.launch(Dispatchers.IO) { Vikivortaro.preload(applicationContext.dictionary) }
+        lifecycleScope.launch(Dispatchers.IO) { BonaLingvo.preload(applicationContext.dictionary) }
+        lifecycleScope.launch(Dispatchers.IO) { Frequency.preload(applicationContext.dictionary) }
 
         searchLanguages = BonaSettings.getSearchLanguages(this)
         selected = (savedInstanceState?.getString(STATE_SELECTED)
@@ -201,7 +201,7 @@ class SearchActivity : BonaActivity() {
         super.onStart()
         textSize = BonaSettings.getTextSize(this)
         keepHistory = BonaSettings.getKeepHistory(this)
-        vikiShown = Vikivortaro.shownLanguages(this).map { it.code }
+        vikiShown = Vikivortaro.shownLanguages(this.dictionary).map { it.code }
         loadHistory()
     }
 
@@ -413,7 +413,7 @@ private fun SearchScreen(
         value = if (query.isBlank()) null else withContext(Dispatchers.Default) {
             /* Stopped when another key is typed: its words would come too
              * late to be shown */
-            DictionarySearch.search(context, searchOrder, query) { !isActive }
+            DictionarySearch.search(context.dictionary, searchOrder, query) { !isActive }
         }
     }
 

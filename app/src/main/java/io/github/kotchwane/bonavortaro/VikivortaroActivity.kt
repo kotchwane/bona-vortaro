@@ -101,7 +101,7 @@ fun VikiResultRow(
     action: (@Composable () -> Unit)? = null,
     /** Whether the words of the result's Wiktionary show: the translations
      * in its language do */
-    inLanguage: Boolean = VikiLanguage.of(result.language)?.let { Vikivortaro.inArticles(LocalContext.current, it) } == true,
+    inLanguage: Boolean = VikiLanguage.of(result.language)?.let { Vikivortaro.inArticles(LocalContext.current.dictionary, it) } == true,
 ) {
     val context = LocalContext.current
     /* Only Esperanto under a word in the search: Reta Vortaro's
@@ -141,7 +141,7 @@ fun VikiResultRow(
             /* Advised against by "Vortoj de la bona lingvo", as Reta
              * Vortaro's words */
             val advice by produceState<BonaLingvoEntry?>(null, result.esperanto) {
-                value = withContext(Dispatchers.IO) { BonaLingvo.discouraged(context, result) }
+                value = withContext(Dispatchers.IO) { BonaLingvo.discouraged(context.dictionary, result) }
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 /* The label after the word, on the next line when it doesn't
@@ -199,7 +199,7 @@ fun VikiResultRow(
             if (!nothingToSay) Text(
                 advice?.let { preferredLine(it) } ?: AnnotatedString(if (result.inEsperanto)
                     if (result.definition != null)
-                        result.definition
+                        result.definition!!
                     /* Only a translation table gives it: which, for every
                      * reader, as its page says, its words being all there
                      * is to it (user, 2026-11-11) */
@@ -259,8 +259,8 @@ class VikivortaroActivity : BonaActivity() {
 
     override fun onStart() {
         super.onStart()
-        vikiLanguages = Vikivortaro.shownLanguages(this)
-        readerOrder = Vikivortaro.readerOrder(this)
+        vikiLanguages = Vikivortaro.shownLanguages(this.dictionary)
+        readerOrder = Vikivortaro.readerOrder(this.dictionary)
         textSize = BonaSettings.getTextSize(this)
     }
 
@@ -337,13 +337,13 @@ private fun VikiPage(
     val foreign by produceState(emptyList<ForeignWords>(), word, vikiLanguages, readerOrder) {
         value = withContext(Dispatchers.IO) {
             fun wordsIn(languages: List<VikiLanguage>) =
-                languages.map { ForeignWords(it.code, Vikivortaro.foreignOf(context, it, word), Vikivortaro.description(context, it, word),
-                    hasPage = Vikivortaro.hasPage(context, it, word)) }
+                languages.map { ForeignWords(it.code, Vikivortaro.foreignOf(context.dictionary, it, word), Vikivortaro.description(context.dictionary, it, word),
+                    hasPage = Vikivortaro.hasPage(context.dictionary, it, word)) }
                     .filter { it.words.isNotEmpty() || it.description != null }
             val all = wordsIn(readerOrder)
-            if (all.any { it.description != null } || Vikivortaro.definition(context, word) != null)
+            if (all.any { it.description != null } || Vikivortaro.definition(context.dictionary, word) != null)
                 wordsIn(vikiLanguages)
-            else all.map { it.copy(senses = Vikivortaro.senses(context, VikiLanguage.of(it.language)!!, word)) }
+            else all.map { it.copy(senses = Vikivortaro.senses(context.dictionary, VikiLanguage.of(it.language)!!, word)) }
         }
     }
     /* Its definition in the Esperanto Wiktionary, for every reader; what
@@ -360,7 +360,7 @@ private fun VikiPage(
      * reader see a wrong guess ("potirono" isn't po + tir + ono):
      * "marvirino", mar + vir + in + o (user, 2026-11-10) */
     val otherCase by produceState<String?>(null, word) {
-        value = withContext(Dispatchers.IO) { Vikivortaro.otherCase(context, word) }
+        value = withContext(Dispatchers.IO) { Vikivortaro.otherCase(context.dictionary, word) }
     }
     val analysis by produceState<ShownAnalysis?>(null, word, read, foreign) {
         value = if (definitionRead)
@@ -602,9 +602,9 @@ private class PageSources(
 ) {
     companion object {
         fun read(context: Context, word: String): PageSources {
-            val advice = BonaLingvo.entry(context, word)
+            val advice = BonaLingvo.entry(context.dictionary, word)
             val index = try {
-                TrieCache.getTrie(context, "eo")
+                TrieCache.getTrie(context.dictionary, "eo")
             } catch (e: IOException) {
                 null
             }
@@ -614,18 +614,18 @@ private class PageSources(
             val first = advice?.preferred?.firstOrNull()?.let { targets[it.word] }
             val withPage = advice?.preferred.orEmpty().map { it.word }.filter { it !in targets }.filter {
                 val target = BonaLingvo.withoutBrackets(it)
-                Vikivortaro.esperantoResult(context, target) != null || Vikivortaro.anyForeignOf(context, target) ||
-                    BonaLingvo.entry(context, target) != null
+                Vikivortaro.esperantoResult(context.dictionary, target) != null || Vikivortaro.anyForeignOf(context.dictionary, target) ||
+                    BonaLingvo.entry(context.dictionary, target) != null
             }.toSet()
             return PageSources(
-                definition = Vikivortaro.definition(context, word),
+                definition = Vikivortaro.definition(context.dictionary, word),
                 advice = advice,
                 targets = targets,
                 withPage = withPage,
                 firstDefinition = first?.let { SearchPreviews.get(context, it)?.definition },
-                inViki = Vikivortaro.esperantoResult(context, word) != null || Vikivortaro.anyForeignOf(context, word),
-                vikiLanguage = Vikivortaro.esperantoResult(context, word)?.language
-                    ?: Vikivortaro.readerOrder(context).firstOrNull { Vikivortaro.foreignOf(context, it, word).isNotEmpty() }?.code,
+                inViki = Vikivortaro.esperantoResult(context.dictionary, word) != null || Vikivortaro.anyForeignOf(context.dictionary, word),
+                vikiLanguage = Vikivortaro.esperantoResult(context.dictionary, word)?.language
+                    ?: Vikivortaro.readerOrder(context.dictionary).firstOrNull { Vikivortaro.foreignOf(context.dictionary, it, word).isNotEmpty() }?.code,
             )
         }
     }

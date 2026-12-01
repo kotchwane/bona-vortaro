@@ -101,8 +101,8 @@ class WordAnalysisIndexTest {
     fun ofTwoEntriesWrittenAlikeTheOfficialOneIsShown() {
         val officiality = File("src/main/assets/officiality.txt")
         assumeTrue("the dictionary isn't built", file.exists() && officiality.exists())
-        val entries = OfficialLists.parse(officiality.readText())
-        val levels = OfficialLists.articleLevels(entries)
+        val entries = Officiality.parse(officiality.readText())
+        val levels = Officiality.articleLevels(entries)
         val index = IndexEntries(file.inputStream().use { Trie(it) }) { levels[it] }
         /* kor·lando: "koro" the heart (Fundamento), not the measure of
          * volume (issue #1) */
@@ -124,10 +124,22 @@ class WordAnalysisIndexTest {
     }
 
     @Test
+    fun aPrefixIsItsOwnEntryEvenBehindManyPhrases() {
+        assumeTrue("the dictionary isn't built", file.exists())
+        val index = IndexEntries(file.inputStream().use { Trie(it) })
+        /* "ne-" and "al-" come after "ne antaŭ", the proverbs…: the prefix,
+         * not the word "ne" */
+        assertEquals("ne-", index.result("ne-")?.word)
+        assertEquals("al-", index.result("al-")?.word)
+        assertEquals("ne-", WordAnalyser.analyse("neantikva", index).first().pieces[0].entry)
+        assertEquals("-ej", index.result("-ej")?.word)
+    }
+
+    @Test
     fun theListsPartsAreKeptAndExplained() {
         val officiality = File("src/main/assets/officiality.txt")
         assumeTrue("the dictionary isn't built", file.exists() && officiality.exists())
-        val levels = OfficialLists.articleLevels(OfficialLists.parse(officiality.readText()))
+        val levels = Officiality.articleLevels(Officiality.parse(officiality.readText()))
         val index = IndexEntries(file.inputStream().use { Trie(it) }) { levels[it] }
         fun read(parts: String) = WordAnalyser.fromParts(parts, index).pieces.map { "${it.text}:${it.kind}:${it.entry}" }
         assertEquals(listOf("urin:ROOT:urino", "kanal:ROOT:kanalo", "inflam:ROOT:inflamo", "o:ENDING:null"), read("urin·kanal·inflam·o"))
@@ -139,7 +151,7 @@ class WordAnalysisIndexTest {
         assertEquals(index.result("alta")?.article, index.result(pieces[0].entry!!)?.article)
         assertEquals(index.result("timi")?.article, index.result(pieces[2].entry!!)?.article)
         /* A prefix, even after a root */
-        assertEquals("el:PREFIX:el", read("sperm·el·ĵet·i")[1])
+        assertEquals("el:PREFIX:el-", read("sperm·el·ĵet·i")[1])
         assertEquals("mal:PREFIX:mal-", read("alt·o·tim·mal·san·o")[3])
     }
 

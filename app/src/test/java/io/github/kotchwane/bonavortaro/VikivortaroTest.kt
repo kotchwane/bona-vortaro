@@ -349,12 +349,12 @@ class VikivortaroTest {
         val entries = IndexEntries(trie("eo"))
         fun readings(word: String) = WordAnalyser.analyse(word, entries, needsEnding = true)
         /* kaf·o·farist: as finely or less than kaf·far·ist */
-        assertTrue(readings("kafofaristo").any { WordAnalyses.agrees(it, listOf("kaf", "far", "ist")) })
+        assertTrue(readings("kafofaristo").any { Analyses.agrees(it, listOf("kaf", "far", "ist")) })
         /* neregul·ar·a isn't ne·regular; ne·regular·a is */
         val neregulara = readings("neregulara")
-        assertFalse(WordAnalyses.agrees(neregulara.first(), listOf("ne", "regular")))
-        assertTrue(neregulara.any { WordAnalyses.agrees(it, listOf("ne", "regular")) })
-        assertFalse(readings("margrafo").any { WordAnalyses.agrees(it, listOf("margraf")) })
+        assertFalse(Analyses.agrees(neregulara.first(), listOf("ne", "regular")))
+        assertTrue(neregulara.any { Analyses.agrees(it, listOf("ne", "regular")) })
+        assertFalse(readings("margrafo").any { Analyses.agrees(it, listOf("margraf")) })
     }
 
     @Test

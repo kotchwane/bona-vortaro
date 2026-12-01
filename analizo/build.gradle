@@ -1,0 +1,19 @@
+/* The analysis of the words (core's WordAnalysis, the same file) compiled
+ * to JavaScript, for the website: "kafejestro" → kafej·estr·o, in the
+ * browser, as the app shows it. Built for the export (./gradlew
+ * :export:run), which copies it into the site; the app doesn't use it. */
+apply plugin: 'org.jetbrains.kotlin.multiplatform'
+
+kotlin {
+    js {
+        browser()
+        useEsModules()
+        binaries.library()
+    }
+    sourceSets {
+        jsMain {
+            /* The code shared with core: one copy */
+            kotlin.srcDir '../core/src/shared/kotlin'
+        }
+    }
+}
