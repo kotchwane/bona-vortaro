@@ -461,6 +461,8 @@ main.sxargas { opacity: 0.5; }
 @media (prefers-reduced-motion: reduce) {
   .vorto:target { animation: none; }
   main { transition: none; }
+  .agordoj[open], .agordoj[open]::backdrop { animation: none !important; }
+  body, html.kun-panelo body { transition: none !important; }
 }
 .alia-lingvo { font-style: italic; margin: 10px 0 4px; }
 
@@ -607,6 +609,27 @@ main.sxargas { opacity: 0.5; }
   .agordoj { width: 100%; max-width: 100%; max-height: 85vh; margin: auto 0 0; border-radius: 16px 16px 0 0; }
 }
 html.kun-panelo body { padding-right: 380px; }
+
+/* Opening and closing (user, 2026-12-01), as Material's sheets: the panel
+ * slides in from the side, the page making room at the same pace; the
+ * sheet from the bottom, over a backdrop that darkens. A decelerating
+ * curve to come in, an accelerating one, shorter, to go */
+.agordoj[open] { animation: agordoj-el-sube 300ms cubic-bezier(0.05, 0.7, 0.1, 1); }
+.agordoj[open]::backdrop { animation: agordoj-malheligxo 300ms ease-out; }
+.agordoj.panelo[open] { animation-name: agordoj-el-flanko; }
+.agordoj.eliras[open] { animation: agordoj-al-sube 200ms cubic-bezier(0.3, 0, 0.8, 0.15) forwards; }
+.agordoj.eliras[open]::backdrop { animation: agordoj-heligxo 200ms ease-in forwards; }
+.agordoj.panelo.eliras[open] { animation-name: agordoj-al-flanko; }
+@keyframes agordoj-el-sube { from { transform: translateY(100%); } }
+@keyframes agordoj-al-sube { to { transform: translateY(100%); } }
+@keyframes agordoj-el-flanko { from { transform: translateX(100%); } }
+@keyframes agordoj-al-flanko { to { transform: translateX(100%); } }
+@keyframes agordoj-malheligxo { from { opacity: 0; } }
+@keyframes agordoj-heligxo { to { opacity: 0; } }
+@media (min-width: 1000px) {
+  body { transition: padding-right 200ms cubic-bezier(0.3, 0, 0.8, 0.15); }
+  html.kun-panelo body { transition: padding-right 300ms cubic-bezier(0.05, 0.7, 0.1, 1); }
+}
 
 /* From 1200 px: the words of the article in the left margin, in view while
  * it is read, the one being read marked; the article keeps its place. With

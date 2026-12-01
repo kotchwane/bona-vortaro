@@ -325,10 +325,34 @@
   let dialog = null;
   /* The width from which the settings are a panel beside the page */
   const WIDE = '(min-width: 1000px)';
+  /* Closed by sliding away, as it came (stilo.css), then really closed;
+   * at once for those who want less motion */
+  function closeSettings() {
+    if (!dialog?.open || dialog.classList.contains('eliras'))
+      return;
+    const closing = dialog;
+    /* The page slides back at the same time */
+    root.classList.remove('kun-panelo');
+    closing.classList.add('eliras');
+    const done = () => {
+      if (!closing.open)
+        return;
+      closing.classList.remove('eliras');
+      closing.close();
+    };
+    if (getComputedStyle(closing).animationName === 'none')
+      done();
+    else {
+      closing.addEventListener('animationend', done, { once: true });
+      /* If the animation never ends (a hidden tab) */
+      setTimeout(done, 400);
+    }
+  }
+
   async function openSettings() {
     /* The gear again: closed */
     if (dialog?.open) {
-      dialog.close();
+      closeSettings();
       return;
     }
     const all = await languageNames();
@@ -377,6 +401,9 @@
           ].map(([page, label]) => element('li', {}, element('a', { href: new URL(page, searchPage).href }, label))))),
         element('p', { class: 'klarigo' }, 'La agordoj restas nur en ĉi tiu retumilo.'),
         element('button', { class: 'fermi', value: 'fermi' }, 'Fermi')));
+    /* "Fermi" too slides it away */
+    dialog.querySelector('form').addEventListener('submit', event => { event.preventDefault(); closeSettings(); });
+    dialog.addEventListener('close', () => gear?.focus());
     document.body.append(dialog);
     /* On a wide screen, a panel beside the page, which stays visible and
      * shows each change at once; on a phone, a sheet over it */
@@ -387,7 +414,7 @@
       /* A click outside closes it: each change is already kept */
       const outsidePanel = event => {
         if (dialog?.open && !dialog.contains(event.target) && !event.target.closest('.agordoj-butono'))
-          dialog.close();
+          closeSettings();
       };
       document.addEventListener('pointerdown', outsidePanel, true);
       dialog.addEventListener('close', () => {
@@ -395,10 +422,12 @@
         document.removeEventListener('pointerdown', outsidePanel, true);
       });
       dialog.show();
-      dialog.addEventListener('keydown', event => { if (event.key === 'Escape') { dialog.close(); gear?.focus(); } });
+      dialog.addEventListener('keydown', event => { if (event.key === 'Escape') { closeSettings(); gear?.focus(); } });
     } else {
       /* A click on the darkened page around it closes it, as Esc does */
-      dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+      dialog.addEventListener('click', event => { if (event.target === dialog) closeSettings(); });
+      /* Esc too slides it away */
+      dialog.addEventListener('cancel', event => { event.preventDefault(); closeSettings(); });
       dialog.showModal();
     }
     dialog.querySelector('h2').focus();
@@ -723,6 +752,10 @@
   if (gear) {
     gear.hidden = false;
     gear.addEventListener('click', openSettings);
+    /* The names of the languages fetched as the pointer or the focus
+     * comes, so that the first opening doesn't wait for them */
+    for (const coming of ['pointerenter', 'focus', 'touchstart'])
+      gear.addEventListener(coming, languageNames, { once: true, passive: true });
   }
   /* The shortcut of the theme: to the other one, kept as the Etoso */
   const themeButton = document.querySelector('.etoso-butono');
