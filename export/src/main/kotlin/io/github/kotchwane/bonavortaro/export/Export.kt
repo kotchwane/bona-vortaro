@@ -176,6 +176,7 @@ private class Export(val assets: Assets, val folder: File, val kept: (String) ->
             }
             Inserts(sql, "INSERT INTO artikoloj_nova (numero, dosiero, titolo, radiko, unua) VALUES ").use { inserts -> articleRows.forEach(inserts::add) }
             Inserts(sql, "INSERT INTO sekcioj_nova (artikolo, sekcio, vorto, difino, pluraj) VALUES ").use { inserts -> sectionRows.forEach(inserts::add) }
+            wordCount = sectionRows.size
             println("$count articles")
             /* The Esperanto words only Vikivortaro has: a page each */
             val vikiEsperanto = Vikivortaro.allEsperanto(dictionary)
@@ -502,6 +503,9 @@ private class Export(val assets: Assets, val folder: File, val kept: (String) ->
 
     /** The search page and the style, from web/; in index.php, the
      * addresses of the style and the script with their version */
+    /* The words of Reta Vortaro's cards, for the home page */
+    var wordCount = 0
+
     fun copyWeb() {
         val web = File("web")
         web.walkTopDown().filter { it.isFile && (!it.name.startsWith(".") || it.name == ".htaccess") && it.name !in setOf("config.php", "config.example.php", "README.md") }.forEach {
@@ -511,7 +515,10 @@ private class Export(val assets: Assets, val folder: File, val kept: (String) ->
                 target.writeText(it.readText().replace("href=\"stilo.css\"", "href=\"stilo.css?v=$VERSION\"").replace("src=\"serco.js\"", "src=\"serco.js?v=$VERSION\"")
                     /* The inline script, the same as the static pages' (komuna.php
                      * sends the policy) */
-                    .replace("{{KAPA_SKRIPTO}}", HEAD_SCRIPT))
+                    .replace("{{KAPA_SKRIPTO}}", HEAD_SCRIPT)
+                    /* What the home page says of the dictionary, counted */
+                    .replace("{{VORTOJ}}", "%,d".format(Locale.ROOT, wordCount).replace(",", "\u202f"))
+                    .replace("{{LINGVOJ}}", languageNames.keys.count { it != "eo" && kept(it) }.toString()))
             else if (it.name == "komuna.php")
                 target.writeText(it.readText().replace("{{CSP}}", CONTENT_SECURITY_POLICY))
             else

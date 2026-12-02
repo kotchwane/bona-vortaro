@@ -658,7 +658,11 @@ const val SETTINGS_BUTTON = """<button type="button" class="agordoj-butono" aria
 /** The way home in the bar, the star of the name (user, 2026-12-01):
  * shown by serco.js once the name, at the top, has scrolled away */
 fun homeButton(root: String) =
-    "<a class=\"hejmo-butono\" href=\"$root\" aria-label=\"Hejmo\" title=\"Hejmo: Bona vortaro\" tabindex=\"-1\"><span aria-hidden=\"true\">★</span></a>"
+    "<a class=\"hejmo-butono\" href=\"$root\" aria-label=\"Hejmo\" title=\"Hejmo: Bona vortaro\" tabindex=\"-1\"><span aria-hidden=\"true\">★</span></a>" +
+        /* On a wide screen, the name and "laŭ Reta Vortaro" themselves, in
+         * the margins of the bar (user, 2026-12-02) */
+        "<a class=\"supro-nomo\" href=\"$root\" tabindex=\"-1\" aria-hidden=\"true\">Bona vortaro<span class=\"stelo\">★</span></a>" +
+        "<a class=\"supro-lau\" href=\"https://reta-vortaro.de/\" tabindex=\"-1\" aria-hidden=\"true\">laŭ Reta Vortaro</a>"
 
 /* The magnifying glass of the search field */
 private const val MAGNIFIER = """<svg class="lupeo" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>"""
