@@ -366,6 +366,18 @@ i .mis, .ekz .mis { font-style: normal; }
 
 /* The search field and the gear of the settings, as in the app */
 .serco-linio { display: flex; align-items: center; gap: 8px; }
+/* The way home, the star of the name: it comes into the bar once the name
+ * has scrolled away (serco.js), so that it is never shown twice; the
+ * search field makes room for it smoothly */
+.hejmo-butono {
+  flex: none; display: flex; align-items: center; justify-content: center;
+  width: 0; height: 44px; margin-right: -8px; overflow: hidden; opacity: 0;
+  border-radius: 50%; color: var(--stelo); font-size: 1.6rem; line-height: 1; text-decoration: none;
+  transition: width 200ms ease, margin 200ms ease, opacity 200ms ease;
+}
+.hejmo-butono.videbla { width: 44px; margin-right: 0; opacity: 1; }
+.hejmo-butono:hover { background: var(--peceto); }
+@media (prefers-reduced-motion: reduce) { .hejmo-butono { transition: none; } }
 .serco-linio .serco { flex: 1; min-width: 0; }
 .agordoj-butono { flex: none; width: 44px; height: 44px; padding: 8px; border: 0; border-radius: 50%; background: none; cursor: pointer; }
 .agordoj-butono svg { width: 28px; height: 28px; fill: var(--pala); }
