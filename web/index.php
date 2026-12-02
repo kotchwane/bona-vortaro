@@ -535,13 +535,15 @@ $nomo_de = fn(string $lingvo) => $lingvo === 'eo' ? 'Esperanto' : $lingvoj[$ling
 <p class="apo-butonoj"><a class="butono" href="https://play.google.com/store/apps/details?id=io.github.kotchwane.bonavortaro">Google Play</a><a class="butono" href="https://f-droid.org/packages/io.github.kotchwane.bonavortaro/">F-Droid</a></p>
 </div>
 </section>
+<?php /* On the tab EO, whichever the reader used last (user, 2026-12-02):
+       * "raison" is found in French once Esperanto has nothing */ ?>
 <section class="provu" aria-labelledby="provu-titolo">
 <h2 id="provu-titolo">Provu ekzemple</h2>
 <ul>
 <li><a href="vortoj/cxeval.html"><b>ĉevalo</b><span>artikolo kun difinoj, ekzemploj kaj tradukoj</span></a></li>
-<li><a href="?q=sxipo"><b>sxipo</b><span>x-sistemo: ŝipo</span></a></li>
-<li><a href="?q=raison&amp;l=fr"><b>raison</b><span>vorto el via lingvo</span></a></li>
-<li><a href="?q=kafejestro"><b>kafejestro</b><span>nekonata vorto, analizita</span></a></li>
+<li><a href="?q=sxipo&amp;en=eo"><b>sxipo</b><span>x-sistemo: ŝipo</span></a></li>
+<li><a href="?q=raison&amp;l=fr&amp;en=eo"><b>raison</b><span>vorto el via lingvo</span></a></li>
+<li><a href="?q=kafejestro&amp;en=eo"><b>kafejestro</b><span>nekonata vorto, analizita</span></a></li>
 </ul>
 </section>
 </div>
