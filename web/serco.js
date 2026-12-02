@@ -573,13 +573,13 @@
     if (article || word.value.trim() !== '' || !main.querySelector('.hejmo'))
       return;
     const history = settings.historio ? readHistory() : [];
+    /* Only when there is something to show: a first visit sees no empty
+     * section (user, 2026-12-02) */
+    if (history.length === 0)
+      return;
     const section = element('section', { class: 'historio', 'aria-labelledby': 'historio-titolo' },
       element('h2', { id: 'historio-titolo' }, 'Lastaj serĉoj'));
-    if (!settings.historio)
-      section.append(element('p', { class: 'konsilo' }, 'La historio estas malŝaltita en la agordoj.'));
-    else if (history.length === 0)
-      section.append(element('p', { class: 'konsilo' }, 'Ĉi tie aperos la vortoj, kiujn vi serĉos.'));
-    else {
+    {
       const list = element('ul', { class: 'rezultoj' });
       for (const entry of history) {
         const remove = element('button', { type: 'button', class: 'forigi', 'aria-label': `Forigi el la historio: ${entry.linio}`, title: 'Forigi el la historio' }, '×');
@@ -603,7 +603,7 @@
       });
       section.append(list, clear);
     }
-    /* After the random root, as in the app */
+    /* After the random root, as in the app (user, 2026-12-02) */
     const home = main.querySelector('.hejmo');
     const random = home.querySelector('.hazarda-radiko');
     if (random) random.after(section); else home.prepend(section);
@@ -986,16 +986,32 @@
   foldWordList();
 
   /* The way home in the bar: the star, once the name of the site, at the
-   * top, is out of view (user, 2026-12-01) */
+   * top, is out of view (user, 2026-12-01). From 1200 px, the name and
+   * "laŭ Reta Vortaro" are always beside the bar instead, and the top line
+   * is there only for screen readers (stilo.css; user and UX review,
+   * 2026-12-02); with the settings open, the margins have room for them
+   * from 1580 px only, and the star stands for them until then */
   const homeButton = document.querySelector('.hejmo-butono');
   const name = document.querySelector('.marko');
-  if (homeButton && name && window.IntersectionObserver) {
-    new IntersectionObserver(([entry]) => {
-      const shown = !entry.isIntersecting;
-      homeButton.classList.toggle('videbla', shown);
-      /* Reached by the keyboard only when it is there */
-      homeButton.tabIndex = shown ? 0 : -1;
-    }).observe(name);
+  const wide = window.matchMedia('(min-width: 1200px)');
+  const margins = document.querySelectorAll('.supro-nomo, .supro-lau');
+  let nameInView = true;
+  function placeName() {
+    const shown = !nameInView || wide.matches;
+    homeButton.classList.toggle('videbla', shown);
+    /* The keyboard reaches only what is seen */
+    homeButton.tabIndex = shown ? 0 : -1;
+    for (const link of name.querySelectorAll('a')) link.tabIndex = wide.matches ? -1 : 0;
+    for (const link of margins) {
+      link.tabIndex = wide.matches ? 0 : -1;
+      if (wide.matches) link.removeAttribute('aria-hidden'); else link.setAttribute('aria-hidden', 'true');
+    }
+  }
+  if (homeButton && name) {
+    if (window.IntersectionObserver)
+      new IntersectionObserver(([entry]) => { nameInView = entry.isIntersecting; placeName(); }).observe(name);
+    wide.addEventListener('change', placeName);
+    placeName();
   }
 
   /* The height of the bar, under which the tabs stay and the words opened

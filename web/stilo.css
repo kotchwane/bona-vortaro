@@ -72,6 +72,11 @@
   --sur-ligilo: #fffaef;
   --akcento: #8a4b2a;
   --linio: #d9cdb4;
+  /* The borders of what can be tapped: darker (UX review, 2026-12-02) */
+  --karto-linio: color-mix(in srgb, var(--linio), var(--teksto) 22%);
+  /* The app's screenshot of the theme */
+  --apo-hela: block;
+  --apo-malhela: none;
   --strio: #a8997e;
   --peceto: #e6dcc5;
   --stelo: #0f7a35;
@@ -97,6 +102,8 @@
     --sur-ligilo: #0a1330;
     --akcento: #e2b07a;
     --linio: #2c3a5c;
+    --apo-hela: none;
+    --apo-malhela: block;
     --strio: #6f7d95;
     --peceto: #1d2a4a;
     --stelo: #47c26b;
@@ -118,6 +125,8 @@
   --sur-ligilo: #0a1330;
   --akcento: #e2b07a;
   --linio: #2c3a5c;
+  --apo-hela: none;
+  --apo-malhela: block;
   --strio: #6f7d95;
   --peceto: #1d2a4a;
   --stelo: #47c26b;
@@ -145,6 +154,7 @@ main { max-width: 720px; margin: 0 auto; padding: 8px 16px 48px; }
 .marko { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; max-width: 720px; margin: 0 auto; padding: 20px 16px 4px; }
 .supro { position: sticky; top: 0; z-index: 10; padding: 10px 16px; background: var(--fono-supre); }
 .supro .serco-linio { max-width: 688px; margin: 0 auto; }
+.marko h1 { margin: 0; font: inherit; }
 .nomo { color: var(--kapvorto); font-size: 1.75rem; font-weight: 700; text-decoration: none; letter-spacing: -0.01em; }
 .stelo { color: var(--stelo); font-size: 0.7em; margin-left: 0.3em; }
 .lau { padding: 8px 0; color: var(--pala); font-style: italic; font-size: 0.9rem; text-decoration: none; }
@@ -194,7 +204,7 @@ main { max-width: 720px; margin: 0 auto; padding: 8px 16px 48px; }
   z-index: 9;
   display: flex;
   align-items: center;
-  gap: 4px 20px;
+  gap: 0 10px;
   flex-wrap: wrap;
   margin: 0 0 4px;
   padding: 4px 2px 0;
@@ -203,8 +213,11 @@ main { max-width: 720px; margin: 0 auto; padding: 8px 16px 48px; }
   box-shadow: 0 0 0 100vmax var(--fono-supre);
   clip-path: inset(0 -100vmax);
 }
+/* 44 px high and wide at least, as touch targets (UX review, 2026-12-02) */
 .langetoj a, .langetoj strong {
-  padding: 4px 2px 6px;
+  min-width: 44px;
+  padding: 10px 4px 8px;
+  text-align: center;
   border-bottom: 3px solid transparent;
   color: var(--pala);
   font-size: 0.95rem;
@@ -378,6 +391,27 @@ i .mis, .ekz .mis { font-style: normal; }
 .hejmo-butono.videbla { width: 44px; margin-right: 0; opacity: 1; }
 .hejmo-butono:hover { background: var(--peceto); }
 @media (prefers-reduced-motion: reduce) { .hejmo-butono { transition: none; } }
+/* On a wide screen, where the margins have room: the name always in the
+ * left one and "laŭ Reta Vortaro" in the right one, as a site's header
+ * (user and UX review, 2026-12-02); the line above the bar is then there
+ * only for screen readers, even with the settings open (the page doesn't
+ * jump), and the star isn't needed. With the settings open, the margins
+ * have room from 1580 px only, as for the list of words */
+.supro .serco-linio { position: relative; }
+.supro-nomo, .supro-lau { display: none; }
+@media (min-width: 1200px) {
+  .marko { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .supro { margin-top: 16px; }
+  html:not(.kun-panelo) .supro-nomo, html:not(.kun-panelo) .supro-lau { display: block; }
+  html:not(.kun-panelo) .hejmo-butono { display: none; }
+}
+@media (min-width: 1580px) {
+  html.kun-panelo .supro-nomo, html.kun-panelo .supro-lau { display: block; }
+  html.kun-panelo .hejmo-butono { display: none; }
+}
+.supro-nomo, .supro-lau { position: absolute; top: 50%; transform: translateY(-50%); white-space: nowrap; text-decoration: none; }
+.supro-nomo { right: calc(100% + 28px); color: var(--kapvorto); font-size: 1.5rem; font-weight: 700; }
+.supro-lau { left: calc(100% + 28px); color: var(--pala); font-style: italic; }
 .serco-linio .serco { flex: 1; min-width: 0; }
 .agordoj-butono { flex: none; width: 44px; height: 44px; padding: 8px; border: 0; border-radius: 50%; background: none; cursor: pointer; }
 .agordoj-butono svg { width: 28px; height: 28px; fill: var(--pala); }
@@ -441,12 +475,10 @@ main.sxargas { opacity: 0.5; }
 .nevidebla { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* The tab "+", which opens the settings */
-.langeto-plus { padding: 0 6px 4px; border: 0; background: none; color: var(--pala); font: inherit; font-size: 1.4rem; line-height: 1; cursor: pointer; }
+.langeto-plus { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 0 6px 2px; border: 0; background: none; color: var(--pala); font: inherit; font-size: 1.4rem; line-height: 1; cursor: pointer; }
 .langeto-plus[hidden] { display: none; }
 
 /* The home page */
-.provu { margin: 16px 0; font-size: 1.1rem; }
-.provu a { font-weight: 600; }
 .konsilo { color: var(--pala); font-size: 0.95rem; }
 
 /* The words of a long article, to go to one */
@@ -468,7 +500,9 @@ main.sxargas { opacity: 0.5; }
 .vortlisto button { padding: 2px 10px; border: 0; border-radius: 999px; background: none; color: var(--ligilo); font: inherit; font-size: 0.95rem; cursor: pointer; }
 
 /* The foot of the pages */
-.piedo { max-width: 720px; margin: 0 auto; padding: 16px 16px 32px; border-top: 1px solid var(--linio); color: var(--pala); font-size: 0.85rem; font-style: italic; }
+/* The line as wide as the text above it (UX review, 2026-12-02) */
+.piedo::before { content: ""; display: block; margin-bottom: 16px; border-top: 1px solid var(--linio); }
+.piedo { max-width: 720px; margin: 0 auto; padding: 0 16px 32px; color: var(--pala); font-size: 0.85rem; font-style: italic; }
 
 @media (prefers-reduced-motion: reduce) {
   .vorto:target { animation: none; }
@@ -573,11 +607,43 @@ main.sxargas { opacity: 0.5; }
 .hazarda { flex: none; width: 84px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 8px; border: 1px solid var(--linio); border-radius: 12px; background: var(--karto); color: var(--kapvorto); text-decoration: none; font-size: 0.75rem; text-align: center; }
 .kubo { width: 30px; height: 30px; fill: currentColor; }
 /* On the search page, before anything is typed: a root to discover */
-.hazarda-radiko { display: flex; align-items: center; gap: 16px; margin: 12px 0; padding: 14px 16px; border: 1px solid var(--linio); border-radius: 12px; background: var(--karto); color: inherit; text-decoration: none; }
+/* The home page (user, 2026-12-02): what the dictionary is, its word of
+ * the day, the searches to try, and the app, not small */
+.hazarda-radiko { display: flex; align-items: center; gap: 16px; margin: 12px 0; padding: 14px 16px; border: 1px solid var(--karto-linio); border-radius: 12px; background: var(--karto); color: inherit; text-decoration: none; }
 .hazarda-radiko:hover { border-color: var(--ligilo); }
 .hazarda-radiko .kubo { flex: none; color: var(--kapvorto); }
 .hazarda-radiko b { display: block; color: var(--kapvorto); }
 .hazarda-radiko span { color: var(--pala); font-size: 0.9rem; font-style: italic; }
+.hejmo h2 { margin: 0 0 8px; color: var(--ligilo); font-size: 0.85rem; letter-spacing: 0.08em; text-transform: uppercase; }
+.prezento { margin: 20px 0; font-size: 1.1rem; line-height: 1.55; }
+.prezento b { color: var(--kapvorto); }
+.provu { margin: 0 0 24px; }
+.provu ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.provu a { display: block; height: 100%; padding: 10px 14px; border: 1px solid var(--karto-linio); border-radius: 12px; background: var(--karto); color: inherit; text-decoration: none; }
+.provu a:hover { border-color: var(--ligilo); }
+.provu b { display: block; color: var(--kapvorto); font-size: 1.1rem; }
+.provu span { display: block; color: var(--pala); font-size: 0.85rem; font-style: italic; line-height: 1.35; }
+/* A light tint of green, not to stand out more than the search (user,
+ * 2026-12-02) */
+.apo { display: flex; align-items: center; gap: 24px; margin: 20px 0 24px; padding: 22px; border: 1px solid color-mix(in srgb, var(--ligilo-fono), var(--linio)); border-radius: 18px; background: color-mix(in srgb, var(--ligilo-fono) 40%, var(--karto)); }
+.apo .hela { display: var(--apo-hela); }
+.apo .malhela { display: var(--apo-malhela); }
+.apo img { flex: none; width: 150px; height: auto; border-radius: 14px; box-shadow: 0 8px 24px rgb(0 0 0 / 0.18); }
+.apo h2 { margin: 0 0 8px; color: var(--kapvorto); font-size: 1.45rem; letter-spacing: 0; text-transform: none; }
+.apo p { margin: 0 0 12px; }
+.apo-butonoj { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 !important; }
+.butono { display: inline-block; padding: 10px 20px; border-radius: 999px; background: var(--ligilo); color: var(--sur-ligilo); font-weight: 700; text-decoration: none; }
+.butono:hover { filter: brightness(1.1); }
+/* On a phone, the picture over the text, smaller */
+/* On a phone, more compact: the picture small beside the text (UX
+ * review, 2026-12-02) */
+@media (max-width: 560px) {
+  .apo { align-items: flex-start; gap: 16px; padding: 16px; }
+  .apo img { width: 80px; border-radius: 10px; }
+  .apo h2 { font-size: 1.15rem; }
+  .apo p { font-size: 0.95rem; }
+  .butono { padding: 8px 16px; }
+}
 
 /* The pages "Pri" */
 .pagxo { max-width: 680px; }
@@ -592,7 +658,9 @@ main.sxargas { opacity: 0.5; }
 .aldono details { margin: 4px 0 8px; }
 .aldono summary { color: var(--ligilo); cursor: pointer; }
 .oficiala-listo { columns: 2 14em; margin: 8px 0; padding-left: 1.2em; font-size: 0.95rem; }
-.pri-ligiloj { font-style: normal; }
+/* Taller lines: easier to tap on a phone (UX review, 2026-12-02) */
+.pri-ligiloj { font-style: normal; line-height: 2.3; }
+.piedo p + p { line-height: 1.9; }
 .pri-listo { margin: 0; padding-left: 1.2em; }
 .pri-listo li { margin: 4px 0; }
 

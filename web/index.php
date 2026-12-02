@@ -506,9 +506,10 @@ $nomo_de = fn(string $lingvo) => $lingvo === 'eo' ? 'Esperanto' : $lingvoj[$ling
 <script src="serco.js" defer></script>
 </head>
 <body>
-<p class="marko"><a class="nomo" href="./">Bona vortaro<span class="stelo" aria-hidden="true">★</span></a><a class="lau" href="https://reta-vortaro.de/">laŭ Reta Vortaro</a></p>
+<?php /* The name is the home page's main heading (UX review, 2026-12-02) */ ?>
+<div class="marko"><?= $serco === '' ? '<h1>' : '' ?><a class="nomo" href="./">Bona vortaro<span class="stelo" aria-hidden="true">★</span></a><?= $serco === '' ? '</h1>' : '' ?><a class="lau" href="https://reta-vortaro.de/">laŭ Reta Vortaro</a></div>
 <header class="supro">
-<div class="serco-linio"><a class="hejmo-butono" href="./" aria-label="Hejmo" title="Hejmo: Bona vortaro" tabindex="-1"><span aria-hidden="true">★</span></a><form class="serco" id="serco" action="./" method="get" role="search"><svg class="lupeo" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg><input type="search" name="q" value="<?= h($serco) ?>" placeholder="Serĉi vorton…" aria-label="Serĉi vorton" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"<?= $serco === '' ? ' autofocus' : '' ?>><button type="button" class="vakigi" aria-label="Vakigi"<?= $serco === '' ? ' hidden' : '' ?>>×</button></form><button type="button" class="etoso-butono" aria-label="Ŝanĝi la etoson" title="Hela aŭ malhela etoso" hidden><svg class="luno" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.39 5.39 0 0 1-4.4 2.26 5.4 5.4 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/></svg><svg class="suno" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM2 13h2a1 1 0 0 0 0-2H2a1 1 0 0 0 0 2zm18 0h2a1 1 0 0 0 0-2h-2a1 1 0 0 0 0 2zM11 2v2a1 1 0 0 0 2 0V2a1 1 0 0 0-2 0zm0 18v2a1 1 0 0 0 2 0v-2a1 1 0 0 0-2 0zM5.99 4.58a1 1 0 0 0-1.41 1.41l1.06 1.06a1 1 0 0 0 1.41-1.41L5.99 4.58zm12.37 12.37a1 1 0 0 0-1.41 1.41l1.06 1.06a1 1 0 0 0 1.41-1.41l-1.06-1.06zm1.06-10.96a1 1 0 0 0-1.41-1.41l-1.06 1.06a1 1 0 0 0 1.41 1.41l1.06-1.06zM7.05 18.36a1 1 0 0 0-1.41-1.41l-1.06 1.06a1 1 0 0 0 1.41 1.41l1.06-1.06z"/></svg></button><button type="button" class="agordoj-butono" aria-label="Agordoj" title="Agordoj" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.14 12.94c.04-.3.06-.61.06-.94s-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.48.48 0 0 0-.59.22L2.74 8.87a.47.47 0 0 0 .12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.47.47 0 0 0-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg></button></div>
+<div class="serco-linio"><a class="hejmo-butono" href="./" aria-label="Hejmo" title="Hejmo: Bona vortaro" tabindex="-1"><span aria-hidden="true">★</span></a><a class="supro-nomo" href="./" tabindex="-1" aria-hidden="true">Bona vortaro<span class="stelo">★</span></a><a class="supro-lau" href="https://reta-vortaro.de/" tabindex="-1" aria-hidden="true">laŭ Reta Vortaro</a><form class="serco" id="serco" action="./" method="get" role="search"><svg class="lupeo" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg><input type="search" name="q" value="<?= h($serco) ?>" placeholder="Serĉi vorton…" aria-label="Serĉi vorton" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"<?= $serco === '' ? ' autofocus' : '' ?>><button type="button" class="vakigi" aria-label="Vakigi"<?= $serco === '' ? ' hidden' : '' ?>>×</button></form><button type="button" class="etoso-butono" aria-label="Ŝanĝi la etoson" title="Hela aŭ malhela etoso" hidden><svg class="luno" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.39 5.39 0 0 1-4.4 2.26 5.4 5.4 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/></svg><svg class="suno" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM2 13h2a1 1 0 0 0 0-2H2a1 1 0 0 0 0 2zm18 0h2a1 1 0 0 0 0-2h-2a1 1 0 0 0 0 2zM11 2v2a1 1 0 0 0 2 0V2a1 1 0 0 0-2 0zm0 18v2a1 1 0 0 0 2 0v-2a1 1 0 0 0-2 0zM5.99 4.58a1 1 0 0 0-1.41 1.41l1.06 1.06a1 1 0 0 0 1.41-1.41L5.99 4.58zm12.37 12.37a1 1 0 0 0-1.41 1.41l1.06 1.06a1 1 0 0 0 1.41-1.41l-1.06-1.06zm1.06-10.96a1 1 0 0 0-1.41-1.41l-1.06 1.06a1 1 0 0 0 1.41 1.41l1.06-1.06zM7.05 18.36a1 1 0 0 0-1.41-1.41l-1.06 1.06a1 1 0 0 0 1.41 1.41l1.06-1.06z"/></svg></button><button type="button" class="agordoj-butono" aria-label="Agordoj" title="Agordoj" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.14 12.94c.04-.3.06-.61.06-.94s-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.48.48 0 0 0-.59.22L2.74 8.87a.47.47 0 0 0 .12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.47.47 0 0 0-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg></button></div>
 </header>
 <main>
 <?php endif ?>
@@ -523,9 +524,28 @@ $nomo_de = fn(string $lingvo) => $lingvo === 'eo' ? 'Esperanto' : $lingvoj[$ling
 <?php if ($serco === ''): ?>
 <div class="hejmo">
 <a class="hazarda-radiko" href="hazarda.php"><svg class="kubo" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="7.5" cy="7.5" r="1.9"/><circle cx="16.5" cy="7.5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="7.5" cy="16.5" r="1.9"/><circle cx="16.5" cy="16.5" r="1.9"/></svg><div><b>Hazarda radiko</b><span>Malkovru vorton, kiun vi ne serĉis</span></div></a>
-<p class="enkonduko">Vortaro de Esperanto, kun difinoj, ekzemploj kaj tradukoj, laŭ <a href="https://reta-vortaro.de">Reta Vortaro</a>. Serĉu vorton en Esperanto aŭ en via lingvo: la rezultoj aperas dum vi tajpas.</p>
-<p class="provu">Provu: <a href="?q=hundo">hundo</a> · <a href="?q=%C4%89evalojn">ĉevalojn</a> · <a href="?q=raison&amp;l=fr">raison</a> · <a href="?q=sxipo">sxipo</a></p>
-<p class="enkonduko">Bona vortaro ekzistas ankaŭ kiel <a href="https://github.com/kotchwane/bona-vortaro">Android-apo</a>, kiu funkcias sen interreto.</p>
+<?php /* After what can be done, before the app (user, 2026-12-02) */ ?>
+<p class="prezento">Vortaro de Esperanto: <b>{{VORTOJ}} vortoj</b> kun difinoj, ekzemploj kaj tradukoj en {{LINGVOJ}} lingvoj. Serĉu en Esperanto aŭ en via lingvo.</p>
+<section class="apo" aria-labelledby="apo-titolo">
+<?php /* The screenshot of the theme: the other one, hidden, isn't loaded */ ?>
+<img class="hela" src="hejmo/apo-artikolo.jpg" width="324" height="720" alt="Artikolo en la apo Bona vortaro: arbo, kun difinoj kaj ekzemploj" loading="lazy"><img class="malhela" src="hejmo/apo-artikolo-malhela.jpg" width="324" height="720" alt="Artikolo en la apo Bona vortaro: arbo, kun difinoj kaj ekzemploj" loading="lazy">
+<div class="apo-teksto">
+<h2 id="apo-titolo">Bona vortaro en via poŝtelefono</h2>
+<p>La sama vortaro, kiel Android-apo: ĝi funkcias <b>sen interreto</b>, sen reklamoj kaj sen spurado, kaj ĝi estas libera programo.</p>
+<p class="apo-butonoj"><a class="butono" href="https://play.google.com/store/apps/details?id=io.github.kotchwane.bonavortaro">Google Play</a><a class="butono" href="https://f-droid.org/packages/io.github.kotchwane.bonavortaro/">F-Droid</a></p>
+</div>
+</section>
+<?php /* On the tab EO, whichever the reader used last (user, 2026-12-02):
+       * "raison" is found in French once Esperanto has nothing */ ?>
+<section class="provu" aria-labelledby="provu-titolo">
+<h2 id="provu-titolo">Provu ekzemple</h2>
+<ul>
+<li><a href="vortoj/cxeval.html"><b>ĉevalo</b><span>artikolo kun difinoj, ekzemploj kaj tradukoj</span></a></li>
+<li><a href="?q=sxipo&amp;en=eo"><b>sxipo</b><span>x-sistemo: ŝipo</span></a></li>
+<li><a href="?q=raison&amp;l=fr&amp;en=eo"><b>raison</b><span>vorto el via lingvo</span></a></li>
+<li><a href="?q=kafejestro&amp;en=eo"><b>kafejestro</b><span>nekonata vorto, analizita</span></a></li>
+</ul>
+</section>
 </div>
 <?php elseif ($eraro !== null): ?>
 <p class="averto"><?= h($eraro) ?></p>
@@ -613,7 +633,13 @@ $nomo_de = fn(string $lingvo) => $lingvo === 'eo' ? 'Esperanto' : $lingvoj[$ling
 </main>
 <footer class="piedo">
 <p class="pri-ligiloj"><a href="pri/apo.html">Pri Bona vortaro</a> · <a href="pri/gvidilo.html">Kiel uzi la apon</a> · <a href="pri/nomo.html">Kial „Bona vortaro“?</a> · <a href="pri/kontribui.html">Plibonigi la vortaron</a> · <a href="pri/oficialeco.html">Oficialeco de la vortoj</a></p>
+<?php if ($serco === ''): ?>
+<?php /* Lighter on the home page, which shows nothing of the sources yet:
+       * their names, and their licences on the pages that show them */ ?>
+<p><a href="./">Bona vortaro</a> estas la retejo de la samnoma Android-apo. Fontoj: <a href="https://reta-vortaro.de/">Reta Vortaro</a>, <a href="https://eo.wiktionary.org/">Vikivortaro</a>, Rajki kaj <a href="https://labonalingvo.org/"><i>Vortoj de la bona lingvo</i></a>; iliaj permesiloj en „Pri Bona vortaro“. <a href="https://github.com/kotchwane/bona-vortaro">Fontkodo</a>.</p>
+<?php else: ?>
 <p><a href="./">Bona vortaro</a> estas la retejo de la samnoma Android-apo, kun la artikoloj de <a href="https://reta-vortaro.de/">Reta Vortaro</a> (GPL 2). La devenoj de la vortoj: <a href="https://archive.org/details/EsperantoEtymologicalDictionary">Rajki</a> (CC0) kaj <a href="https://eo.wiktionary.org/">Vikivortaro</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.eo">CC BY-SA 4.0</a>). La rimarkoj de <a href="https://labonalingvo.org/"><i>Vortoj de la bona lingvo</i></a> estas publikigitaj laŭ la permesilo <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.eo">CC BY-SA 4.0</a>. Atribuo: Renato Corsetti, Noam Mohr, kaj la laborgrupo de la Bona Lingvo, labonalingvo.org. La listo estas adaptita por Bona vortaro, kiu montras nur tion, kion la laborgrupo jam kontrolis. <a href="https://github.com/kotchwane/bona-vortaro">Fontkodo kaj la apo</a>.</p>
+<?php endif ?>
 </footer>
 </body>
 </html>
