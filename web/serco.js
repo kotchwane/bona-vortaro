@@ -480,6 +480,12 @@
         settings.tradukoj = settings.tradukoj.concat([added]);
       if (removed)
         settings.tradukoj = settings.tradukoj.filter(it => it !== removed);
+      /* The tab shown removed: back to EO, as when it is dragged to the
+       * bin; else the search stayed in it, and its tab came back */
+      if (removed && chosenTab === removed) {
+        chosenTab = null;
+        settings.langeto = null;
+      }
       settings.tradukojElektitaj = true;
       pageLanguages = null;
       saveSettings();
@@ -883,11 +889,6 @@
       openLanguageMenu();
       return;
     }
-    const close = event.target.closest('.langeto-x');
-    if (close) {
-      removeTab(close.parentElement);
-      return;
-    }
     /* A tab: its language first from now on, without loading the page */
     const tab = event.target.closest('.langetoj a');
     if (tab && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
@@ -896,20 +897,36 @@
       settings.langeto = chosenTab;
       saveSettings();
       search();
+      typeAfterTab();
     }
   });
 
-  /* ---- Closing and moving the tabs, as a browser's (user, 2026-12-05) ----
-   * A × on the tab chosen, and on the others under the mouse; a tab
-   * dragged to another place, after a long press on a touch screen. The
-   * settings keep their list, for the keyboard */
+  /* After a tab, the next word typed goes into the search (user,
+   * 2026-12-05): the field takes the focus, its word selected, so that
+   * typing replaces it. With a mouse only: on a touch screen, the
+   * keyboard would cover the results the tab was chosen for */
+  const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
+  function typeAfterTab() {
+    if (!finePointer.matches)
+      return;
+    word.focus({ preventScroll: true });
+    word.select();
+  }
 
-  /* Each tab but EO in a holder with its ×, at each new page of results */
+  /* ---- Moving and removing the tabs (user, 2026-12-05) ----
+   * A tab dragged sideways to another place, or down into a bin that
+   * appears under it; after a long press on a touch screen. No ×: it was
+   * in the way of a tap on the tab. The settings keep their list, for
+   * the keyboard */
+
+  /* Each tab but EO in a holder, at each new page of results */
   function decorateTabs() {
     const nav = main.querySelector('.langetoj');
     if (!nav || nav.dataset.ornamita)
       return;
     nav.dataset.ornamita = 'jes';
+    /* The chosen tab answers a click too: to the search */
+    nav.querySelector(':scope > strong')?.addEventListener('click', typeAfterTab);
     for (const tab of nav.querySelectorAll(':scope > a, :scope > strong')) {
       const code = tab.textContent.trim().toLowerCase();
       if (code === 'eo')
@@ -918,7 +935,7 @@
       const holder = element('span', { class: 'langeto-ujo' + (tab.matches('strong') ? ' elektita' : ''),
         'data-kodo': code, 'data-nomo': name });
       tab.before(holder);
-      holder.append(tab, element('button', { type: 'button', class: 'langeto-x', 'aria-label': `Forigi: ${name}`, title: 'Forigi' }, '×'));
+      holder.append(tab);
     }
   }
   decorateTabs();
@@ -977,17 +994,36 @@
   let justDragged = false;
   main.addEventListener('pointerdown', event => {
     const holder = event.target.closest('.langeto-ujo');
-    if (!holder || event.target.closest('.langeto-x') || event.button !== 0)
+    if (!holder || event.button !== 0)
       return;
     drag = { holder, x: event.clientX, y: event.clientY, id: event.pointerId, touch: event.pointerType !== 'mouse', started: false, timer: null, marker: null };
     if (drag.touch)
       drag.timer = setTimeout(startDrag, 400);
   });
+  /* How far below where it was taken a tab is removed when let go */
+  const REMOVE_DISTANCE = 48;
+  const BIN_ICON = '<svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>';
+  /* Once a tab is held, the page doesn't scroll under the finger: the
+   * tab goes where the finger goes, down too */
+  main.addEventListener('touchmove', event => {
+    if (drag?.started)
+      event.preventDefault();
+  }, { passive: false });
   function startDrag() {
     if (!drag)
       return;
     drag.started = true;
     drag.holder.classList.add('portata');
+    const nav = drag.holder.parentElement;
+    nav.classList.add('portante');
+    /* The bin, under the tab where it was taken */
+    const navBox = nav.getBoundingClientRect(), box = drag.holder.getBoundingClientRect();
+    drag.bin = element('div', { class: 'rubujo', 'aria-hidden': 'true' },
+      element('span', { class: 'sago' }, '↓'), element('span', { class: 'ujo' }), element('span', { class: 'klarigo' }, 'forigi'));
+    drag.bin.querySelector('.ujo').innerHTML = BIN_ICON;
+    drag.bin.style.left = `${box.left - navBox.left + box.width / 2}px`;
+    drag.bin.style.top = `${box.bottom - navBox.top + 22}px`;
+    nav.append(drag.bin);
     drag.marker = element('span', { class: 'langeto-loko', 'aria-hidden': 'true' });
     navigator.vibrate?.(10);
   }
@@ -1009,12 +1045,23 @@
           endDrag();
         return;
       }
-      if (Math.abs(dx) < 6)
+      /* With a mouse, at once, but not for a click: in any direction,
+       * down too, to the bin */
+      if (Math.hypot(dx, event.clientY - drag.y) < 6)
         return;
       startDrag();
     }
     event.preventDefault();
-    drag.holder.style.transform = `translateX(${dx}px)`;
+    /* Down, out of the bar: to remove it */
+    const dy = Math.max(0, event.clientY - drag.y);
+    drag.out = dy > REMOVE_DISTANCE;
+    drag.holder.classList.toggle('forigota', drag.out);
+    drag.bin.classList.toggle('preta', drag.out);
+    drag.holder.style.transform = `translate(${dx}px, ${dy}px)`;
+    if (drag.out) {
+      drag.marker.remove();
+      return;
+    }
     const { others, index } = dropIndex(event.clientX);
     if (index < others.length)
       others[index].before(drag.marker);
@@ -1025,7 +1072,9 @@
     if (!drag)
       return;
     clearTimeout(drag.timer);
-    drag.holder.classList.remove('portata');
+    drag.holder.classList.remove('portata', 'forigota');
+    drag.holder.parentElement?.classList.remove('portante');
+    drag.bin?.remove();
     drag.holder.style.transform = '';
     drag.marker?.remove();
     drag = null;
@@ -1035,6 +1084,13 @@
       return;
     if (!drag.started) {
       endDrag();
+      return;
+    }
+    if (drag.out) {
+      const holder = drag.holder;
+      justDragged = true;
+      endDrag();
+      removeTab(holder);
       return;
     }
     const { others, index } = dropIndex(event.clientX);

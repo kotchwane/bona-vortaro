@@ -224,7 +224,7 @@ main { max-width: 720px; margin: 0 auto; padding: 8px 16px 48px; }
   letter-spacing: 0.12em;
   text-decoration: none;
 }
-.langetoj strong { color: var(--kapvorto); border-bottom-color: var(--kapvorto); }
+.langetoj strong { color: var(--kapvorto); border-bottom-color: var(--kapvorto); cursor: pointer; }
 .langetoj select {
   margin-left: auto;
   padding: 4px 8px;
@@ -694,31 +694,28 @@ main.sxargas { opacity: 0.5; }
 .lingvo-menuo .malplena { padding: 6px 8px; color: var(--pala); font-style: italic; }
 .lingvo-menuo .klarigo { margin: 4px 0 0; color: var(--pala); font-size: 0.85rem; font-style: italic; }
 
-/* Closing and moving the tabs (user, 2026-12-05): a × at the corner of
- * the tab chosen, and of the others under the mouse; the tab dragged */
+/* Moving and removing the tabs (user, 2026-12-05): a tab dragged
+ * sideways to another place, or down into the bin; no ×, which was in the
+ * way of a tap on the tab */
 .langeto-ujo { position: relative; display: inline-flex; touch-action: pan-y; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
-.langeto-x {
-  position: absolute;
-  top: -2px;
-  right: -9px;
-  width: 20px;
-  height: 20px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: var(--peceto);
-  color: var(--pala);
-  font: 600 14px/20px system-ui, sans-serif;
-  cursor: pointer;
-  visibility: hidden;
-}
-/* 36 px to tap, the button staying small */
-.langeto-x::before { content: ''; position: absolute; inset: -8px; }
-.langeto-x:hover { background: var(--linio); color: var(--teksto); }
-.langeto-ujo.elektita .langeto-x, .langeto-x:focus-visible { visibility: visible; }
-@media (hover: hover) { .langeto-ujo:hover .langeto-x { visibility: visible; } }
 .langeto-ujo.portata { z-index: 2; border-radius: 8px; background: var(--karto); box-shadow: 0 6px 16px rgb(0 0 0 / 0.2); cursor: grabbing; }
-.langeto-ujo.portata .langeto-x { visibility: hidden; }
+/* While a tab is dragged, the bar lets it go below: its colour across the
+ * window by the sides only, not clipped */
+.langetoj.portante { clip-path: none; box-shadow: 100vmax 0 0 var(--fono-supre), -100vmax 0 0 var(--fono-supre); }
+/* Dragged down far enough: let go, it is removed */
+.langeto-ujo.forigota { background: var(--akcento-fono); opacity: 0.6; scale: 0.8; }
+.langeto-ujo.forigota > * { color: var(--akcento); text-decoration: line-through; }
+/* Under a tab held, a bin to drop it in, an arrow pointing to it (user,
+ * 2026-12-05); it opens when the tab is over it */
+.rubujo { position: absolute; z-index: 3; display: flex; flex-direction: column; align-items: center; transform: translateX(-50%); padding: 2px 8px 4px; border-radius: 14px; background: var(--fono); color: var(--pala); font-size: 0.8rem; pointer-events: none; animation: rubujo-aperi 0.15s ease-out; }
+.rubujo .sago { font-size: 1.1rem; line-height: 1; margin-bottom: 4px; }
+.rubujo .ujo { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--peceto); border: 1px dashed var(--karto-linio); transition: transform 0.12s, background 0.12s; }
+.rubujo svg { width: 22px; height: 22px; fill: currentColor; }
+.rubujo .klarigo { margin-top: 2px; white-space: nowrap; }
+.rubujo.preta { color: var(--akcento); }
+.rubujo.preta .sago { visibility: hidden; }
+.rubujo.preta .ujo { transform: scale(1.2); background: var(--akcento); border-color: transparent; color: var(--sur-ligilo); }
+@keyframes rubujo-aperi { from { opacity: 0; margin-top: -6px; } }
 .langeto-loko { align-self: stretch; width: 3px; margin: 6px -6px; border-radius: 2px; background: var(--ligilo); }
 .malfari { position: fixed; z-index: 50; left: 50%; bottom: 24px; transform: translateX(-50%); display: flex; align-items: center; gap: 16px; max-width: calc(100vw - 32px); padding: 10px 12px 10px 16px; border-radius: 12px; background: var(--teksto); color: var(--fono); font-size: 0.95rem; box-shadow: 0 8px 24px rgb(0 0 0 / 0.25); }
 .malfari span { white-space: nowrap; }
