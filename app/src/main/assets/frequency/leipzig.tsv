@@ -1057,6 +1057,7 @@ anabaptisto	0.443
 anabazo	0.19
 anabolo	0.0633
 anaerobia	0.19
+anafilaksio	0.0633
 anaforo	0.253
 anagalo	0.0633
 anagramo	0.507
@@ -1372,6 +1373,7 @@ antilopo	4.05
 antimaterio	0.317
 antimono	0.38
 antinomio	0.443
+antioksidanto	1.46
 antioĥio	1.14
 antipartiklo	0.0633
 antipatia	0.317
@@ -1533,6 +1535,7 @@ apudesti	1.2
 apudi	3.93
 apudmeti	0.697
 apudo	2.41
+apulio	0.38
 apunto	0.0633
 apuso	1.46
 araba	84.3
@@ -1616,6 +1619,7 @@ argila	13.2
 argilaĵo	1.2
 argilo	14.7
 argiltabulo	0.253
+arginino	0.127
 argonaŭto	0.95
 argonaŭtoj	0.886
 argono	0.697
@@ -3191,12 +3195,13 @@ broki	0.127
 brokolo	0.19
 bromeliacoj	0.127
 bromo	1.2
-bronkito	0.823
+bronkito	1.08
 bronko	0.76
 bronza	14.7
 bronzaĵo	2.34
 bronzepoko	2.85
 bronzo	6.4
+bronĥito	0.127
 brosbalailo	0.0633
 brosi	1.46
 broso	3.74
@@ -3372,6 +3377,7 @@ busprito	0.253
 busstacio	0.19
 busto	4.81
 butano	4.75
+butanolo	0.19
 buteo	6.08
 butero	11.7
 butikcentro	0.507
@@ -3510,6 +3516,7 @@ ceremonia	5.64
 ceremoniestro	0.507
 ceremonio	63.5
 cereso	0.697
+cerkario	0.823
 cerkopitekedoj	0.0633
 certa	216
 certagrade	5.64
@@ -3528,6 +3535,7 @@ cervedoj	0.633
 cerviko	0.38
 cervo	15.2
 cervoskarabo	0.0633
+cestodoj	0.19
 cetaco	0.253
 cetacoj	0.127
 cetera	116
@@ -3586,6 +3594,7 @@ cikoniedoj	0.127
 cikonio	11.5
 cikorio	0.127
 cikuto	0.253
+ciliaro	0.127
 cilindro	8.61
 cilio	0.57
 ciliuloj	0.127
@@ -3649,6 +3658,7 @@ cis	1.08
 cisoido	0.0633
 cistacoj	0.0633
 cisterno	3.67
+cisticerko	0.317
 cisto	0.76
 citadelo	5.13
 citaĵo	22.2
@@ -5587,6 +5597,7 @@ elektrodinamiko	0.507
 elektrodo	3.1
 elektrodrato	0.127
 elektroencefalogramo	0.127
+elektroforezo	0.253
 elektrokemia	0.0633
 elektrokvanto	0.127
 elektrolito	0.38
@@ -6479,6 +6490,7 @@ eŭforio	1.52
 eŭfrato	2.34
 eŭgeniko	0.317
 eŭgeno	8.55
+eŭgleno	0.0633
 eŭkalipto	1.27
 eŭkarioto	0.253
 eŭkaristio	6.21
@@ -6829,6 +6841,7 @@ felano	0.0633
 felaĥo	0.0633
 felaĵo	0.38
 feldspato	0.253
+feldspatoido	0.0633
 felietono	3.61
 felikso	2.15
 felisedoj	0.57
@@ -6973,6 +6986,7 @@ fiaĵo	2.91
 fibreto	0.127
 fibrino	0.0633
 fibro	11.5
+fibrozo	0.253
 fibulo	0.38
 fidela	57
 fideleco	15.2
@@ -7528,6 +7542,7 @@ formorti	8.42
 formortigi	0.317
 formozo	0.253
 formujo	0.19
+formulado	2.34
 formularo	4.05
 formuli	8.74
 formulo	29.8
@@ -8051,6 +8066,7 @@ galio	0.0633
 galiono	0.317
 galjono	0.823
 galla	0.317
+gallo	0.823
 galloj	0.0633
 galo	4.43
 galono	0.823
@@ -8162,7 +8178,8 @@ gazolino	0.0633
 gazono	3.8
 gazontondilo	0.127
 gaŭla	1.77
-gaŭloj	0.507
+gaŭlo	2.79
+gaŭloj	0.443
 gaŭlujo	0.38
 gaŭsa	1.39
 gaŭso	0.253
@@ -8609,6 +8626,7 @@ granita	4.43
 granito	4.37
 grano	0.507
 granolo	0.0633
+granulocito	0.0633
 grapfruktarbo	0.0633
 grapfrukto	0.19
 graplo	0.127
@@ -9048,6 +9066,7 @@ helioso	0.95
 heliotropo	0.0633
 heliumo	2.53
 heliĝi	2.6
+helminto	0.0633
 helmo	2.28
 helpa	18.8
 helpanto	28.9
@@ -9167,6 +9186,7 @@ hibrida	3.42
 hibrido	3.93
 hida	3.1
 hidalgo	1.65
+hidatido	0.127
 hidranto	0.0633
 hidrargo	3.99
 hidrata	0.127
@@ -9421,6 +9441,7 @@ horizonto	25.3
 horkvarono	0.127
 horlibro	0.127
 horloĝisto	1.58
+horloĝmontrilo	0.19
 horloĝo	27.5
 hormono	5.64
 hormontrilo	0.19
@@ -9897,6 +9918,7 @@ infuzaĵo	1.01
 infuzi	1.9
 infuziĝi	0.127
 infuzorio	0.317
+ingesti	0.823
 ingita	0.0633
 ingo	11.3
 ingoto	1.65
@@ -10011,6 +10033,7 @@ instruisto	156
 instruiteco	1.14
 instruitulo	4.31
 instruiĝi	1.77
+instrukciaro	0.507
 instrukcii	2.53
 instrukciiĝi	0.0633
 instrukcio	18.1
@@ -10364,6 +10387,7 @@ izomorfia	0.443
 izomorfio	0.19
 izoterma	0.57
 izotermo	0.19
+izotona	0.0633
 izotopa	0.95
 izotopo	7.73
 izotropa	0.76
@@ -10567,7 +10591,8 @@ junulargastejo	0.886
 junularo	45.7
 junulino	68.1
 junulo	217
-jupitero	7.54
+jupitero	7.66
+jupitro	0.0633
 jupo	12.2
 jura	49.8
 jurisdikcio	8.17
@@ -11053,6 +11078,7 @@ karburaĵo	2.28
 karburilo	0.127
 karcergardisto	0.0633
 karcero	14.9
+karcinomo	0.38
 kardamomo	0.253
 kardelo	2.91
 kardinalo	31.3
@@ -12904,6 +12930,7 @@ kratago	0.95
 kratero	7.92
 kravato	5.95
 kravatpinglo	0.0633
+kraĉado	0.507
 kraĉaĵo	0.38
 kraĉi	6.21
 kraĉujo	0.127
@@ -13166,6 +13193,7 @@ krutvalo	0.0633
 kruzado	0.0633
 kruĉeto	0.76
 kruĉo	13.4
+ksantino	0.0633
 ksavero	1.58
 ksenofobio	2.03
 ksenofono	0.57
@@ -13688,6 +13716,7 @@ lama	6.71
 lamao	7.54
 lambastono	2.22
 lambrekino	0.0633
+lamelo	0.253
 lameno	2.41
 lamenti	6.97
 lami	4.81
@@ -14156,6 +14185,7 @@ limeso	0.697
 limeto	0.127
 limfa	0.57
 limfo	0.0633
+limfocito	1.9
 limfonodo	0.253
 limfortikaĵo	0.443
 limfosistemo	0.0633
@@ -14217,6 +14247,7 @@ linĉo	0.57
 lio	1.77
 liono	2.72
 lipa	0.38
+lipazo	0.127
 liphararo	6.02
 lipharoj	5.32
 lipido	1.9
@@ -14280,6 +14311,7 @@ liveri	71.9
 livida	0.19
 livio	0.57
 livreo	1.65
+lizino	0.253
 lizosomo	0.127
 liĉio	0.38
 liĥtenŝtejno	2.6
@@ -15382,9 +15414,10 @@ malŝvelo	0.0633
 mambestoj	0.38
 mameluko	1.33
 mamingo	0.0633
+mamnutrado	0.697
 mamnutri	2.28
 mamnutristino	0.507
-mamnutro	12.6
+mamnutro	0.76
 mamo	10.4
 mamono	0.633
 mampinto	0.443
@@ -15885,6 +15918,7 @@ memori	167
 memorigaĵo	2.6
 memorigi	52.6
 memorigilo	0.507
+memorilo	0.443
 memorinda	6.97
 memorlibro	2.79
 memoro	92.3
@@ -16011,6 +16045,7 @@ metano	2.03
 metanolo	0.38
 metapsikio	0.127
 metasekvojo	0.127
+metastabila	0.57
 metastazi	0.127
 metastazo	0.317
 metempsikozo	0.95
@@ -16029,6 +16064,7 @@ meti	310
 metiejo	7.98
 metiisto	11.9
 metio	23.5
+metionino	0.253
 meto	2.22
 metoda	2.34
 metodaro	0.886
@@ -16557,6 +16593,7 @@ monkolekto	2.47
 monkompenso	1.2
 monludo	0.127
 mono	296
+monocito	0.19
 monogamio	1.27
 monogamiulo	0.0633
 monografio	3.42
@@ -17728,7 +17765,6 @@ nurenbergo	2.66
 nurnbergo	0.317
 nurnura	0.19
 nutra	6.21
-nutrado	12.5
 nutraĵindustrio	0.633
 nutraĵo	55.9
 nutrejo	0.443
@@ -17892,6 +17928,7 @@ okej	0.886
 okinava	0.38
 okinavo	1.33
 oklahomo	0.95
+okluzio	0.127
 okro	0.443
 oksfordo	3.74
 oksidi	0.0633
@@ -18600,10 +18637,12 @@ parencaro	4.88
 parenceco	7.09
 parencino	1.77
 parenco	50.4
+parenkimo	0.19
 parenteza	0.317
 parenteze	7.09
 parentezo	1.84
 parento	0.0633
+parenĥimo	0.443
 pareo	0.253
 parfumi	0.697
 parfumo	6.4
@@ -18649,6 +18688,7 @@ paroli	767
 parolisto	2.28
 parollibereco	2.6
 parolo	99.1
+parolrekono	0.253
 parolsintezo	0.127
 parolsono	0.697
 parolturno	2.47
@@ -19014,6 +19054,7 @@ periodo	215
 peripetio	0.823
 periplo	0.127
 periskopo	0.633
+peristalto	0.0633
 peristilo	0.38
 peritoneo	0.19
 perkalo	0.0633
@@ -20187,6 +20228,7 @@ priklaĉi	0.317
 prikli	0.0633
 prikonstrui	0.127
 prilabori	20
+prilaborilo	0.0633
 priloĝi	0.57
 prilumi	7.22
 prima	1.84
@@ -21111,6 +21153,7 @@ registri	34.4
 registriĝi	6.27
 registro	22.4
 registrolibro	0.507
+registrumo	0.317
 reglamenti	0.253
 reglamento	5
 regna	9.05
@@ -22816,6 +22859,7 @@ serio	124
 serioza	98.3
 serioziĝi	1.58
 sero	1.33
+serologio	0.253
 serotonino	0.19
 serozo	0.0633
 serpenta	3.29
@@ -22940,6 +22984,7 @@ signo	126
 signobildo	1.01
 signokodo	0.76
 signolingvo	1.96
+signorekono	0.127
 signoŝanĝo	0.127
 signumo	0.57
 signumŝanĝo	0.127
@@ -23074,6 +23119,7 @@ sinkopo	0.443
 sinkretismo	0.76
 sinkretisto	0.0633
 sinkrona	1.33
+sinkronigi	0.507
 sinkrotrono	0.19
 sinmontrema	0.127
 sinmortigo	4.24
@@ -23218,6 +23264,7 @@ skismo	7.79
 skista	0.443
 skisto	0.443
 skistogaso	0.253
+skistosomo	0.0633
 skita	0.507
 skito	1.33
 skizbloko	0.0633
@@ -23419,6 +23466,7 @@ soleneco	0.886
 solenejo	0.0633
 soleni	7.35
 soleno	15.7
+solenoido	0.253
 soleo	0.38
 solfeĝo	0.317
 solida	27.4
@@ -23919,6 +23967,7 @@ stopi	0.19
 stopla	0.0633
 stoplejo	0.253
 stoplo	0.76
+storo	0.19
 stotinko	0.127
 stovo	0.57
 straba	0.57
@@ -24536,6 +24585,7 @@ svislando	49.7
 sviso	4.88
 svisujo	5.07
 sĥeldo	2.53
+sĥistosomo	0.317
 ta	3.93
 tabako	13.6
 tabakujo	1.01
@@ -25002,6 +25052,7 @@ termika	3.93
 terminalo	2.47
 terminaro	12
 termino	91.4
+terminografio	0.127
 terminologio	7.41
 terminologo	0.507
 termitoj	0.823
@@ -25703,6 +25754,7 @@ troli	0.253
 trolo	4.37
 tromatura	0.127
 trombo	2.15
+trombocito	0.0633
 trombono	3.74
 trombozo	0.823
 tromemfida	0.443
@@ -27083,6 +27135,7 @@ zombia	0.253
 zombio	0.823
 zomi	0.127
 zomo	0.19
+zoneto	0.443
 zoni	2.03
 zonjo	0.95
 zono	121

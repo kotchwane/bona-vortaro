@@ -206,9 +206,10 @@ class VikivortaroTest {
         /* Accents, "se", case: other words */
         assertFalse(Vikivortaro.inRevo(french, "huppé", esperanto, "altranga"))
         /* Reta Vortaro's "pêcheur (rel.)", "pekulo", for "pécheur" written
-         * otherwise: found by "pecheur", not by "pécheur" */
+         * otherwise: found by "pecheur". Since 2026-12 the same article
+         * also has "pécheur (adj.)" (pekema), written the same: found too */
         assertTrue(Vikivortaro.inRevo(french, "pécheur", esperanto, "pekulo", "pecheur"))
-        assertFalse(Vikivortaro.inRevo(french, "pécheur", esperanto, "pekulo", "pécheur"))
+        assertTrue(Vikivortaro.inRevo(french, "pécheur", esperanto, "pekulo", "pécheur"))
         assertFalse(Vikivortaro.inRevo(french, "recueillir", esperanto, "kolekti"))
         assertFalse(Vikivortaro.inRevo(french, "Barbarie", esperanto, "Berberio"))
         /* The same, written otherwise, for the same Esperanto word: the

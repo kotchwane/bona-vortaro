@@ -110,9 +110,13 @@ class ArticleFilesTest {
     @Test
     fun theArticlesHaveTheirWordsAndSpans() {
         val files = compactFiles()
-        /* kato: 5920, the 32nd of file 92 */
-        val block = files[5920 / ArticleFiles.PER_FILE].inputStream().use { ArticleFiles.block(it) }
-        val kato = ArticleFiles.parseArticle(block.data, block.starts[5920 % 64], block.lengths[5920 % 64])
+        /* kato: its number from files.txt (the ReVo file of each article,
+         * in order), which moves when Reta Vortaro gains articles */
+        val number = File(compact, "files.txt").readLines().indexOf("kat")
+        assertTrue("kat.xml in files.txt", number >= 0)
+        val block = files[number / ArticleFiles.PER_FILE].inputStream().use { ArticleFiles.block(it) }
+        val i = number % ArticleFiles.PER_FILE
+        val kato = ArticleFiles.parseArticle(block.data, block.starts[i], block.lengths[i])
         /* "*kat/o": the star of the Fundamento, a superscript span */
         assertTrue(kato.title.text, "kat/o" in kato.title.text)
         assertTrue(kato.sections.any { it.language == "fr" && "chat" in it.content.text })
