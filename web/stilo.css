@@ -512,8 +512,20 @@ main.sxargas { opacity: 0.5; }
 }
 .alia-lingvo { font-style: italic; margin: 10px 0 4px; }
 
-/* Vikivortaro: its translations dotted under, its words not bold, as in the app */
-.viki { text-decoration: underline dotted var(--pala); text-underline-offset: 0.2em; }
+/* Vikivortaro: its translations dotted under, its words not bold, as in
+ * the app: round dots, as the app draws them, rather than the browser's
+ * thin dotted line (user, 2026-12-05) */
+.viki {
+  background-image: radial-gradient(circle, var(--pala) 1.1px, transparent 1.5px);
+  background-repeat: repeat-x;
+  background-size: 4px 4px;
+  background-position: 0 100%;
+  padding-bottom: 2px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+/* Where they come from, under the mouse or tapped */
+.veziko { position: absolute; z-index: 40; max-width: calc(100vw - 16px); padding: 6px 10px; border-radius: 8px; background: var(--teksto); color: var(--fono); font-size: 0.85rem; line-height: 1.3; box-shadow: 0 6px 16px rgb(0 0 0 / 0.2); pointer-events: none; }
 .vikivorto { color: var(--kapvorto); }
 .malrekomendata {
   display: inline-block;
@@ -681,6 +693,37 @@ main.sxargas { opacity: 0.5; }
 .lingvo-menuo .trovitaj button:hover, .lingvo-menuo .trovitaj button:focus-visible { background: var(--peceto); }
 .lingvo-menuo .malplena { padding: 6px 8px; color: var(--pala); font-style: italic; }
 .lingvo-menuo .klarigo { margin: 4px 0 0; color: var(--pala); font-size: 0.85rem; font-style: italic; }
+
+/* Closing and moving the tabs (user, 2026-12-05): a × at the corner of
+ * the tab chosen, and of the others under the mouse; the tab dragged */
+.langeto-ujo { position: relative; display: inline-flex; touch-action: pan-y; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.langeto-x {
+  position: absolute;
+  top: -2px;
+  right: -9px;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--peceto);
+  color: var(--pala);
+  font: 600 14px/20px system-ui, sans-serif;
+  cursor: pointer;
+  visibility: hidden;
+}
+/* 36 px to tap, the button staying small */
+.langeto-x::before { content: ''; position: absolute; inset: -8px; }
+.langeto-x:hover { background: var(--linio); color: var(--teksto); }
+.langeto-ujo.elektita .langeto-x, .langeto-x:focus-visible { visibility: visible; }
+@media (hover: hover) { .langeto-ujo:hover .langeto-x { visibility: visible; } }
+.langeto-ujo.portata { z-index: 2; border-radius: 8px; background: var(--karto); box-shadow: 0 6px 16px rgb(0 0 0 / 0.2); cursor: grabbing; }
+.langeto-ujo.portata .langeto-x { visibility: hidden; }
+.langeto-loko { align-self: stretch; width: 3px; margin: 6px -6px; border-radius: 2px; background: var(--ligilo); }
+.malfari { position: fixed; z-index: 50; left: 50%; bottom: 24px; transform: translateX(-50%); display: flex; align-items: center; gap: 16px; max-width: calc(100vw - 32px); padding: 10px 12px 10px 16px; border-radius: 12px; background: var(--teksto); color: var(--fono); font-size: 0.95rem; box-shadow: 0 8px 24px rgb(0 0 0 / 0.25); }
+.malfari span { white-space: nowrap; }
+.malfari button { padding: 6px 10px; border: 0; border-radius: 8px; background: none; color: var(--ligilo-fono); font: inherit; font-weight: 700; cursor: pointer; }
+.malfari button:hover { background: rgb(255 255 255 / 0.12); }
 
 /* The settings: a panel beside the page on a wide screen, a sheet from
  * the bottom on a phone */

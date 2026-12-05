@@ -883,6 +883,11 @@
       openLanguageMenu();
       return;
     }
+    const close = event.target.closest('.langeto-x');
+    if (close) {
+      removeTab(close.parentElement);
+      return;
+    }
     /* A tab: its language first from now on, without loading the page */
     const tab = event.target.closest('.langetoj a');
     if (tab && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
@@ -893,6 +898,213 @@
       search();
     }
   });
+
+  /* ---- Closing and moving the tabs, as a browser's (user, 2026-12-05) ----
+   * A × on the tab chosen, and on the others under the mouse; a tab
+   * dragged to another place, after a long press on a touch screen. The
+   * settings keep their list, for the keyboard */
+
+  /* Each tab but EO in a holder with its ×, at each new page of results */
+  function decorateTabs() {
+    const nav = main.querySelector('.langetoj');
+    if (!nav || nav.dataset.ornamita)
+      return;
+    nav.dataset.ornamita = 'jes';
+    for (const tab of nav.querySelectorAll(':scope > a, :scope > strong')) {
+      const code = tab.textContent.trim().toLowerCase();
+      if (code === 'eo')
+        continue;
+      const name = tab.title || code;
+      const holder = element('span', { class: 'langeto-ujo' + (tab.matches('strong') ? ' elektita' : ''),
+        'data-kodo': code, 'data-nomo': name });
+      tab.before(holder);
+      holder.append(tab, element('button', { type: 'button', class: 'langeto-x', 'aria-label': `Forigi: ${name}`, title: 'Forigi' }, '×'));
+    }
+  }
+  decorateTabs();
+  new MutationObserver(decorateTabs).observe(main, { childList: true });
+
+  /* The languages of the tabs: those of a shared link, while it is shown */
+  const tabLanguages = () => pageLanguages ? pageLanguages.split(',') : settings.serco.slice();
+
+  /* As the "+" menu: the translations follow the search, at once */
+  function setLanguages(languages, translations) {
+    settings.serco = languages;
+    settings.tradukoj = translations;
+    settings.tradukojElektitaj = true;
+    pageLanguages = null;
+    saveSettings();
+    search();
+  }
+
+  function removeTab(holder) {
+    const code = holder.dataset.kodo;
+    const before = { serco: tabLanguages(), tradukoj: settings.tradukoj.slice(), tab: chosenTab, langeto: settings.langeto };
+    if (holder.classList.contains('elektita') || chosenTab === code) {
+      chosenTab = null;
+      settings.langeto = null;
+    }
+    setLanguages(before.serco.filter(it => it !== code), settings.tradukoj.filter(it => it !== code));
+    const name = holder.dataset.nomo;
+    showUndo(name.charAt(0).toUpperCase() + name.slice(1) + ' forigita', () => {
+      chosenTab = before.tab;
+      settings.langeto = before.langeto;
+      setLanguages(before.serco, before.tradukoj);
+    });
+  }
+
+  /* "Franca forigita · Malfari", a few seconds: a tap by mistake costs
+   * nothing */
+  let undoBar = null;
+  let undoTimer = null;
+  function hideUndo() {
+    undoBar?.remove();
+    undoBar = null;
+    clearTimeout(undoTimer);
+  }
+  function showUndo(text, undo) {
+    hideUndo();
+    const button = element('button', { type: 'button' }, 'Malfari');
+    button.addEventListener('click', () => { hideUndo(); undo(); });
+    undoBar = element('div', { class: 'malfari', role: 'status' }, element('span', {}, text), button);
+    document.body.append(undoBar);
+    undoTimer = setTimeout(hideUndo, 7000);
+  }
+
+  /* Dragging: with the mouse after a few pixels; on a touch screen after
+   * a long press, so that a swipe still scrolls the page */
+  let drag = null;
+  let justDragged = false;
+  main.addEventListener('pointerdown', event => {
+    const holder = event.target.closest('.langeto-ujo');
+    if (!holder || event.target.closest('.langeto-x') || event.button !== 0)
+      return;
+    drag = { holder, x: event.clientX, y: event.clientY, id: event.pointerId, touch: event.pointerType !== 'mouse', started: false, timer: null, marker: null };
+    if (drag.touch)
+      drag.timer = setTimeout(startDrag, 400);
+  });
+  function startDrag() {
+    if (!drag)
+      return;
+    drag.started = true;
+    drag.holder.classList.add('portata');
+    drag.marker = element('span', { class: 'langeto-loko', 'aria-hidden': 'true' });
+    navigator.vibrate?.(10);
+  }
+  /* Where the tab would go: before the first other tab whose middle is
+   * right of the pointer */
+  function dropIndex(x) {
+    const others = [...main.querySelectorAll('.langeto-ujo')].filter(it => it !== drag.holder);
+    const index = others.findIndex(it => { const box = it.getBoundingClientRect(); return x < box.left + box.width / 2; });
+    return { others, index: index < 0 ? others.length : index };
+  }
+  document.addEventListener('pointermove', event => {
+    if (!drag || event.pointerId !== drag.id)
+      return;
+    const dx = event.clientX - drag.x;
+    if (!drag.started) {
+      if (drag.touch) {
+        /* A swipe before the long press: the page scrolls */
+        if (Math.hypot(dx, event.clientY - drag.y) > 8)
+          endDrag();
+        return;
+      }
+      if (Math.abs(dx) < 6)
+        return;
+      startDrag();
+    }
+    event.preventDefault();
+    drag.holder.style.transform = `translateX(${dx}px)`;
+    const { others, index } = dropIndex(event.clientX);
+    if (index < others.length)
+      others[index].before(drag.marker);
+    else
+      (others.at(-1) ?? drag.holder).after(drag.marker);
+  });
+  function endDrag() {
+    if (!drag)
+      return;
+    clearTimeout(drag.timer);
+    drag.holder.classList.remove('portata');
+    drag.holder.style.transform = '';
+    drag.marker?.remove();
+    drag = null;
+  }
+  document.addEventListener('pointerup', event => {
+    if (!drag || event.pointerId !== drag.id)
+      return;
+    if (!drag.started) {
+      endDrag();
+      return;
+    }
+    const { others, index } = dropIndex(event.clientX);
+    const order = others.map(it => it.dataset.kodo);
+    order.splice(index, 0, drag.holder.dataset.kodo);
+    const shown = tabLanguages();
+    /* The languages without a tab (unknown here) after those shown */
+    const languages = order.concat(shown.filter(it => !order.includes(it)));
+    justDragged = true;
+    endDrag();
+    if (languages.join() !== shown.join())
+      setLanguages(languages, settings.tradukoj);
+  });
+  document.addEventListener('pointercancel', endDrag);
+  /* No page opened by the tab dropped, nor a menu by the long press */
+  main.addEventListener('click', event => {
+    if (justDragged && event.target.closest('.langeto-ujo')) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }
+    justDragged = false;
+  }, true);
+  main.addEventListener('contextmenu', event => {
+    if (event.target.closest('.langeto-ujo') && drag?.touch)
+      event.preventDefault();
+  });
+  /* Not the browser's own dragging of a link */
+  main.addEventListener('dragstart', event => {
+    if (event.target.closest?.('.langeto-ujo'))
+      event.preventDefault();
+  });
+
+  /* ---- Wiktionary's words: where they come from, in a bubble, as the
+   * app's (user, 2026-12-05): under the mouse, or tapped where it isn't
+   * a link ---- */
+  let bubble = null;
+  let lastPointer = 'mouse';
+  function hideBubble() {
+    bubble?.remove();
+    bubble = null;
+  }
+  function showBubble(word) {
+    hideBubble();
+    bubble = element('div', { class: 'veziko', role: 'tooltip' }, 'El Vikivortaro, ne el Reta Vortaro');
+    document.body.append(bubble);
+    const at = word.getBoundingClientRect();
+    const size = bubble.getBoundingClientRect();
+    const left = Math.max(8, Math.min(at.left + at.width / 2 - size.width / 2, window.innerWidth - size.width - 8));
+    const top = at.top - size.height - 8 < 8 ? at.bottom + 8 : at.top - size.height - 8;
+    bubble.style.left = left + window.scrollX + 'px';
+    bubble.style.top = top + window.scrollY + 'px';
+  }
+  document.addEventListener('pointerdown', event => { lastPointer = event.pointerType; }, true);
+  main.addEventListener('mouseover', event => {
+    const word = event.target.closest('.viki');
+    if (word && lastPointer === 'mouse')
+      showBubble(word);
+  });
+  main.addEventListener('mouseout', event => {
+    if (event.target.closest('.viki') && lastPointer === 'mouse' && !event.relatedTarget?.closest?.('.viki'))
+      hideBubble();
+  });
+  document.addEventListener('click', event => {
+    const word = event.target.closest('.viki');
+    if (word && lastPointer !== 'mouse' && !word.closest('a'))
+      showBubble(word);
+    else if (lastPointer !== 'mouse')
+      hideBubble();
+  });
+  window.addEventListener('scroll', () => { if (lastPointer !== 'mouse') hideBubble(); }, { passive: true });
 
   /* The search page, sent by the form or opened from a link: in the
    * languages of the settings, if the reader chose them */
