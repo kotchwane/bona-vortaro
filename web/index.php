@@ -80,6 +80,14 @@ function kaj_listo(array $vortoj): string
     return implode(', ', array_slice($vortoj, 0, -1)) . ' kaj ' . end($vortoj);
 }
 
+/* "Esperanto, la franca kaj la angla": the languages of a search, as said */
+function listo_de_lingvoj(array $nomoj): string
+{
+    $nomoj = array_map(fn($nomo) => $nomo === 'Esperanto' ? $nomo : 'la ' . $nomo, array_values($nomoj));
+    $lasta = array_pop($nomoj);
+    return $nomoj ? implode(', ', $nomoj) . ' kaj ' . $lasta : (string) $lasta;
+}
+
 function h(string $teksto): string
 {
     return htmlspecialchars($teksto, ENT_QUOTES | ENT_HTML5, 'UTF-8');
@@ -525,7 +533,7 @@ $nomo_de = fn(string $lingvo) => $lingvo === 'eo' ? 'Esperanto' : $lingvoj[$ling
 <div class="hejmo">
 <a class="hazarda-radiko" href="hazarda.php"><svg class="kubo" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="7.5" cy="7.5" r="1.9"/><circle cx="16.5" cy="7.5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="7.5" cy="16.5" r="1.9"/><circle cx="16.5" cy="16.5" r="1.9"/></svg><div><b>Hazarda radiko</b><span>Malkovru vorton, kiun vi ne serĉis</span></div></a>
 <?php /* After what can be done, before the app (user, 2026-12-02) */ ?>
-<p class="prezento">Vortaro de Esperanto: <b>{{VORTOJ}} vortoj</b> kun difinoj, ekzemploj kaj tradukoj en {{LINGVOJ}} lingvoj. Serĉu en Esperanto aŭ en via lingvo.</p>
+<p class="prezento">Vortaro de Esperanto laŭ <a href="https://reta-vortaro.de/">Reta Vortaro</a>, verkita de volontuloj: <b>{{VORTOJ}} vortoj</b> kun difinoj, ekzemploj kaj tradukoj en {{LINGVOJ}} lingvoj. Serĉu en Esperanto aŭ en via lingvo.</p>
 <section class="apo" aria-labelledby="apo-titolo">
 <?php /* The screenshot of the theme: the other one, hidden, isn't loaded */ ?>
 <img class="hela" src="hejmo/apo-artikolo.jpg" width="324" height="720" alt="Artikolo en la apo Bona vortaro: arbo, kun difinoj kaj ekzemploj" loading="lazy"><img class="malhela" src="hejmo/apo-artikolo-malhela.jpg" width="324" height="720" alt="Artikolo en la apo Bona vortaro: arbo, kun difinoj kaj ekzemploj" loading="lazy">
@@ -553,9 +561,9 @@ $nomo_de = fn(string $lingvo) => $lingvo === 'eo' ? 'Esperanto' : $lingvoj[$ling
 <p class="propono"><i>Vortoj de la bona lingvo</i> proponas „<?= h($propono['vorto']) ?>“ anstataŭ <?= $propono['anstataux'] ?>.</p>
 <?= $langeto === 'eo' ? analizo($serco, $propono) : '' ?>
 <?php elseif (!$rezultoj): ?>
-<p class="averto">Neniu rezulto por «<?= h($serco) ?>» en <?= h(implode(', ', array_map($nomo_de, $provitaj))) ?>.</p>
+<p class="averto">Neniu rezulto por „<?= h($serco) ?>“ en <?= h(listo_de_lingvoj(array_map($nomo_de, $provitaj))) ?>.</p>
 <?= $langeto === 'eo' ? analizo($serco) : '' ?>
-<p class="konsilo">Kontrolu la literumon, aŭ provu pli mallongan vorton: la serĉo trovas la vortojn, kiuj komenciĝas per ĝi. Por la ĉapelitaj literoj, vi povas tajpi <i>cx</i>, <i>gx</i>, <i>ux</i>… La lingvojn de la serĉo vi elektas en la agordoj.</p>
+<p class="konsilo">Kontrolu la literumon, aŭ provu pli mallongan vorton: la serĉo trovas la vortojn, kiuj komenciĝas per ĝi. Por la ĉapelitaj literoj, vi povas tajpi <i>cx</i>, <i>gx</i>, <i>ux</i>… La lingvojn de la serĉo vi elektas per la butono „+“ aŭ en la agordoj.</p>
 <?php else: ?>
 <?php if ($trovita !== $provitaj[0]): ?>
 <p class="konsilo alia-lingvo">Neniu vorto troviĝis en <?= h($nomo_de($provitaj[0])) ?>, jen vortoj en <?= h($nomo_de($trovita)) ?>.</p>
@@ -632,13 +640,13 @@ $nomo_de = fn(string $lingvo) => $lingvo === 'eo' ? 'Esperanto' : $lingvoj[$ling
 <?php if (!$parto): ?>
 </main>
 <footer class="piedo">
-<p class="pri-ligiloj"><a href="pri/apo.html">Pri Bona vortaro</a> · <a href="pri/gvidilo.html">Kiel uzi la apon</a> · <a href="pri/nomo.html">Kial „Bona vortaro“?</a> · <a href="pri/kontribui.html">Plibonigi la vortaron</a> · <a href="pri/oficialeco.html">Oficialeco de la vortoj</a></p>
+<p class="pri-ligiloj"><a href="pri/apo.html">Pri Bona vortaro</a> · <a href="pri/gvidilo.html">Kiel uzi Bonan vortaron</a> · <a href="pri/nomo.html">Kial „Bona vortaro“?</a> · <a href="pri/kontribui.html">Plibonigi la vortaron</a> · <a href="pri/oficialeco.html">Oficialeco de la vortoj</a></p>
 <?php if ($serco === ''): ?>
 <?php /* Lighter on the home page, which shows nothing of the sources yet:
        * their names, and their licences on the pages that show them */ ?>
-<p><a href="./">Bona vortaro</a> estas la retejo de la samnoma Android-apo. Fontoj: <a href="https://reta-vortaro.de/">Reta Vortaro</a>, <a href="https://eo.wiktionary.org/">Vikivortaro</a>, Rajki kaj <a href="https://labonalingvo.org/"><i>Vortoj de la bona lingvo</i></a>; iliaj permesiloj en „Pri Bona vortaro“. <a href="https://github.com/kotchwane/bona-vortaro">Fontkodo</a>.</p>
+<p>Preskaŭ ĉiuj artikoloj venas el <a href="https://reta-vortaro.de/">Reta Vortaro</a>, verkita de ĝiaj volontulaj redaktantoj. Bona vortaro estas ankaŭ Android-apo. Aliaj fontoj: <a href="https://eo.wiktionary.org/">Vikivortaro</a>, Rajki kaj <a href="https://labonalingvo.org/"><i>Vortoj de la bona lingvo</i></a>; iliaj permesiloj en <a href="pri/apo.html">Pri Bona vortaro</a>. <a href="https://github.com/kotchwane/bona-vortaro">Fontkodo</a>.</p>
 <?php else: ?>
-<p><a href="./">Bona vortaro</a> estas la retejo de la samnoma Android-apo, kun la artikoloj de <a href="https://reta-vortaro.de/">Reta Vortaro</a> (GPL 2). La devenoj de la vortoj: <a href="https://archive.org/details/EsperantoEtymologicalDictionary">Rajki</a> (CC0) kaj <a href="https://eo.wiktionary.org/">Vikivortaro</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.eo">CC BY-SA 4.0</a>). La rimarkoj de <a href="https://labonalingvo.org/"><i>Vortoj de la bona lingvo</i></a> estas publikigitaj laŭ la permesilo <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.eo">CC BY-SA 4.0</a>. Atribuo: Renato Corsetti, Noam Mohr, kaj la laborgrupo de la Bona Lingvo, labonalingvo.org. La listo estas adaptita por Bona vortaro, kiu montras nur tion, kion la laborgrupo jam kontrolis. <a href="https://github.com/kotchwane/bona-vortaro">Fontkodo kaj la apo</a>.</p>
+<p>Preskaŭ ĉiuj artikoloj venas el <a href="https://reta-vortaro.de/">Reta Vortaro</a> (GPL 2), verkita de ĝiaj volontulaj redaktantoj. <a href="./">Bona vortaro</a> estas ankaŭ Android-apo. La punktite substrekitaj vortoj kaj tradukoj venas el <a href="https://eo.wiktionary.org/">Vikivortaro</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.eo">CC BY-SA 4.0</a>), elektitaj kaj adaptitaj por Bona vortaro. La devenoj de la vortoj: <a href="https://archive.org/details/EsperantoEtymologicalDictionary">Rajki</a> (CC0) kaj Vikivortaro. La rimarkoj de <a href="https://labonalingvo.org/"><i>Vortoj de la bona lingvo</i></a> estas publikigitaj laŭ la permesilo <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.eo">CC BY-SA 4.0</a>. Atribuo: Renato Corsetti, Noam Mohr, kaj la laborgrupo de la Bona Lingvo, labonalingvo.org. La listo estas adaptita por Bona vortaro, kiu montras nur tion, kion la laborgrupo jam kontrolis. <a href="https://github.com/kotchwane/bona-vortaro">Fontkodo kaj la apo</a>.</p>
 <?php endif ?>
 </footer>
 </body>

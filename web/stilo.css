@@ -526,6 +526,8 @@ main.sxargas { opacity: 0.5; }
 }
 /* Where they come from, under the mouse or tapped */
 .veziko { position: absolute; z-index: 40; max-width: calc(100vw - 16px); padding: 6px 10px; border-radius: 8px; background: var(--teksto); color: var(--fono); font-size: 0.85rem; line-height: 1.3; box-shadow: 0 6px 16px rgb(0 0 0 / 0.2); pointer-events: none; }
+.veziko.kun-ligilo { pointer-events: auto; }
+.veziko a { color: inherit; text-decoration: underline; }
 .vikivorto { color: var(--kapvorto); }
 .malrekomendata {
   display: inline-block;

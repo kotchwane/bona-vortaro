@@ -52,7 +52,8 @@ class AppStrings(file: File) {
         }
     }
 
-    operator fun get(name: String): String = strings[name] ?: error("No string $name in strings.xml")
+    /** The website's version first, if the app's says what only the app does */
+    operator fun get(name: String): String = SITE_TEXTS[name] ?: strings[name] ?: error("No string $name in strings.xml")
 
     fun array(name: String): List<String> = arrays[name] ?: error("No array $name in strings.xml")
 
@@ -75,8 +76,8 @@ class AppStrings(file: File) {
 
 /** A text of the app as HTML: "*La bona lingvo*" in italics, as the app's
  * withItalics; [links]: words of it made links */
-private fun appText(text: String, links: List<Pair<String, String>> = emptyList()): String {
-    var html = escapeHtml(text).split('*').withIndex().joinToString("") { (i, part) -> if (i % 2 == 1) "<i>$part</i>" else part }
+private fun appText(text: String, links: List<Pair<String, String>> = emptyList(), marker: Char = '*'): String {
+    var html = escapeHtml(text).split(marker).withIndex().joinToString("") { (i, part) -> if (i % 2 == 1) "<i>$part</i>" else part }
     for ((words, url) in links)
         html = html.replaceFirst(escapeHtml(words), "<a href=\"${escapeHtml(url)}\">${escapeHtml(words)}</a>")
     return html.replace("\n", "<br>")
@@ -112,12 +113,13 @@ class InfoPages(private val strings: AppStrings, private val assets: Assets, pri
 
     private fun about(): String = page(strings["about_app"], buildString {
         append("<p class=\"enkonduko\">${appText(strings["about_intro"])} ${appText(strings["about_origin"], listOf("PReVo" to "https://github.com/bpeel/prevo"))}</p>\n")
+        /* Reta Vortaro first, which nearly all of it is (user, 2026-12-06) */
+        append(part(strings["about_data_title"], appText(strings["about_data"]), strings["about_data_link"] to "https://reta-vortaro.de/"))
         append(part(strings["about_free_title"], appText(strings["about_free"]), strings["about_source_link"] to "https://github.com/kotchwane/bona-vortaro"))
         append(part(strings["about_privacy_title"],
             "La retejo uzas neniujn kuketojn nek spurilojn: viaj agordoj kaj via historio restas nur en via retumilo. " +
                 "La apo kolektas neniujn datumojn pri vi, kaj kunhavigas nenion.",
             strings["about_privacy_link"] to "https://kotchwane.github.io/bona-vortaro/privacy"))
-        append(part(strings["about_data_title"], appText(strings["about_data"]), strings["about_data_link"] to "https://reta-vortaro.de/"))
         append(part(strings["about_viki_title"], appText(strings["about_viki"], listOf(
             "fr.wiktionary.org" to "https://fr.wiktionary.org/", "en.wiktionary.org" to "https://en.wiktionary.org/",
             "de.wiktionary.org" to "https://de.wiktionary.org/", "eo.wiktionary.org" to "https://eo.wiktionary.org/",
@@ -137,11 +139,14 @@ class InfoPages(private val strings: AppStrings, private val assets: Assets, pri
 
     private fun guide(): String = page(strings["guide_title"], buildString {
         append("<p class=\"enkonduko\">${appText(strings["guide_search"])}</p>\n")
-        for (topic in listOf("languages", "typing", "wildcards", "guess", "history"))
-            append(part(strings["guide_${topic}_title"], appText(strings["guide_$topic"])))
+        /* No wildcards: the website's search has none */
+        for (topic in listOf("languages", "typing", "guess", "history"))
+            append(part(strings["guide_${topic}_title"], appText(strings["guide_$topic"], marker = '_')))
         append("<p class=\"enkonduko\">${appText(strings["guide_read"])}</p>\n")
+        /* The guide's italics are "_kuris_", as the app's GuideActivity: its
+         * "*" is the wildcard */
         for (topic in listOf("links", "translations", "vikivortaro", "bl", "official", "neighbours"))
-            append(part(strings["guide_${topic}_title"], appText(strings["guide_$topic"])))
+            append(part(strings["guide_${topic}_title"], appText(strings["guide_$topic"], marker = '_')))
     })
 
     private fun name(): String = page(strings["name_title"], buildString {

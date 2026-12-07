@@ -100,7 +100,14 @@ fun vikiPage(
         if (advice?.discouragedEverywhere == true)
             append(" <span class=\"malrekomendata\">malrekomendata</span>")
         append("</div>")
-        append("<p class=\"fonto-linio\">el Vikivortaro${if (advice != null) " kaj <i>Vortoj de la bona lingvo</i>" else ""} · ne en Reta Vortaro</p>")
+        /* Where it comes from, under the word as on an article of Reta
+         * Vortaro: each Wiktionary's page linked, to correct it there; the
+         * licences at the foot of the page (user, 2026-12-07) */
+        val pages = (listOfNotNull(definition?.let { "eo" }) + VikiLanguage.ALL.map { it.code }.filter { it in words || it in descriptions }).distinct()
+        val sources = pages.joinToString(" kaj ") { code ->
+            "<a class=\"ekstera\" href=\"${escapeHtml(wiktionaryPage(code, word))}\">la ${if (code == "eo") "esperanta" else escapeHtml(name(code))} Vikivortaro</a>"
+        }.ifEmpty { "Vikivortaro" }
+        append("<p class=\"fonto-linio\">el $sources${if (advice != null) " kaj <i>Vortoj de la bona lingvo</i>" else ""} · ne en Reta Vortaro</p>")
         if (advice != null)
             append("<p class=\"rim bl\">${bonaLingvoAdvice(advice, index, links)}</p>")
         if (definition != null) {
@@ -127,17 +134,7 @@ fun vikiPage(
              * script, as the app's */
             append("<div class=\"analizo\" data-vorto=\"${escapeHtml(word.lowercase())}\" data-tuta hidden></div>")
         append("</section>\n")
-        /* Where it all comes from, each Wiktionary's page linked, to correct it */
-        append("<p class=\"fonto-artikolo\">El Vikivortaro (<a href=\"https://creativecommons.org/licenses/by-sa/4.0/deed.eo\">CC BY-SA 4.0</a>), ")
-        append("elektita kaj adaptita por Bona vortaro: ")
-        val pages = listOfNotNull(definition?.let { "eo" }) + VikiLanguage.ALL.map { it.code }.filter { it in words || it in descriptions }
-        append(pages.distinct().joinToString(", ") { code ->
-            "<a href=\"${escapeHtml(wiktionaryPage(code, word))}\">${if (code == "eo") "Esperanta" else name(code).replaceFirstChar { it.uppercase() }} Vikivortaro</a>"
-        })
-        append(".")
-        if (advice != null)
-            append(" $BONA_LINGVO_CREDIT")
-        append("</p>\n</article>\n")
+        append("</article>\n")
         append(pageEnd())
     }
 }
@@ -170,6 +167,7 @@ fun listOnlyPage(entry: BonaLingvoEntry, index: Trie, links: Links): String = bu
     append("<p class=\"ne-en-vortaro\"><i>${escapeHtml(word)}</i> ne estas en la vortaro.</p>")
     append("<p class=\"rim bl\">${bonaLingvoAdvice(entry, index, links)}</p>")
     append("</section>\n")
-    append("<p class=\"fonto-artikolo\">$BONA_LINGVO_CREDIT</p>\n</article>\n")
+    /* Its licence at the foot of the page, as everywhere */
+    append("</article>\n")
     append(pageEnd())
 }

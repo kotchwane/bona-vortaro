@@ -395,7 +395,7 @@
         element('section', {},
           element('h3', {}, 'Pri'),
           element('ul', { class: 'pri-listo' }, ...[
-            ['pri/apo.html', 'Pri Bona vortaro'], ['pri/gvidilo.html', 'Kiel uzi la apon'],
+            ['pri/apo.html', 'Pri Bona vortaro'], ['pri/gvidilo.html', 'Kiel uzi Bonan vortaron'],
             ['pri/nomo.html', 'Kial „Bona vortaro“?'], ['pri/kontribui.html', 'Plibonigi la vortaron'],
             ['pri/oficialeco.html', 'Oficialeco de la vortoj'],
           ].map(([page, label]) => element('li', {}, element('a', { href: new URL(page, searchPage).href }, label))))),
@@ -1128,13 +1128,32 @@
    * a link ---- */
   let bubble = null;
   let lastPointer = 'mouse';
+  let hideTimer = null;
   function hideBubble() {
+    clearTimeout(hideTimer);
     bubble?.remove();
     bubble = null;
   }
+  /* In an article's translations, the word's page in its Wiktionary, to
+   * check or correct it there (user, 2026-12-06: where to send a
+   * correction); not for a word that is itself a link, in the search */
+  function wiktionaryLink(word) {
+    const code = word.closest('[data-lingvo]')?.dataset.lingvo;
+    if (word.closest('a') || !['fr', 'en', 'de'].includes(code))
+      return null;
+    const page = encodeURIComponent(word.textContent.trim().replace(/ /g, '_'));
+    return element('a', { class: 'ekstera', href: `https://${code}.wiktionary.org/wiki/${page}` }, 'Vidi aŭ korekti en Vikivortaro');
+  }
   function showBubble(word) {
     hideBubble();
-    bubble = element('div', { class: 'veziko', role: 'tooltip' }, 'El Vikivortaro, ne el Reta Vortaro');
+    const link = wiktionaryLink(word);
+    bubble = element('div', { class: 'veziko' + (link ? ' kun-ligilo' : ''), role: link ? 'group' : 'tooltip' },
+      'El Vikivortaro, ne el Reta Vortaro');
+    if (link)
+      bubble.append(element('br'), link);
+    /* The mouse on its way to the link: the bubble stays */
+    bubble.addEventListener('mouseenter', () => clearTimeout(hideTimer));
+    bubble.addEventListener('mouseleave', () => { if (lastPointer === 'mouse') hideBubble(); });
     document.body.append(bubble);
     const at = word.getBoundingClientRect();
     const size = bubble.getBoundingClientRect();
@@ -1146,14 +1165,19 @@
   document.addEventListener('pointerdown', event => { lastPointer = event.pointerType; }, true);
   main.addEventListener('mouseover', event => {
     const word = event.target.closest('.viki');
-    if (word && lastPointer === 'mouse')
+    if (word && lastPointer === 'mouse' && !bubble?.contains(event.target))
       showBubble(word);
   });
   main.addEventListener('mouseout', event => {
-    if (event.target.closest('.viki') && lastPointer === 'mouse' && !event.relatedTarget?.closest?.('.viki'))
-      hideBubble();
+    if (event.target.closest('.viki') && lastPointer === 'mouse' && !event.relatedTarget?.closest?.('.viki, .veziko')) {
+      /* A moment to reach the bubble's link, across the gap */
+      clearTimeout(hideTimer);
+      hideTimer = setTimeout(hideBubble, 300);
+    }
   });
   document.addEventListener('click', event => {
+    if (event.target.closest('.veziko'))
+      return;
     const word = event.target.closest('.viki');
     if (word && lastPointer !== 'mouse' && !word.closest('a'))
       showBubble(word);

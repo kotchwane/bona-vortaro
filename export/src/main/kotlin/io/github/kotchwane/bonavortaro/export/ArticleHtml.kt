@@ -492,12 +492,15 @@ fun articlePage(
     /* The article's title: "kial", not the "I." of its first part */
     val title = plainTitle(data.title)
 
-    /* Whether a card has words of Wiktionary, which the foot then names */
-    var fromWiktionary = false
     return buildString {
         val description = words.firstOrNull()?.let { definitionOf(it.value.content) }.orEmpty()
         append(pageStart(escapeHtml(title), "../", description = description))
         append("<article>\n<div class=\"artikolo-titolo\"><h1>${escapeHtml(withoutMarks(data.title))}</h1>${officialBadge(data.title)}</div>\n")
+        /* Where it comes from, at once, as the pages of Vikivortaro say
+         * theirs: Reta Vortaro, put forward (user, 2026-12-06) */
+        links.file(number)?.let {
+            append("<p class=\"fonto-linio\">el <a class=\"ekstera\" href=\"https://reta-vortaro.de/revo/art/${escapeHtml(it)}.html\">Reta Vortaro</a></p>\n")
+        }
         /* The words of a long article, to go to one: the cards are many */
         val cards = words.filter { it.value.content.text.isNotBlank() }
         /* In the margin from 2 words, so that every article has it (user,
@@ -547,8 +550,6 @@ fun articlePage(
             val translations = byWord[index]?.filter { shown(it.language) }.orEmpty()
             val (vikiWords, vikiExamples) = dictionary?.let { wiktionaryAdds(it, plainTitle(section.header), translations, shown) }
                 ?: (emptyMap<String, List<String>>() to emptyList())
-            if (vikiWords.isNotEmpty() || vikiExamples.isNotEmpty())
-                fromWiktionary = true
             if (translations.isNotEmpty() || vikiWords.isNotEmpty() || vikiExamples.isNotEmpty())
                 append(translationBox(translations, links, number, languageNames, vikiWords, vikiExamples))
             append("</section>\n")
@@ -565,20 +566,9 @@ fun articlePage(
             }
             append("</details>\n")
         }
-        links.file(number)?.let {
-            append("<p class=\"fonto-artikolo\">El <a href=\"https://reta-vortaro.de/revo/art/${escapeHtml(it)}.html\">Reta Vortaro</a>, ")
-            append("<a href=\"https://www.gnu.org/licenses/old-licenses/gpl-2.0.html\">GPL 2</a>.")
-            /* The origins' sources and their licences */
-            if (origins.isNotEmpty())
-                append(" <span>La devenoj: <a href=\"https://archive.org/details/EsperantoEtymologicalDictionary\">Rajki</a> (CC0), " +
-                    "<a href=\"https://eo.wiktionary.org/\">Vikivortaro</a> (<a href=\"https://creativecommons.org/licenses/by-sa/4.0/deed.eo\">CC BY-SA 4.0</a>).</span>")
-            if (fromWiktionary)
-                append(" La punktite substrekitaj tradukoj venas el <a href=\"https://eo.wiktionary.org/\">Vikivortaro</a> " +
-                    "(<a href=\"https://creativecommons.org/licenses/by-sa/4.0/deed.eo\">CC BY-SA 4.0</a>), elektitaj kaj adaptitaj por Bona vortaro.")
-            if (advice.isNotEmpty())
-                append(" <span>$BONA_LINGVO_CREDIT</span>")
-            append("</p>\n")
-        }
+        /* No line of sources here: the foot of the page says them all,
+         * and the line under the title links the article in Reta Vortaro
+         * (user, 2026-12-07: the same text twice, around "Foliumi") */
         append("</article>\n")
         append(neighboursHtml(neighbours))
         append(pageEnd())
@@ -698,8 +688,8 @@ fun pageEnd(root: String = "../"): String = "</main>\n${footer(root)}</body>\n</
 /** The foot of every page: what the site is, and where its parts come
  * from. index.php has the same. */
 fun footer(root: String): String = """<footer class="piedo">
-<p class="pri-ligiloj"><a href="${root}pri/apo.html">Pri Bona vortaro</a> · <a href="${root}pri/gvidilo.html">Kiel uzi la apon</a> · <a href="${root}pri/nomo.html">Kial „Bona vortaro“?</a> · <a href="${root}pri/kontribui.html">Plibonigi la vortaron</a> · <a href="${root}pri/oficialeco.html">Oficialeco de la vortoj</a></p>
-<p><a href="$root">Bona vortaro</a> estas la retejo de la samnoma Android-apo, kun la artikoloj de <a href="https://reta-vortaro.de/">Reta Vortaro</a> (GPL 2). La devenoj de la vortoj: <a href="https://archive.org/details/EsperantoEtymologicalDictionary">Rajki</a> (CC0) kaj <a href="https://eo.wiktionary.org/">Vikivortaro</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.eo">CC BY-SA 4.0</a>). $BONA_LINGVO_CREDIT <a href="https://github.com/kotchwane/bona-vortaro">Fontkodo kaj la apo</a>.</p>
+<p class="pri-ligiloj"><a href="${root}pri/apo.html">Pri Bona vortaro</a> · <a href="${root}pri/gvidilo.html">Kiel uzi Bonan vortaron</a> · <a href="${root}pri/nomo.html">Kial „Bona vortaro“?</a> · <a href="${root}pri/kontribui.html">Plibonigi la vortaron</a> · <a href="${root}pri/oficialeco.html">Oficialeco de la vortoj</a></p>
+<p>Preskaŭ ĉiuj artikoloj venas el <a href="https://reta-vortaro.de/">Reta Vortaro</a> (GPL 2), verkita de ĝiaj volontulaj redaktantoj. <a href="$root">Bona vortaro</a> estas ankaŭ Android-apo. La punktite substrekitaj vortoj kaj tradukoj venas el <a href="https://eo.wiktionary.org/">Vikivortaro</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.eo">CC BY-SA 4.0</a>), elektitaj kaj adaptitaj por Bona vortaro. La devenoj de la vortoj: <a href="https://archive.org/details/EsperantoEtymologicalDictionary">Rajki</a> (CC0) kaj Vikivortaro. $BONA_LINGVO_CREDIT <a href="https://github.com/kotchwane/bona-vortaro">Fontkodo kaj la apo</a>.</p>
 </footer>
 """
 

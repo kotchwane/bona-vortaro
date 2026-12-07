@@ -95,5 +95,8 @@ private fun wordHtml(word: String, index: Trie, links: Links, article: Int, arti
  * a word Reta Vortaro doesn't have, from an article in vikivortaro/ */
 fun bonaLingvoNotesFor(entry: BonaLingvoEntry, index: Trie, links: Links): String =
     remarkHtml(entry, emptyList(), index, links, -1, "../vortoj/").removePrefix(": ").let {
-        if (entry.context.isNotEmpty()) it.substringAfter(": ") else it
+        /* Without the context before it, exactly: "(por lingvoj, ekzemple:
+         * angleza)" has its own colon, where the text was cut */
+        val context = " " + escapeHtml(entry.context) + ": "
+        if (entry.context.isEmpty()) it else if (it.startsWith(context)) it.removePrefix(context) else it.substringAfter(": ")
     }
