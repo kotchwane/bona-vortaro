@@ -101,12 +101,10 @@ class NewsActivity : BonaActivity() {
     }
 }
 
-/* The news of this version, each a title and a text (italics between _) */
+/* The news of this version, each a title and a text (italics between _):
+ * only what matters to everyone, briefly (user, 2026-12-11) */
 private val NEWS = listOf(
     R.string.news_revo_title to R.string.news_revo,
-    R.string.news_remarks_title to R.string.news_remarks,
-    R.string.news_viki_title to R.string.news_viki,
-    R.string.news_frequency_title to R.string.news_frequency,
 )
 
 @Composable
@@ -152,7 +150,7 @@ private fun NewsPage(onDone: () -> Unit) {
     }
 }
 
-/** The website, as news: what it is, and its address to open */
+/** The website, as news: its name and its address, to open */
 @Composable
 private fun WebsiteCard() {
     val context = LocalContext.current
@@ -172,8 +170,6 @@ private fun WebsiteCard() {
                 fontWeight = FontWeight.Bold,
                 color = bonaDesign.headword,
             )
-            Spacer(Modifier.height(4.dp))
-            Text(stringResource(R.string.news_website), style = MaterialTheme.typography.bodyLarge)
             Spacer(Modifier.height(8.dp))
             Text(
                 "bona-vortaro.org\u00A0$OUTSIDE_SIGN",

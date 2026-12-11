@@ -222,15 +222,8 @@
   <string name="website_from_home">Ankaŭ en la reto: %1$s</string>
   <string name="news_title">Kio novas</string>
   <string name="news_website_title">Bona vortaro nun ankaŭ en la reto</string>
-  <string name="news_website">La sama vortaro, por ĉiu komputilo kaj ĉiu retumilo: serĉu, legu la artikolojn kaj analizu vortojn sen la apo. Konigu ĝin al viaj amikoj, kiuj ne havas Androidon!</string>
   <string name="news_revo_title">Freŝa Reta Vortaro</string>
-  <string name="news_revo">La difinoj kaj la tradukoj de Reta Vortaro de la 5-a de decembro 2026.</string>
-  <string name="news_remarks_title">Rimarkoj pri tuta artikolo</string>
-  <string name="news_remarks">La rimarkoj, kiuj koncernas tutan artikolon kaj ne unu solan vorton, nun aperas en propra karto ĉe ĝia fino: ekzemple tiu pri la formoj de _budao_.</string>
-  <string name="news_viki_title">Vikivortaro</string>
-  <string name="news_viki">Vorto skribita kun aliaj grandliteroj aperas nur unufoje: „kato de Schrödinger“. Sur paĝo de Vikivortaro, tenu premita vorton de alia lingvo por serĉi ĝin en la vortaro.</string>
-  <string name="news_frequency_title">La plej uzataj vortoj unue</string>
-  <string name="news_frequency">La ordo de la tradukoj laŭ ofteco estas pli ĝusta: _tamen_ kaj _neniu_ havas nun sian oftecon, kaj la pronomoj kaj tabelvortoj estas kalkulataj kun ĉiuj siaj formoj.</string>
+  <string name="news_revo">Reta Vortaro de la 5-a de decembro 2026: 57 novaj artikoloj (_antioksidanto_, _limfocito_, _karcinomo_…) kaj 434 ŝanĝitaj.</string>
   <string name="news_done">Bone</string>
   <string name="about_free_title">Libera programaro</string>
   <string name="about_free">*Bona vortaro* estas libera programaro: ĉiu rajtas uzi, studi, kunhavigi kaj ŝanĝi ĝin, laŭ la GNUa Ĝenerala Publika Permesilo (GPL), versio 2. Ĝia tuta fontkodo estas publika.</string>
