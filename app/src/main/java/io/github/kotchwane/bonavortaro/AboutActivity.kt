@@ -156,11 +156,23 @@ private fun AboutPage(onBack: () -> Unit) {
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Spacer(Modifier.height(8.dp))
+            NewsLink()
             Text(withLinks(stringResource(R.string.about_intro), listOf("Retan Vortaron" to RETA_VORTARO_URL)), style = body)
             /* Where it comes from, at once: PReVo is its starting point */
             Spacer(Modifier.height(8.dp))
             Text(withLinks(stringResource(R.string.about_origin), listOf("PReVo" to PREVO_URL)), style = body)
+            /* The website, at once: the same dictionary, also for those
+             * without the app */
+            Spacer(Modifier.height(20.dp))
+            Text(
+                stringResource(R.string.about_website_title),
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.primary,
+                fontWeight = FontWeight.Bold,
+            )
+            Spacer(Modifier.height(4.dp))
+            Text(stringResource(R.string.about_website), style = body)
+            Link(R.string.about_website_link, WEBSITE_URL)
 
             for (part in PARTS) {
                 Spacer(Modifier.height(20.dp))
@@ -205,6 +217,24 @@ internal fun withLinks(text: String, links: List<Pair<String, String>>): Annotat
         }
         append(italics.subSequence(at, italics.length))
     }
+}
+
+/** Under the version: what's new in it, the page shown once after the update */
+@Composable
+private fun NewsLink() {
+    val context = LocalContext.current
+
+    Text(
+        buildAnnotatedString {
+            withStyle(SpanStyle(textDecoration = TextDecoration.Underline)) { append(stringResource(R.string.about_news_link)) }
+            append("\u00A0›")
+        },
+        style = MaterialTheme.typography.bodyLarge,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier
+            .clickable { NewsActivity.open(context) }
+            .padding(vertical = 8.dp),
+    )
 }
 
 /** A link to a website, opened in the browser */
