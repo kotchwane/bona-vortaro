@@ -23,20 +23,28 @@ import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 
 /** An invisible first screen that opens the right one: the search, in
- * the language used last, or the choice of the search languages if the
- * user hasn't made it yet. */
+ * the language used last (with what's new above it, once after an
+ * update), or the choice of the search languages if the user hasn't made
+ * it yet. */
 open class StartActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        if (BonaSettings.getChosenSearchLanguages(this).isEmpty())
+        if (BonaSettings.getChosenSearchLanguages(this).isEmpty()) {
+            /* A first start: nothing is news yet */
+            NewsActivity.markSeen(this)
             startActivity(
                 Intent(this, SelectLanguageActivity::class.java)
                     .putExtra(SelectLanguageActivity.EXTRA_FIRST_START, true)
             )
-        else
+        } else {
             Screens.goSearch(this)
+            /* After an update, once: what's new, above the search, which
+             * back returns to */
+            if (NewsActivity.dueAtStart(this))
+                NewsActivity.open(this)
+        }
 
         /* Out of the way of the back button */
         finish()

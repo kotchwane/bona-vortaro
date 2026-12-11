@@ -26,6 +26,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.AnnotatedString
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.clickable
@@ -510,6 +511,7 @@ private fun SearchScreen(
                          * found again in it, fewer when an update dropped
                          * some, which showed it and then hid it (test round 7) */
                         ContributeInvitation(historySize ?: recent?.size ?: 0)
+                        WebsiteLine()
                     }
                 },
             )
@@ -978,6 +980,24 @@ private fun MissingWordLink(modifier: Modifier = Modifier) {
             .heightIn(min = 48.dp)
             .clickable(role = Role.Button) { ContributeActivity.open(context) }
             .padding(horizontal = 12.dp)
+            .wrapContentHeight(Alignment.CenterVertically),
+    )
+}
+
+/** Always on the home screen, under the random root: the website, the
+ * same dictionary for those without the app (user, 2026-12-11) */
+@Composable
+private fun WebsiteLine() {
+    val context = LocalContext.current
+    Text(
+        stringResource(R.string.website_from_home, "bona-vortaro.org\u00A0$OUTSIDE_SIGN"),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .clickable(role = Role.Button) { openOutside(context, Uri.parse(WEBSITE_URL)) }
+            .padding(horizontal = 24.dp)
             .wrapContentHeight(Alignment.CenterVertically),
     )
 }

@@ -41,6 +41,7 @@ object BonaSettings {
     private const val PREF_SHOW_SOURCES = "showSources"
     private const val PREF_SHOW_ORIGINS = "showOrigins"
     private const val PREF_CONTRIBUTE_INVITED = "contributeInvited"
+    private const val PREF_NEWS_SEEN = "newsSeen"
 
     /* The text sizes are numbered as in the original zoom of the articles,
      * from 0 to 9, each one 1.2 times bigger than the previous one, the
@@ -207,6 +208,15 @@ object BonaSettings {
 
     fun setContributeInvited(context: Context) {
         prefs(context).edit().putBoolean(PREF_CONTRIBUTE_INVITED, true).apply()
+    }
+
+    /** The version of the last news seen ([NewsActivity.VERSION]), or -1:
+     * none yet, or a version before 0.10, which kept no trace of them. */
+    fun getNewsSeen(context: Context): Int =
+        prefs(context).getInt(PREF_NEWS_SEEN, -1)
+
+    fun setNewsSeen(context: Context, version: Int) {
+        prefs(context).edit().putInt(PREF_NEWS_SEEN, version).apply()
     }
 
     /** The search language used last, reopened at the next start. */
