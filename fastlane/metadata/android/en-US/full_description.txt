@@ -1,5 +1,7 @@
 Bona vortaro is an Esperanto dictionary for Android. It contains the whole <a href="https://reta-vortaro.de/">Reta Vortaro</a> (ReVo), the free Esperanto dictionary, with its translations into more than 170 languages, and works without Internet access.
 
+The dictionary is also on the web, for any computer and browser: <a href="https://bona-vortaro.org/">bona-vortaro.org</a>.
+
 • Search in Esperanto and in your other languages, with or without accents (cx → ĉ), and with wildcards (*ologio).
 • The most used translation first: "deviner" gives "diveni" before "duonkompreni"; rare or advised-against words after the others.
 • Read clear articles: definitions, examples, remarks, links between words, and the translations in your languages, the examples' too.

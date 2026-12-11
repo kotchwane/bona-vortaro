@@ -1,5 +1,7 @@
 Bona vortaro estas vortaro de Esperanto por Android. Ĝi enhavas la tutan <a href="https://reta-vortaro.de/">Retan Vortaron</a> (ReVo), la liberan vortaron de Esperanto, kun ĝiaj tradukoj en pli ol 170 lingvojn, kaj funkcias sen interreto.
 
+La vortaro estas ankaŭ en la reto, por ĉiu komputilo kaj retumilo: <a href="https://bona-vortaro.org/">bona-vortaro.org</a>.
+
 • Serĉu en Esperanto kaj en viaj aliaj lingvoj, kun aŭ sen supersignoj (cx → ĉ), kaj per ĵokeroj (*ologio).
 • La plej uzata traduko unue: „deviner“ donas „diveni“ antaŭ „duonkompreni“; la maloftaj aŭ malrekomendataj vortoj post la aliaj.
 • Legu klarajn artikolojn: difinoj, ekzemploj, rimarkoj, ligiloj inter la vortoj, kaj la tradukoj en viaj lingvoj, ankaŭ tiuj de la ekzemploj.

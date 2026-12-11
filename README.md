@@ -11,6 +11,11 @@
 
 <p align="center">
   <a href="https://f-droid.org/packages/io.github.kotchwane.bonavortaro/"><img src="https://f-droid.org/badge/get-it-on-eo.png" height="80" alt="Elŝutu ĝin de F-Droid / Get it on F-Droid"></a>
+  <a href="https://play.google.com/store/apps/details?id=io.github.kotchwane.bonavortaro"><img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" height="80" alt="Elŝutu ĝin de Google Play / Get it on Google Play"></a>
+</p>
+
+<p align="center">
+  Ankaŭ en la reto · Also on the web: <a href="https://bona-vortaro.org/"><b>bona-vortaro.org</b></a>
 </p>
 
 <p align="center">
@@ -42,6 +47,7 @@
 Esperanto, kun ĝiaj tradukoj en pli ol 170 lingvojn. Ĉio estas en la telefono:
 ĝi funkcias sen interreto, kaj petas neniun permeson de la telefono. Ĝi naskiĝis
 el [PReVo](https://github.com/bpeel/prevo), la vortaro de Neil Roberts.
+La sama vortaro estas ankaŭ en la reto: [bona-vortaro.org](https://bona-vortaro.org/).
 
 Por la franca, la angla kaj la germana, ĝi aldonas la tradukojn, kiujn Reta Vortaro ne
 havas, el ilia Vikivortaro ([fr](https://fr.wiktionary.org/), [en](https://en.wiktionary.org/), [de](https://de.wiktionary.org/)). Ĝi montras ankaŭ la difinojn de kelkcent
@@ -210,6 +216,7 @@ Esperanto dictionary, with its translations into more than 170 languages.
 Everything is on the phone: it works without Internet access, and asks
 for no permission at all. It grew out of [PReVo](https://github.com/bpeel/prevo),
 Neil Roberts' dictionary.
+The same dictionary is also on the web: [bona-vortaro.org](https://bona-vortaro.org/).
 
 For French, English and German, it adds the translations that Reta Vortaro lacks,
 from their Wiktionary ("Vikivortaro": [fr](https://fr.wiktionary.org/), [en](https://en.wiktionary.org/), [de](https://de.wiktionary.org/)). It also shows the
