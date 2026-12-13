@@ -86,6 +86,7 @@ fun vikiPage(
     word: String,
     languageNames: Map<String, String>,
     analysis: AnalysisHtml,
+    path: String,
 ): String {
     /* Not for a word of Komputeko, as the app: about another word
      * written the same, "subreto" the soubrette */
@@ -97,7 +98,7 @@ fun vikiPage(
     }.toMap()
     val name = { code: String -> languageNames[code] ?: code }
     return buildString {
-        append(pageStart(escapeHtml(word), "../", description = definition?.senses?.firstOrNull().orEmpty()))
+        append(pageStart(escapeHtml(word), "../", description = definition?.senses?.firstOrNull().orEmpty(), path = path))
         append("<article>\n<section class=\"vorto vikivortaro\">")
         append("<div class=\"vorto-kapo\"><h1 class=\"kapvorto-viki\">${escapeHtml(word)}</h1>")
         if (advice?.discouragedEverywhere == true)
@@ -160,10 +161,10 @@ private fun bonaLingvoAdvice(entry: BonaLingvoEntry, index: Trie, links: Links):
  * in the dictionary, what the list says of it, and what to say instead,
  * each word a link to its article, or to its search.
  */
-fun listOnlyPage(entry: BonaLingvoEntry, index: Trie, links: Links): String = buildString {
+fun listOnlyPage(entry: BonaLingvoEntry, index: Trie, links: Links, path: String): String = buildString {
     val word = entry.word
     append(pageStart(escapeHtml(word), "../", description = "Laŭ Vortoj de la bona lingvo, " +
-        (if (entry.discouraged) "ĝi estas malrekomendata" else "ekzistas pli simplaj vortoj") + "."))
+        (if (entry.discouraged) "ĝi estas malrekomendata" else "ekzistas pli simplaj vortoj") + ".", path = path))
     append("<article>\n<section class=\"vorto vikivortaro\">")
     append("<div class=\"vorto-kapo\"><h1 class=\"kapvorto-viki\">${escapeHtml(word)}</h1>")
     if (entry.discouragedEverywhere)

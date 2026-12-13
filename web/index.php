@@ -507,6 +507,13 @@ $nomo_de = fn(string $lingvo) => $lingvo === 'eo' ? 'Esperanto' : $lingvoj[$ling
 <meta name="description" content="Bona vortaro: vortaro de Esperanto, kun difinoj, ekzemploj kaj tradukoj, laŭ Reta Vortaro. La retejo de la samnoma Android-apo.">
 <meta property="og:title" content="Bona vortaro">
 <meta property="og:description" content="Vortaro de Esperanto, kun difinoj, ekzemploj kaj tradukoj, laŭ Reta Vortaro.">
+<?php if ($serco !== ''): ?>
+<?php /* A search's results: search engines follow their links to the
+ * words' pages, which the sitemap lists, but don't list them */ ?>
+<meta name="robots" content="noindex, follow">
+<?php else: ?>
+<link rel="canonical" href="{{SITE}}">
+<?php endif ?>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%230f7a35' d='M12 1.5l3.1 7.1 7.7.7-5.8 5.1 1.7 7.6L12 18l-6.7 4 1.7-7.6-5.8-5.1 7.7-.7z'/%3E%3C/svg%3E">
 <link rel="preload" href="tiparoj/noto-serif-latin-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="stilo.css">

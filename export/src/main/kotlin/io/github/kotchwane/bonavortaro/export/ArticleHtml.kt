@@ -494,7 +494,7 @@ fun articlePage(
 
     return buildString {
         val description = words.firstOrNull()?.let { definitionOf(it.value.content) }.orEmpty()
-        append(pageStart(escapeHtml(title), "../", description = description))
+        append(pageStart(escapeHtml(title), "../", description = description, path = "vortoj/${links.file(number)}.html"))
         append("<article>\n<div class=\"artikolo-titolo\"><h1>${escapeHtml(withoutMarks(data.title))}</h1>${officialBadge(data.title)}</div>\n")
         /* Where it comes from, at once, as the pages of Vikivortaro say
          * theirs: Reta Vortaro, put forward (user, 2026-12-06) */
@@ -657,10 +657,13 @@ fun homeButton(root: String) =
 /* The magnifying glass of the search field */
 private const val MAGNIFIER = """<svg class="lupeo" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>"""
 
+/** The site's address, for the canonical links and the sitemap */
+const val SITE = "https://bona-vortaro.org/"
+
 /** The start of a page: the name of the site and the search field, as the
  * app's search screen; [root]: the way to the site's root from the page,
  * "../" from an article. index.php has the same, with its tabs. */
-fun pageStart(title: String, root: String, query: String = "", description: String = ""): String = """<!doctype html>
+fun pageStart(title: String, root: String, query: String = "", description: String = "", path: String = ""): String = """<!doctype html>
 <html lang="eo">
 <head>
 <meta charset="utf-8">
@@ -669,7 +672,7 @@ $SECURITY_META
 <title>$title – Bona vortaro</title>
 ${if (description.isEmpty()) "" else "<meta name=\"description\" content=\"${escapeHtml(description)}\">\n<meta property=\"og:description\" content=\"${escapeHtml(description)}\">\n"}<meta property="og:title" content="$title – Bona vortaro">
 <meta property="og:site_name" content="Bona vortaro">
-$ICON
+${if (path.isEmpty()) "" else "<link rel=\"canonical\" href=\"$SITE$path\">\n"}$ICON
 <link rel="preload" href="${root}tiparoj/noto-serif-latin-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${root}stilo.css?v=$VERSION">
 $HEAD_SCRIPT
