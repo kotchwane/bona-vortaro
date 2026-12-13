@@ -272,7 +272,7 @@ function vikivortaro(PDO $db, string $lingvo, string $serco, string $sxirmita): 
 {
     $prefikso = (str_ends_with($sxirmita, '%') ? $sxirmita : $sxirmita . '%');
     if ($lingvo === 'eo') {
-        $peto = $db->prepare('SELECT "vikieo" AS fonto, vorto, sxlosilo, vikio, difino, priskribo, fremdaj, konsilo, pagxo, ordo
+        $peto = $db->prepare('SELECT "vikieo" AS fonto, vorto, sxlosilo, vikio, difino, priskribo, fremdaj, konsilo, pagxo, komputeko, ordo
             FROM vikieo WHERE sxlosilo LIKE ? ORDER BY ordo LIMIT ' . (10 * VIKI_PLEJ_MULTE));
         $peto->execute([$prefikso]);
         $vortoj = [];
@@ -292,7 +292,7 @@ function vikivortaro(PDO $db, string $lingvo, string $serco, string $sxirmita): 
     }
     if (!in_array($lingvo, ['fr', 'en', 'de'], true))
         return [];
-    $peto = $db->prepare('SELECT "viki" AS fonto, k.sxlosilo, k.faldita, k.vorto, k.eo AS vikieo, k.ekzemplo, k.pagxo, k.difino AS vikidifino, k.konsilo, k.ordo,
+    $peto = $db->prepare('SELECT "viki" AS fonto, k.sxlosilo, k.faldita, k.vorto, k.eo AS vikieo, k.ekzemplo, k.pagxo, k.difino AS vikidifino, k.konsilo, k.komputeko, k.ordo,
             a.dosiero, a.unua, k.sekcio, s.vorto AS eo, s.difino, s.pluraj
         FROM vikivortoj k
         LEFT JOIN artikoloj a ON a.numero = k.artikolo
@@ -611,7 +611,8 @@ $nomo_de = fn(string $lingvo) => $lingvo === 'eo' ? 'Esperanto' : $lingvoj[$ling
         echo h($r['difino']);
     elseif ($r['priskribo'] === '' && $fremdaj)
         /* Only a translation table gives it, as its page says */
-        echo h('nur traduko de la ' . $lingvonomo . (count($fremdaj) > 1 ? 'j ' : ' ') . kaj_listo(array_map(fn($f) => "„{$f}“", $fremdaj)));
+        echo h('nur traduko de la ' . $lingvonomo . (count($fremdaj) > 1 ? 'j ' : ' ') . kaj_listo(array_map(fn($f) => "„{$f}“", $fremdaj))
+            . ($r['komputeko'] ? ' laŭ Komputeko' : ''));
     elseif ($fremdaj)
         echo h($lingvonomo . ': ' . $r['fremdaj']);
     else
@@ -621,8 +622,15 @@ $nomo_de = fn(string $lingvo) => $lingvo === 'eo' ? 'Esperanto' : $lingvoj[$ling
 <?php endif ?>
 <?php endforeach ?>
 </ul>
-<?php if (array_filter($rezultoj, fn($r) => $r['fonto'] === 'viki' || $r['fonto'] === 'vikieo')): ?>
-<p class="konsilo">La punktite substrekitaj tradukoj kaj la ne grasaj vortoj venas el <a href="https://eo.wiktionary.org/">Vikivortaro</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.eo">CC BY-SA 4.0</a>).</p>
+<?php $el_viki = array_filter($rezultoj, fn($r) => $r['fonto'] === 'viki' || $r['fonto'] === 'vikieo'); ?>
+<?php if ($el_viki): ?>
+<?php /* Komputeko's words named as its own, as in the app */
+    $fontoj = [];
+    if (array_filter($el_viki, fn($r) => !$r['komputeko']))
+        $fontoj[] = '<a href="https://eo.wiktionary.org/">Vikivortaro</a>';
+    if (array_filter($el_viki, fn($r) => $r['komputeko']))
+        $fontoj[] = '<a href="https://komputeko.net/">Komputeko</a>'; ?>
+<p class="konsilo">La punktite substrekitaj tradukoj kaj la ne grasaj vortoj venas el <?= implode(' kaj ', $fontoj) ?> (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.eo">CC BY-SA 4.0</a>).</p>
 <?php endif ?>
 <?php if (array_filter($rezultoj, fn($r) => $r['fonto'] === 'bl')): ?>
 <p class="konsilo">La vortoj ne grasaj kun „prefere …“ aŭ „ankaŭ eblas diri …“ sub ili venas el <a href="https://labonalingvo.org/"><i>Vortoj de la bona lingvo</i></a>.</p>
@@ -644,9 +652,9 @@ $nomo_de = fn(string $lingvo) => $lingvo === 'eo' ? 'Esperanto' : $lingvoj[$ling
 <?php if ($serco === ''): ?>
 <?php /* Lighter on the home page, which shows nothing of the sources yet:
        * their names, and their licences on the pages that show them */ ?>
-<p>Preskaŭ ĉiuj artikoloj venas el <a href="https://reta-vortaro.de/">Reta Vortaro</a>, verkita de ĝiaj volontulaj redaktantoj. Bona vortaro estas ankaŭ Android-apo. Aliaj fontoj: <a href="https://eo.wiktionary.org/">Vikivortaro</a>, Rajki kaj <a href="https://labonalingvo.org/"><i>Vortoj de la bona lingvo</i></a>; iliaj permesiloj en <a href="pri/apo.html">Pri Bona vortaro</a>. <a href="https://github.com/kotchwane/bona-vortaro">Fontkodo</a>.</p>
+<p>Preskaŭ ĉiuj artikoloj venas el <a href="https://reta-vortaro.de/">Reta Vortaro</a>, verkita de ĝiaj volontulaj redaktantoj. Bona vortaro estas ankaŭ Android-apo. Aliaj fontoj: <a href="https://eo.wiktionary.org/">Vikivortaro</a>, <a href="https://komputeko.net/">Komputeko</a>, Rajki kaj <a href="https://labonalingvo.org/"><i>Vortoj de la bona lingvo</i></a>; iliaj permesiloj en <a href="pri/apo.html">Pri Bona vortaro</a>. <a href="https://github.com/kotchwane/bona-vortaro">Fontkodo</a>.</p>
 <?php else: ?>
-<p>Preskaŭ ĉiuj artikoloj venas el <a href="https://reta-vortaro.de/">Reta Vortaro</a> (GPL 2), verkita de ĝiaj volontulaj redaktantoj. <a href="./">Bona vortaro</a> estas ankaŭ Android-apo. La punktite substrekitaj vortoj kaj tradukoj venas el <a href="https://eo.wiktionary.org/">Vikivortaro</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.eo">CC BY-SA 4.0</a>), elektitaj kaj adaptitaj por Bona vortaro. La devenoj de la vortoj: <a href="https://archive.org/details/EsperantoEtymologicalDictionary">Rajki</a> (CC0) kaj Vikivortaro. La rimarkoj de <a href="https://labonalingvo.org/"><i>Vortoj de la bona lingvo</i></a> estas publikigitaj laŭ la permesilo <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.eo">CC BY-SA 4.0</a>. Atribuo: Renato Corsetti, Noam Mohr, kaj la laborgrupo de la Bona Lingvo, labonalingvo.org. La listo estas adaptita por Bona vortaro, kiu montras nur tion, kion la laborgrupo jam kontrolis. <a href="https://github.com/kotchwane/bona-vortaro">Fontkodo kaj la apo</a>.</p>
+<p>Preskaŭ ĉiuj artikoloj venas el <a href="https://reta-vortaro.de/">Reta Vortaro</a> (GPL 2), verkita de ĝiaj volontulaj redaktantoj. <a href="./">Bona vortaro</a> estas ankaŭ Android-apo. La punktite substrekitaj vortoj kaj tradukoj venas el <a href="https://eo.wiktionary.org/">Vikivortaro</a> kaj <a href="https://komputeko.net/">Komputeko</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.eo">CC BY-SA 4.0</a>), elektitaj kaj adaptitaj por Bona vortaro. La devenoj de la vortoj: <a href="https://archive.org/details/EsperantoEtymologicalDictionary">Rajki</a> (CC0) kaj Vikivortaro. La rimarkoj de <a href="https://labonalingvo.org/"><i>Vortoj de la bona lingvo</i></a> estas publikigitaj laŭ la permesilo <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.eo">CC BY-SA 4.0</a>. Atribuo: Renato Corsetti, Noam Mohr, kaj la laborgrupo de la Bona Lingvo, labonalingvo.org. La listo estas adaptita por Bona vortaro, kiu montras nur tion, kion la laborgrupo jam kontrolis. <a href="https://github.com/kotchwane/bona-vortaro">Fontkodo kaj la apo</a>.</p>
 <?php endif ?>
 </footer>
 </body>

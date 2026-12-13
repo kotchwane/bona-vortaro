@@ -45,6 +45,9 @@ class VikiResult(
      * in the sense of this translation, when it does in some senses only:
      * "glitch → cimo" (pri komputiloj), not "bedbug → cimo" */
     val advised: Boolean = false,
+    /** Whether the Esperanto word comes from Komputeko rather than from
+     * Wiktionary: its words, its page and its sources say so */
+    val komputeko: Boolean = false,
 ) {
     /** The word as the search found it */
     val word: String get() = if (inEsperanto) esperanto else foreign
@@ -73,6 +76,9 @@ class EsperantoDefinition(val senses: List<String>, val origin: String) {
  * Its data, by the contributors of the Wiktionaries under CC BY-SA 4.0, is
  * kept apart from Reta Vortaro's, in assets/vikivortaro/, written by
  * scripts/vikivortaro.py; it is always shown as coming from Wiktionary.
+ *
+ * In English, the pairs of Komputeko ([Komputeko]) are read with them, the
+ * same way, but always shown as coming from Komputeko.
  */
 object Vikivortaro {
     private const val TAG = "bonavikivortaro"
@@ -98,6 +104,8 @@ object Vikivortaro {
          * "strasse"), sorted, each with the index of its pair */
         val spelledKeys: List<String> = emptyList(),
         val spelledIndices: IntArray = IntArray(0),
+        /* The Esperanto words that come from Komputeko, not from Wiktionary */
+        val komputeko: Set<String> = emptySet(),
     ) {
         /* The Esperanto words that Vikivortaro describes or defines, sorted
          * by key; in English and German, all of their Esperanto words: the
@@ -155,8 +163,8 @@ object Vikivortaro {
             data[language.code] ?: load(dictionary, language).also { data[language.code] = it }
         }
 
-    private fun lines(dictionary: Dictionary, file: String, optional: Boolean = false): List<Pair<String, String>> = try {
-        dictionary.openText("vikivortaro/$file").useLines { lines ->
+    private fun lines(dictionary: Dictionary, file: String, optional: Boolean = false, folder: String = "vikivortaro"): List<Pair<String, String>> = try {
+        dictionary.openText("$folder/$file").useLines { lines ->
             lines.filter { !it.startsWith("#") }
                 .mapNotNull { line -> line.split('\t').takeIf { it.size == 2 }?.let { it[0] to it[1] } }
                 .toList()
@@ -172,7 +180,11 @@ object Vikivortaro {
         /* The pairs left out after a review, which the descriptions would
          * give again: "painfully", oj ("Ouch, painfully") */
         val rejected = lines(dictionary, "${language.code}-eo-not.tsv", optional = true).toHashSet()
-        val translations = lines(dictionary, "${language.code}-eo.tsv").filter { it !in rejected }
+        /* Komputeko's after Wiktionary's, the same way: its Esperanto words
+         * are none of Wiktionary's (scripts/komputeko.py) */
+        val komputeko = if (language.code == Komputeko.LANGUAGE)
+            lines(dictionary, Komputeko.FILE, optional = true, folder = Komputeko.FOLDER) else emptyList()
+        val translations = lines(dictionary, "${language.code}-eo.tsv").filter { it !in rejected } + komputeko
         /* Case aside: the description "Irish wolfhound." of "irlanda
          * lupohundo" gives "irish wolfhound", the table's "Irish
          * wolfhound" (test round 8) */
@@ -194,6 +206,7 @@ object Vikivortaro {
             undescribed = if (language.showsUndescribed) foreignOf.keys else emptyList(),
             spelledKeys = spelled.map { it.first },
             spelledIndices = spelled.map { it.second }.toIntArray(),
+            komputeko = komputeko.mapTo(HashSet()) { it.second },
         )
     }
 
@@ -597,6 +610,7 @@ object Vikivortaro {
         inEsperanto = true,
         foreignWords = data.foreignOf[word].orEmpty().distinctBy { key(it) },
         definition = data.definitions[word]?.senses?.firstOrNull(),
+        komputeko = word in data.komputeko,
     )
 
     /** Whether Reta Vortaro has a word that Wiktionary translates by
@@ -786,7 +800,7 @@ object Vikivortaro {
         return if (revo != null || word in data.descriptions || word in data.definitions || language.showsUndescribed ||
             BonaLingvo.entry(dictionary, word) != null)
             VikiResult(language.code, foreign, word, revo, informative(data, word), advised = (foreign to word) in data.advised,
-                definition = data.definitions[word]?.senses?.firstOrNull())
+                definition = data.definitions[word]?.senses?.firstOrNull(), komputeko = revo == null && word in data.komputeko)
         else null
     }
 
@@ -1025,6 +1039,11 @@ object Vikivortaro {
      * Esperanto word */
     fun foreignOf(dictionary: Dictionary, language: VikiLanguage, word: String): List<String> =
         data(dictionary, language).foreignOf[word].orEmpty().distinctBy { key(it) }
+
+    /** Whether an Esperanto word comes from Komputeko, not from a
+     * Wiktionary. Disk access, the first time. */
+    fun fromKomputeko(dictionary: Dictionary, word: String): Boolean =
+        VikiLanguage.of(Komputeko.LANGUAGE)?.let { word in data(dictionary, it).komputeko } == true
 
     /** Whether a Wiktionary translates a word of its language by an
      * Esperanto word */

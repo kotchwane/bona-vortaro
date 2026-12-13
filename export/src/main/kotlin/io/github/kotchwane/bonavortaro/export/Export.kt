@@ -235,9 +235,9 @@ private class Export(val assets: Assets, val folder: File, val kept: (String) ->
                     println("$language: ${found.size}" + if (viki.isEmpty()) "" else " and ${viki.size} of Vikivortaro")
                 }
             }
-            Inserts(sql, "INSERT INTO vikivortoj_nova (lingvo, sxlosilo, faldita, vorto, eo, artikolo, sekcio, ekzemplo, pagxo, difino, konsilo, ordo) VALUES ")
+            Inserts(sql, "INSERT INTO vikivortoj_nova (lingvo, sxlosilo, faldita, vorto, eo, artikolo, sekcio, ekzemplo, pagxo, difino, konsilo, komputeko, ordo) VALUES ")
                 .use { inserts -> vikiRows.forEach(inserts::add) }
-            Inserts(sql, "INSERT INTO vikieo_nova (vorto, sxlosilo, vikio, difino, priskribo, fremdaj, konsilo, pagxo, ordo) VALUES ")
+            Inserts(sql, "INSERT INTO vikieo_nova (vorto, sxlosilo, vikio, difino, priskribo, fremdaj, konsilo, pagxo, komputeko, ordo) VALUES ")
                 .use { inserts -> vikiEsperantoRows.forEach(inserts::add) }
             Inserts(sql, "INSERT INTO bonalingvo_nova (vorto, sxlosilo, malrekomendata, konsilo, pagxo, ordo) VALUES ")
                 .use { inserts -> listRows.forEach(inserts::add) }
@@ -384,7 +384,7 @@ private class Export(val assets: Assets, val folder: File, val kept: (String) ->
                     val advice = BonaLingvo.discouraged(dictionary, word)?.let(::preferredLineHtml).orEmpty()
                     for ((code, result) in vikiEsperanto.getValue(word))
                         esperantoRows.add("${quote(word)}, ${quote(word.lowercase(Locale.ROOT))}, ${quote(code)}, ${quote(result.definition.orEmpty())}, " +
-                            "${quote(result.description.orEmpty())}, ${quote(result.foreignWords.joinToString(", "))}, ${quote(advice)}, ${quote("vikivortaro/" + pageNames.of(word))}, $place")
+                            "${quote(result.description.orEmpty())}, ${quote(result.foreignWords.joinToString(", "))}, ${quote(advice)}, ${quote("vikivortaro/" + pageNames.of(word))}, ${if (result.komputeko) 1 else 0}, $place")
                 }
             }
         val viki = VikiLanguage.of(language) ?: return emptyList()
@@ -400,7 +400,7 @@ private class Export(val assets: Assets, val folder: File, val kept: (String) ->
                     else "NULL"
                 rows.add("${quote(language)}, ${quote(lower)}, $folded, ${quote(result.foreign)}, ${quote(result.esperanto)}, " +
                     "${nullable(revo?.article)}, ${nullable(revo?.let(::wordSection))}, ${if (revo?.isExample == true) 1 else 0}, $page, " +
-                    "${quote(result.definition.orEmpty())}, ${quote(advice)}, $place")
+                    "${quote(result.definition.orEmpty())}, ${quote(advice)}, ${if (result.komputeko) 1 else 0}, $place")
             }
         }
     }
@@ -661,6 +661,8 @@ CREATE TABLE vikivortoj_nova (
   difino VARCHAR(2000) NOT NULL,
   -- What "Vortoj de la bona lingvo" says to say instead, if it advises against it (HTML)
   konsilo VARCHAR(2000) NOT NULL,
+  -- Whether the Esperanto word comes from Komputeko, not from Wiktionary
+  komputeko TINYINT(1) NOT NULL,
   -- Its place among Reta Vortaro's entries of its language (vortoj.ordo)
   ordo INT UNSIGNED NOT NULL,
   KEY serco (lingvo, sxlosilo(100)),
@@ -711,6 +713,8 @@ CREATE TABLE vikieo_nova (
   fremdaj VARCHAR(4000) NOT NULL,
   konsilo VARCHAR(2000) NOT NULL,
   pagxo VARCHAR(255) NOT NULL,
+  -- Whether the word comes from Komputeko, not from Wiktionary
+  komputeko TINYINT(1) NOT NULL,
   ordo INT UNSIGNED NOT NULL,
   KEY serco (sxlosilo(100))
 ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;

@@ -22,6 +22,7 @@ import io.github.kotchwane.bonavortaro.BonaLingvoEntry
 import io.github.kotchwane.bonavortaro.Dictionary
 import io.github.kotchwane.bonavortaro.Trie
 import io.github.kotchwane.bonavortaro.VikiLanguage
+import io.github.kotchwane.bonavortaro.Komputeko
 import io.github.kotchwane.bonavortaro.Vikivortaro
 import java.net.URLEncoder
 import java.text.Normalizer
@@ -86,7 +87,9 @@ fun vikiPage(
     languageNames: Map<String, String>,
     analysis: AnalysisHtml,
 ): String {
-    val advice = BonaLingvo.entry(dictionary, word)
+    /* Not for a word of Komputeko, as the app: about another word
+     * written the same, "subreto" the soubrette */
+    val advice = BonaLingvo.entry(dictionary, word).takeUnless { Vikivortaro.fromKomputeko(dictionary, word) }
     val definition = Vikivortaro.definition(dictionary, word)
     val words = Vikivortaro.pageWords(dictionary, word)
     val descriptions = VikiLanguage.ALL.mapNotNull { language ->
@@ -106,7 +109,10 @@ fun vikiPage(
         val pages = (listOfNotNull(definition?.let { "eo" }) + VikiLanguage.ALL.map { it.code }.filter { it in words || it in descriptions }).distinct()
         val sources = pages.joinToString(" kaj ") { code ->
             "<a class=\"ekstera\" href=\"${escapeHtml(wiktionaryPage(code, word))}\">la ${if (code == "eo") "esperanta" else escapeHtml(name(code))} Vikivortaro</a>"
-        }.ifEmpty { "Vikivortaro" }
+        }.ifEmpty { "Vikivortaro" }.let {
+            /* Its English words Komputeko's, none Wiktionary's */
+            if (Vikivortaro.fromKomputeko(dictionary, word)) "<a class=\"ekstera\" href=\"${escapeHtml(Komputeko.page(word))}\">Komputeko</a>" else it
+        }
         append("<p class=\"fonto-linio\">el $sources${if (advice != null) " kaj <i>Vortoj de la bona lingvo</i>" else ""} · ne en Reta Vortaro</p>")
         if (advice != null)
             append("<p class=\"rim bl\">${bonaLingvoAdvice(advice, index, links)}</p>")
