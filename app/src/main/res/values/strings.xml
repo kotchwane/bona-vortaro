@@ -134,7 +134,7 @@
   <string name="guide_vikivortaro_title">Vikivortaro</string>
   <string name="guide_bl_title">Malrekomendataj vortoj</string>
   <string name="guide_bl">Iujn vortojn, ofte novajn kaj internaciajn, „Vortoj de la bona lingvo“ malrekomendas, kaj proponas diri alie, per vortoj faritaj el konataj radikoj: „eskalatoro“, prefere „rulŝtuparo“. En la artikoloj rimarko diras, kion diri anstataŭe; tiujn, kiujn Reta Vortaro ne havas, la serĉo montras kun la etikedo „malrekomendata“.</string>
-  <string name="guide_vikivortaro">La vortoj kaj tradukoj, kiujn Reta Vortaro ne havas, venas el Vikivortaro (CC\u00A0BY-SA\u00A04.0): punktite substrekitaj (en la serĉo, la tradukitaj vortoj), kaj ne grasaj, se Reta Vortaro ne havas ilin. Tuŝu tian vorton por scii, de kie ĝi venas. La esperantaj difinoj de kelkcent vortoj aperas por ĉiuj; la vortoj kaj tradukoj en alia lingvo (la franca, la angla, la germana) nur, se tiu lingvo estas inter la tradukoj en la agordoj.</string>
+  <string name="guide_vikivortaro">La vortoj kaj tradukoj, kiujn Reta Vortaro ne havas, venas el Vikivortaro (CC\u00A0BY-SA\u00A04.0): punktite substrekitaj (en la serĉo, la tradukitaj vortoj), kaj ne grasaj, se Reta Vortaro ne havas ilin. Tuŝu tian vorton por scii, de kie ĝi venas. La esperantaj difinoj de kelkcent vortoj aperas por ĉiuj; la vortoj kaj tradukoj en alia lingvo (la franca, la angla, la germana) nur, se tiu lingvo estas inter la tradukoj en la agordoj. Kelkaj komputilaj vortoj venas same el Komputeko (CC\u00A0BY-SA\u00A04.0), kun siaj anglaj tradukoj.</string>
   <string name="guide_official_title">Oficialeco</string>
   <string name="guide_official">La etikedoj „Fundamento“ kaj „9a Oficiala Aldono“ montras, ke radiko aŭ vorto estas oficiala, kaj ekde kiam. Tuŝu ilin por scii pli kaj vidi la listojn.</string>
   <string name="guide_neighbours_title">Legi plu</string>
@@ -239,8 +239,16 @@
   <string name="about_data">La difinoj kaj la tradukoj estas tiuj de la Reta Vortaro (ReVo), verkitaj de ĝiaj redaktantoj kaj publikigitaj laŭ la GPL, versio 2.</string>
   <!-- What comes from the French Wiktionary, apart from Reta Vortaro -->
   <string name="viki_name">Vikivortaro</string>
-  <string name="viki_not_bold">La punktite substrekitaj tradukoj kaj la ne grasaj vortoj venas el Vikivortaro (CC\u00A0BY-SA\u00A04.0).</string>
-  <string name="viki_not_bold_others">La punktite substrekitaj tradukoj kaj la aliaj ne grasaj vortoj venas el Vikivortaro (CC\u00A0BY-SA\u00A04.0).</string>
+  <!-- %1$s: "Vikivortaro", "Komputeko" or "Vikivortaro kaj Komputeko", as the results come from them -->
+  <string name="viki_not_bold">La punktite substrekitaj tradukoj kaj la ne grasaj vortoj venas el %1$s (CC\u00A0BY-SA\u00A04.0).</string>
+  <string name="viki_not_bold_others">La punktite substrekitaj tradukoj kaj la aliaj ne grasaj vortoj venas el %1$s (CC\u00A0BY-SA\u00A04.0).</string>
+  <string name="viki_and_komputeko">Vikivortaro kaj Komputeko</string>
+  <string name="komputeko_name">Komputeko</string>
+  <!-- After "nur traduko de la angla „subnet“" -->
+  <string name="komputeko_according">%1$s laŭ Komputeko</string>
+  <string name="from_komputeko_not_in_revo">el Komputeko · ne en Reta Vortaro</string>
+  <string name="from_komputeko_bl_not_in_revo">el Komputeko kaj Vortoj de la bona lingvo · ne en Reta Vortaro</string>
+  <string name="sources_komputeko">la vorto „%1$s“ kaj ĝiaj anglaj tradukoj, elektitaj por Bona vortaro laŭ la principoj de „La bona lingvo“</string>
   <string name="viki_word_source">„%1$s“ venas el Vikivortaro (CC\u00A0BY-SA\u00A04.0).</string>
   <!-- "franca: épicier": the name of the language, then its words -->
   <string name="viki_in_language">%1$s: %2$s</string>
@@ -308,6 +316,9 @@
   <string name="about_viki_title">Vikivortaro</string>
   <string name="about_viki">Kelkaj vortoj kaj tradukoj, kiujn la Reta Vortaro ne havas, venas el Vikivortaro: francaj tradukoj kaj priskriboj el fr.wiktionary.org, anglaj el en.wiktionary.org, germanaj el de.wiktionary.org, kaj la difinoj de kelkcent esperantaj vortoj el eo.wiktionary.org, elektitaj unu post la alia. Ili havas punktitan substrekon (en la serĉo, la tradukitaj vortoj), kaj la vortoj, kiujn Reta Vortaro ne havas, ne estas grasaj. Vikivortaro estas verkita de ĝiaj kontribuantoj kaj publikigita laŭ la permesilo CC\u00A0BY-SA\u00A04.0. Tiuj tradukoj kaj difinoj estas elektitaj kaj adaptitaj por Bona vortaro, kaj restas apartaj de la Reta Vortaro.</string>
   <string name="about_viki_link">Vikivortaro</string>
+  <string name="about_komputeko_title">Komputeko</string>
+  <string name="about_komputeko">Kelkaj komputilaj vortoj, kiujn nek la Reta Vortaro nek Vikivortaro havas, venas el Komputeko, projekto de E@I: mallongaj terminoj kun siaj anglaj tradukoj, elektitaj unu post la alia laŭ la principoj de „La bona lingvo“. Kiel la vortoj de Vikivortaro, ili havas punktitan substrekon (en la serĉo, la anglaj vortoj) kaj ne estas grasaj. La datumbazo de Komputeko estas publikigita laŭ la permesilo CC\u00A0BY-SA\u00A04.0.</string>
+  <string name="about_komputeko_link">Komputeko</string>
   <string name="about_bl_title">Vortoj de la bona lingvo</string>
   <string name="about_bl">La vortoj „malrekomendataj“ kaj tio, kion diri anstataŭe, venas el „Vortoj de la bona lingvo“, publikigita laŭ la permesilo CC\u00A0BY-SA\u00A04.0. Atribuo: Renato Corsetti, Noam Mohr, kaj la laborgrupo de la Bona Lingvo, labonalingvo.org. La listo estas adaptita por Bona vortaro, kiu montras nur tion, kion la laborgrupo jam kontrolis.</string>
   <string name="about_bl_link">labonalingvo.org</string>

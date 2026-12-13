@@ -52,7 +52,8 @@ val SITE_TEXTS = mapOf(
         "havas ilin. Metu la muson sur tian vorton, aŭ tuŝu ĝin, por scii, de kie ĝi venas; en la artikoloj, la " +
         "veziko ankaŭ ligas al ĝia paĝo en Vikivortaro, kie vi povas kontroli aŭ korekti ĝin. La esperantaj difinoj " +
         "de kelkcent vortoj aperas por ĉiuj; la vortoj kaj tradukoj en alia lingvo (la franca, la angla, la germana) " +
-        "nur, se tiu lingvo estas inter la tradukoj en la agordoj.",
+        "nur, se tiu lingvo estas inter la tradukoj en la agordoj. Kelkaj komputilaj vortoj venas same el Komputeko " +
+        "(CC BY-SA 4.0), kun siaj anglaj tradukoj.",
     "guide_official" to "La etikedoj „Fundamento“ kaj „9a Oficiala Aldono“ montras, ke radiko aŭ vorto estas oficiala, " +
         "kaj ekde kiam. Alklaku ilin por scii pli kaj vidi la listojn.",
     "guide_neighbours" to "Sub la titolo de ĉiu artikolo, ligilo kondukas al ĝi en Reta Vortaro. Fine de la artikolo, " +

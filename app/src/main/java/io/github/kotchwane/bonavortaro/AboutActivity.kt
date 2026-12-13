@@ -58,6 +58,7 @@ private const val VIKIVORTARO_URL = "https://fr.wiktionary.org/"
 private const val VIKIVORTARO_EN_URL = "https://en.wiktionary.org/"
 private const val VIKIVORTARO_DE_URL = "https://de.wiktionary.org/"
 private const val VIKIVORTARO_EO_URL = "https://eo.wiktionary.org/"
+private const val EAI_URL = "https://ikso.net/"
 private const val CC_BY_SA_URL = "https://creativecommons.org/licenses/by-sa/4.0/"
 private const val LEIPZIG_TERMS_URL = "https://wortschatz.uni-leipzig.de/en/usage"
 
@@ -107,6 +108,10 @@ private val PARTS = listOf(
             "eo.wiktionary.org" to VIKIVORTARO_EO_URL,
             "CC\u00A0BY-SA\u00A04.0" to CC_BY_SA_URL,
         ),
+    ),
+    AboutPart(
+        R.string.about_komputeko_title, R.string.about_komputeko, R.string.about_komputeko_link to Komputeko.SITE,
+        textLinks = listOf("E@I" to EAI_URL, "CC\u00A0BY-SA\u00A04.0" to CC_BY_SA_URL),
     ),
     AboutPart(
         R.string.about_bl_title, R.string.about_bl, R.string.about_bl_link to BonaLingvo.SITE,

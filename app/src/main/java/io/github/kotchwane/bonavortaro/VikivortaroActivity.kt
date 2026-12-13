@@ -210,7 +210,7 @@ fun VikiResultRow(
                             stringResource(R.string.words_and).let { and ->
                                 joinedWords(result.foreignWords.map { "„$it“" }) { first, last -> and.format(first, last) }
                             },
-                        )
+                        ).let { if (result.komputeko) stringResource(R.string.komputeko_according, it) else it }
                     else if (inLanguage)
                         stringResource(
                             R.string.viki_in_language,
@@ -444,6 +444,7 @@ private fun VikiPage(
                             read == null -> R.string.not_in_revo
                             !(read!!.inViki || foreign.isNotEmpty()) ->
                                 if (advice != null) R.string.from_bl_not_in_revo else R.string.not_in_revo
+                            read!!.komputeko -> if (advice != null) R.string.from_komputeko_bl_not_in_revo else R.string.from_komputeko_not_in_revo
                             advice != null -> R.string.from_viki_bl_not_in_revo
                             else -> R.string.from_viki_not_in_revo
                         }
@@ -557,7 +558,7 @@ private fun VikiPage(
                 revo = false,
                 /* A Wiktionary when its words are shown, or when the word
                  * comes from it only */
-                vikiLanguages = foreign.map { it.language }.ifEmpty {
+                vikiLanguages = if (read!!.komputeko) emptyList() else foreign.map { it.language }.ifEmpty {
                     if (definition == null && read!!.inViki) listOfNotNull(read!!.vikiLanguage) else emptyList()
                 },
                 vikiWord = word,
@@ -568,6 +569,8 @@ private fun VikiPage(
                 vikiPages = foreign.filter { !it.hasPage && it.words.isNotEmpty() }.associate { it.language to it.words },
                 vikiEsperanto = definition,
                 bonaLingvo = advice != null,
+                /* Its English words are Komputeko's, none Wiktionary's */
+                komputekoWord = word.takeIf { read!!.komputeko },
                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 10.dp),
             )
             neighbours?.let {
@@ -597,12 +600,17 @@ private class PageSources(
     val withPage: Set<String>,
     val firstDefinition: String?,
     val inViki: Boolean,
+    /** Whether the word comes from Komputeko, not from Wiktionary */
+    val komputeko: Boolean,
     /** The first language whose Wiktionary has the word */
     val vikiLanguage: String?,
 ) {
     companion object {
         fun read(context: Context, word: String): PageSources {
-            val advice = BonaLingvo.entry(context.dictionary, word)
+            /* Not for a word of Komputeko: each was reviewed with the list in hand,
+             * so its advice is about another word written the same, "subreto"
+             * the soubrette, not the subnet */
+            val advice = BonaLingvo.entry(context.dictionary, word).takeUnless { Vikivortaro.fromKomputeko(context.dictionary, word) }
             val index = try {
                 TrieCache.getTrie(context.dictionary, "eo")
             } catch (e: IOException) {
@@ -626,6 +634,7 @@ private class PageSources(
                 inViki = Vikivortaro.esperantoResult(context.dictionary, word) != null || Vikivortaro.anyForeignOf(context.dictionary, word),
                 vikiLanguage = Vikivortaro.esperantoResult(context.dictionary, word)?.language
                     ?: Vikivortaro.readerOrder(context.dictionary).firstOrNull { Vikivortaro.foreignOf(context.dictionary, it, word).isNotEmpty() }?.code,
+                komputeko = Vikivortaro.fromKomputeko(context.dictionary, word),
             )
         }
     }

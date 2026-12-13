@@ -804,7 +804,13 @@ private fun ResultList(
                         stringResource(
                             /* "The other words not bold" after the list's own: the two
                              * notes don't contradict each other */
-                            if (outcome.bonaLingvo.isNotEmpty()) R.string.viki_not_bold_others else R.string.viki_not_bold
+                            if (outcome.bonaLingvo.isNotEmpty()) R.string.viki_not_bold_others else R.string.viki_not_bold,
+                            /* Komputeko's words named as its own */
+                            when {
+                                outcome.wiktionary.none { it.komputeko } -> stringResource(R.string.viki_name)
+                                outcome.wiktionary.all { it.komputeko } -> stringResource(R.string.komputeko_name)
+                                else -> stringResource(R.string.viki_and_komputeko)
+                            },
                         ),
                         style = MaterialTheme.typography.bodySmall.copy(fontStyle = FontStyle.Italic),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,

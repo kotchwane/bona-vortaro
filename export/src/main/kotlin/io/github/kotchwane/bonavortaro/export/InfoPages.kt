@@ -20,6 +20,7 @@ package io.github.kotchwane.bonavortaro.export
 import io.github.kotchwane.bonavortaro.Assets
 import io.github.kotchwane.bonavortaro.BonaLingvo
 import io.github.kotchwane.bonavortaro.Frequency
+import io.github.kotchwane.bonavortaro.Komputeko
 import io.github.kotchwane.bonavortaro.OFFICIAL_YEARS
 import io.github.kotchwane.bonavortaro.OfficialEntry
 import io.github.kotchwane.bonavortaro.Officiality
@@ -125,6 +126,9 @@ class InfoPages(private val strings: AppStrings, private val assets: Assets, pri
             "de.wiktionary.org" to "https://de.wiktionary.org/", "eo.wiktionary.org" to "https://eo.wiktionary.org/",
             "CC BY-SA 4.0" to CC_BY_SA,
         )), strings["about_viki_link"] to "https://fr.wiktionary.org/"))
+        append(part(strings["about_komputeko_title"], appText(strings["about_komputeko"], listOf(
+            "E@I" to "https://ikso.net/", "CC BY-SA 4.0" to CC_BY_SA,
+        )), strings["about_komputeko_link"] to Komputeko.SITE))
         append(part(strings["about_bl_title"], appText(strings["about_bl"], listOf("CC BY-SA 4.0" to CC_BY_SA)),
             strings["about_bl_link"] to BonaLingvo.SITE))
         append(part(strings["about_rajki_title"], appText(strings["about_rajki"], listOf(

@@ -1500,6 +1500,8 @@ fun SourcesLine(
     rajki: Boolean = false,
     /** Whether the page shows origins from the Esperanto Wiktionary */
     vikiOrigins: Boolean = false,
+    /** The word, if it comes from Komputeko with its English words */
+    komputekoWord: String? = null,
 ) {
     var open by rememberSaveable { mutableStateOf(false) }
     val context = LocalContext.current
@@ -1522,7 +1524,8 @@ fun SourcesLine(
         contentAlignment = Alignment.CenterStart,
     ) {
         Text(
-            stringResource(R.string.sources_line, listOfNotNull(revoName.takeIf { revo }, vikiName.takeIf { viki || vikiEsperanto != null || vikiOrigins }, blName.takeIf { bonaLingvo }, rajkiName.takeIf { rajki }).joinToString(" · ")),
+            stringResource(R.string.sources_line, listOfNotNull(revoName.takeIf { revo }, vikiName.takeIf { viki || vikiEsperanto != null || vikiOrigins },
+                Komputeko.NAME.takeIf { komputekoWord != null }, blName.takeIf { bonaLingvo }, rajkiName.takeIf { rajki }).joinToString(" · ")),
             style = MaterialTheme.typography.bodySmall.copy(fontStyle = FontStyle.Italic),
             color = muted,
         )
@@ -1612,6 +1615,9 @@ fun SourcesLine(
                             vikiSite(code) + (if (vikiPages[code].isNullOrEmpty()) vikiWord?.let(::wikiPath).orEmpty() else ""),
                             pages = pagesOf(code, vikiPages),
                         )
+                    /* Its name a link to the term on Komputeko */
+                    if (komputekoWord != null)
+                        Source(Komputeko.NAME, stringResource(R.string.sources_komputeko, komputekoWord), Komputeko.page(komputekoWord))
                     if (bonaLingvo)
                         Source(blName, stringResource(R.string.sources_bl), BonaLingvo.SITE)
                     /* The origins: Vikivortaro's in Esperanto, where each
