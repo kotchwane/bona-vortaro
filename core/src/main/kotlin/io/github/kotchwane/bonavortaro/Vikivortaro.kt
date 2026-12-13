@@ -301,7 +301,7 @@ object Vikivortaro {
 
     /** The words of a language starting with the query that Reta Vortaro
      * doesn't have, or not for that Esperanto word, each with its Esperanto
-     * word. Disk access: not on the main thread. */
+     * word; Komputeko's, even where Reta Vortaro has the word. Disk access: not on the main thread. */
     fun search(dictionary: Dictionary, language: VikiLanguage, query: String, stopped: () -> Boolean = { false }): List<VikiResult> {
         val data = data(dictionary, language)
         val prefix = key(query)
@@ -347,9 +347,11 @@ object Vikivortaro {
             if (inRevo(foreign, word, esperanto, esperantoWord, typed, entries, language)) {
                 revo = revoEsperanto(esperanto, esperantoWord, foreign, data.foreignOf[esperantoWord].orEmpty(), language)
                 /* By article: not either when Reta Vortaro gives it to
-                 * another word of the same article */
+                 * another word of the same article. Komputeko's words stay,
+                 * after Reta Vortaro's: mostly the computing sense it lacks,
+                 * "scan → fluglegi" after skani (user, 2026-12-13) */
                 val articles = esperantoArticles(esperanto, esperantoWord)
-                if (revo == null || entries.any { it.article in articles })
+                if (revo == null && esperantoWord !in data.komputeko || entries.any { it.article in articles })
                     continue
             }
             result(dictionary, language, data, esperanto, word, esperantoWord, foreign, revo)?.let { results.add(it) }
@@ -380,7 +382,7 @@ object Vikivortaro {
             if (inRevo(foreign, word, esperanto, esperantoWord, typed, entries, language)) {
                 revo = revoEsperanto(esperanto, esperantoWord, foreign, data.foreignOf[esperantoWord].orEmpty(), language)
                 val articles = esperantoArticles(esperanto, esperantoWord)
-                if (revo == null || entries.any { it.article in articles })
+                if (revo == null && esperantoWord !in data.komputeko || entries.any { it.article in articles })
                     continue
             }
             result(dictionary, language, data, esperanto, word, esperantoWord, foreign, revo)?.let { results.add(it) }

@@ -52,6 +52,25 @@ class KomputekoTest {
         assertTrue(subnet.revo == null)
     }
 
+    /* Where Reta Vortaro has the English word, Komputeko's word stays,
+     * after its own: "scan" → skani, then fluglegi (user, 2026-12-13) */
+    @Test
+    fun keptWhereRevoHasTheWord() {
+        built()
+        val scan = Vikivortaro.search(dictionary, VikiLanguage.ENGLISH, "scan").first { it.esperanto == "fluglegi" }
+        assertTrue(scan.komputeko)
+        assertTrue(Vikivortaro.allResults(dictionary, VikiLanguage.ENGLISH).any { it.esperanto == "fluglegi" && it.komputeko })
+    }
+
+    /* Wiktionary's words don't: where Reta Vortaro has the word, only an
+     * Esperanto word it has too */
+    @Test
+    fun wiktionarysStillLeftOutWhereRevoHasTheWord() {
+        built()
+        assertTrue(Vikivortaro.allResults(dictionary, VikiLanguage.ENGLISH).none { !it.komputeko && it.revo == null &&
+            Vikivortaro.inRevo(TrieCache.getTrie(dictionary, "en"), it.foreign, language = VikiLanguage.ENGLISH) })
+    }
+
     @Test
     fun foundInEsperanto() {
         built()
