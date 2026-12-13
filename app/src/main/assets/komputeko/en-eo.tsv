@@ -68,12 +68,11 @@ application launcher	aplikaĵolanĉilo
 application layer	aplika tavolo
 application suite	aplikaĵaro
 approximate string matching	proksimuma serĉo
-arcade	ludmaŝino
 arcade game	ludmaŝino
+arcade machine	ludmaŝino
 area chart	area diagramo
 area code	regionkodo
 ascending order	kreskanta ordo
-assignment statement	atribua instrukcio
 assistive technology	helpoteknologio
 asynchronous communication	nesinkrona komunikado
 audience	celgrupo
@@ -111,11 +110,7 @@ backdate	antaŭdatigi
 backdoor	kaŝenirejo
 backing storage	ekstera memoro
 backing store	ekstera memoro
-backspace key	retropaŝa klavo
-backtrace	retrospurado
 backup file	savdosiero
-backward compatibility	retrokongruo
-backward compatible	retrokongrua
 bad pointer	misreferenco
 balanced tree	ekvilibra arbo
 band matrix	rubanda matrico
@@ -132,11 +127,9 @@ benchmarking	taksotestado
 beta testing	beta-testado
 Bezier curve	Bezier-kurbo
 bichromatic graph	dukolora grafeo
-bidding site	aŭkciretejo
 bifurcation	disforkiĝo
 bilinear filtering	dulineara filtrado
 binary digit	duuma cifero
-binary relation	duloka rilato
 binary search tree	duuma serĉarbo
 binary tree	duuma arbo
 binary-coded decimal	duum-dekuma prezento
@@ -200,7 +193,6 @@ business to consumer	alklienta
 busy tone	okupita tono
 busy wait	vigla atendo
 buzzword	furorvorto
-bypass	provizora solvo
 cable modem	kabla modemo
 cache	kaŝmemorigi
 caching	kaŝmemorigado
@@ -213,7 +205,6 @@ call instruction	vokinstrukcio
 calling convention	voksekvenco
 calling sequence	voksekvenco
 CAM	perkomputila fabrikado
-camera-ready copy	fotopreta printaĵo
 cancel character	nuliga signo
 capacitive touchscreen (tablet)	kapacitanca tuŝekrano
 capitalisation	majuskligo
@@ -222,7 +213,6 @@ caps lock	majuskla baskulo
 caps lock key	majuskla baskulo
 capslock	majuskla baskulo
 caption	apudskribo
-card number	kartnumero
 card reader	kartlegilo
 card slot	kartingo
 cardholder	kartoposedanto
@@ -255,10 +245,8 @@ cheatcode	trompkodo
 cheatsheet	gvidfolio
 check	kontrolobito
 check bit	kontrolobito
-check box, tickbox, tick box	elektobutono
 check digit	kontrolcifero
 check list	markolisto
-checkbox	elektobutono
 checklist	markolisto
 checkmark	kontrolmarko
 child process	ida procezo
@@ -290,8 +278,6 @@ clock cycle	taktoperiodo
 close up	deproksima foto
 close-up	deproksima foto
 closed beta	fermita betaversio
-closed ecosystem	fermita platformo
-closed platform	fermita platformo
 closed source (program)	fermitkoda
 cloud computing	nuba komputado
 cloud file storage	nuba konservado
@@ -349,14 +335,15 @@ completion code	elirstato
 compliance	konformiĝo
 compose key	kompona klavo
 composite character	kunmetita signo
+compress	kompaktigi
 compression	densigo
+compression	kompaktigo
 compression ratio	densiga proporcio
 compression tool	densigilo
 computable function	komputebla funkcio
 computer assisted learning	perkomputila lernado
 computer case	komputilujo
 computer center	komputilejo
-computer crime	komputila krimo
 computer geek	komputila fanatikulo
 computer graphics	komputila grafiko
 computer nerd	komputila fanatikulo
@@ -403,14 +390,12 @@ control key	stirklavo
 control program	stirprogramo
 control signal	stirsignalo
 control structure	stirstrukturo
-conversion table	konverta tabelo
 cooler	malvarmigilo
 cooling fan	malvarmigilo
 cooperative multitasking	kunlabora plurtaskado
 coordinate system	koordinata sistemo
 copy-editing	prespretigo
 copyholder	papertenilo
-copyright law	aŭtorrajta leĝo
 cordless	senkabla
 countable set	nombrebla aro
 countdown	ĝisnombrado
@@ -452,7 +437,6 @@ data definition language	datumpriskriba lingvo
 data description language	datumpriskriba lingvo
 data entry	datumenigo
 data flow	datumfluo
-data integrity	datumintegreco
 data item	datumero
 data logger	datumprotokolilo
 data manipulation language	datummanipula lingvo
@@ -473,10 +457,8 @@ data source	datumfonto
 data storage device	datumkonservilo
 data stream	datumfluo
 data table	datumtabelo
-data theft	datumŝtelo
 data traffic	datumtrafiko
 data transmission	datumtransmeto
-data type (image or text)	datumspeco
 data validation	datumkontrolo
 data warehouse	datumstokejo
 data-flow chart	datumflua diagramo
@@ -532,13 +514,11 @@ deprecated	evitinda
 deque	dukapa vico
 dereference	elreferenci
 derivation tree	derivarbo
-descender	subliniaĵo
 descending order	malkreskanta ordo
 deselect	malelekti
 design	aspektigi
 design	aspektigo
 designer	aspektigisto
-desktop computer	tabla komputilo
 desktop publishing	perkomputila eldonado
 destination computer	celkomputilo
 destination file	celdosiero
@@ -565,7 +545,6 @@ digital cash	bitmonero
 digital certificate	bita atestilo
 digital photo	bitfoto
 digital signature	bitsubskribo
-digital versatile disk (TV)	vidodisko
 digitise	bitigi
 digitiser	bitigilo
 digitize	bitigi
@@ -575,11 +554,8 @@ direct memory access	senpera memoraliro
 directions	vojpriskribo
 directory entry	dosierujano
 disambiguation	senambiguigo
-disassemble	retrotraduki
-disassembly	retrotraduko
 disc burner	diska registrilo
-disclaimer	malgarantio
-discrimination	distingivo
+disclaimer (of warranty)	malgarantio
 discussion board	diskutejo
 discussion group	diskutejo
 disk mirroring	diska spegulado
@@ -593,7 +569,6 @@ distributed database	disa datumbazo
 distributed file system	disa dosiersistemo
 distributed processing	disa datumtraktado
 distributed system	disa komputilsistemo
-distributivity	distribueblo
 DNS server	nomservilo
 document management	dokumentomastrumado
 dollar sign	dolarsigno
@@ -610,7 +585,6 @@ download	elŝutaĵo
 download center	elŝutejo
 download centre	elŝutejo
 download location	elŝutejo
-download speed	elŝutrapido
 downloads folder	elŝutujo
 downshifting	minuskligo
 downvote	kontraŭvoĉdoni
@@ -643,7 +617,6 @@ e-cash	retmono
 e-learning	retlernado
 e-magazine	bitgazeto
 e-money	retmono
-e-newspaper	bitĵurnalo
 e-reader	bitlibra legilo
 e-zine	retrevuo
 ear bud	orelaŭskultilo
@@ -653,24 +626,19 @@ early binding	statika bindado
 earpiece	orelaŭskultilo
 edit conflict	redaktokonflikto
 edit war	redaktomilito
-editing	postredaktado
 EDP security	datumsekurigo
 edutainment	amuzedukado
 effective address	fakta adreso
-effective computability	komputeblo
 effectively computable function	komputebla funkcio
 effectively computable set	komputebla aro
 electronic banking	retbankumado
 electronic magazine	bitgazeto
-electronic newspaper	bitĵurnalo
 email server	retpoŝta servilo
 embed	enkorpigaĵo
 embedded computer	enkonstruita komputilo
 emergency stop	ĉesiga ŝaltilo
 empty statement	malplena ordono
-end date	findato
 end of file	dosierfino
-end of line	linifino
 end-around shift	cikla ŝovo
 endless loop	senfina iteracio
 entity-relationship model	enta-rilata modelo
@@ -682,7 +650,6 @@ equivalence relation	ekvivalentorilato
 erase head	viŝkapo
 erase key	viŝklavo
 error code	erarkodo
-error detection	erardetektado
 error handler	erartraktilo
 error handling	erartraktado
 error message	erarmesaĝo
@@ -716,7 +683,6 @@ extended character	etendita signo
 extended keyboard	etendita klavaro
 extended memory	etendita memoro
 extended partition	kromsubdisko
-extensibility	etendeblo
 extension (tel)	kromnumero
 external command	ekstera komando
 external drive	ekstera disko
@@ -742,7 +708,6 @@ father file	patra dosiero
 favicon	retpaĝsimbolo
 fax modem	faksmodemo
 fax server	faksservilo
-feasibility	fareblo
 feature phone	baza poŝtelefono
 feed reader	abonflua legilo
 fiber optics	fibrooptiko
@@ -760,7 +725,6 @@ file mode	atingopermeso
 file property	dosieratributo
 file server	dosiera servilo
 file sharing	dosiera komunigo
-file size	dosiergrando
 file transfer	dosiertransigo
 file transfer protocol	dosiertransiga protokolo
 file type (JPG or DOC)	dosiertipo
@@ -785,7 +749,6 @@ floating-point representation	glitpunkta prezento
 floppy disk drive	disketilo
 flush	elbufrigi
 fold case	usklecoblinda
-folding machine	faldmaŝino
 font family	tipara familio
 font size	tipara grando
 font style	tipara fasono
@@ -812,11 +775,9 @@ frontlight	frontlumo
 FTP	dosiertransiga protokolo
 full adder	kompleta sumilo
 full backup	kompleta savkopio
-full duplex	plene ambaŭdirekta
 full pathname	absoluta dosierindiko
 full-color	plenkolora
 full-colour, full color, full colour	plenkolora
-full-duplex	plene ambaŭdirekta
 full-screen	tutekrana
 full-text	tutteksta
 full-text search	tutteksta serĉo
@@ -841,11 +802,7 @@ garbage collector	senrubigilo
 gateway address	kluza adreso
 Gaussian elimination	Gaŭsa eliminado
 general purpose computer	ĝeneralcela komputilo
-geo-blocking	geoblokado
-geoblocking	geoblokado
-geolocation	geolokigo
 get online	enretiĝi
-gibibyte	gibibajto
 gid	grupnumero
 give control	regcedi
 glitch	missignalo
@@ -868,8 +825,6 @@ group identifier	grupnumero
 groupware	grupoprogramaro
 guest book	gastolibro
 GUI	grafika interfaco
-guidance	helplinio
-guide (drawing)	helplinio
 guideline	gvidnormo
 gutter	bindomarĝeno
 gutter margin	bindomarĝeno
@@ -895,19 +850,14 @@ heap	dinamika memorareo
 heap sort	piramida ordigo
 help center	helpejo
 help centre	helpejo
-Hermitian matrix	memadjunkta matrico
 hexadecimal notation	deksesuma nombrosistemo
 hidden file	kaŝita dosiero
 hidden layer	kaŝita tavolo
 hierarchical file system	hierarkia dosiersistemo
-high resolution	altdistingiva
 high-level programming language	altnivela programlingvo
-high-resolution	altdistingiva
-highres	altdistingiva
 hold (press and hold)	premteni
 home banking	retbankumado
 home directory	hejma dosierujo
-home network	hejma reto
 homebanking	retbankumado
 host	gastiga komputilo
 host computer	gastiga komputilo
@@ -919,10 +869,7 @@ hot spot	retkaptejo
 hotkey	rapidklavo
 hotlist	preferlisto
 hotspot	retkaptejo
-hours of operation	malfermhoroj
 hue	kolortono
-human-readable	homlegebla
-hypermedia	hipermedio
 hyphenate	vortdividi
 hyphenation dictionary	vortdivida vortaro
 hyphenation rules	vortdivida vortaro
@@ -937,16 +884,12 @@ ill-conditioned	miskondiĉa
 illegal character	malpermesita signo
 image address	bildadreso
 image caption	bildopriskribo
-image crop	bildostuco
 image description	bildopriskribo
 image editor	bildoredaktilo
-image file	bildodosiero
 image gallery	bildogalerio
 image map	bildomapo
 image picker	bildoelektilo
 image processing	bildotraktado
-image resolution	bilda distingivo
-image search	bildoserĉo
 image viewer	bildmontrilo
 in-app	enaplikaĵa
 in-app purchase	enprograma aĉeto
@@ -965,13 +908,11 @@ indirect address	malrekta adresado
 industry standard	industria normo
 infinite loop	senfina iteracio
 infinite scroll	senfina rulumado
-influencer (social media)	influanto
 info bar	informbreto
 infobar	informbreto
 infobox	informujo
 infographic	informa ilustraĵo
 information bar	informbreto
-information disclosure	informorivelado
 information flow	informfluo
 information super highway	informoŝoseo
 information theory	informteorio
@@ -1007,9 +948,7 @@ intercept	interkapti
 interconnect	interkonekti
 internal hyperlink	interna ligilo
 internal sort	interna ordigo
-internet access	interretaliro
 Internet address	reteja adreso
-internet censorship	interreta cenzuro
 internet service	retservo
 interoperability	kunfunkcipovo
 interrupt handler	interromptraktilo
@@ -1017,13 +956,11 @@ interrupt level	interrompnivelo
 interrupt request	interrompopeto
 interruptible	interrompebla
 interwiki link	intervikia ligilo
-invalidate	nevalidigi
 inverted file	inversigita dosiero
 inverter	inversigilo
 invite link	invitligilo
 irrevocable	nenuligebla
 isochronous	egaltempa
-issue date	eldondato
 jack plug	sonkonektilo
 job scheduler	taskplanilo
 job scheduling	taskplanado
@@ -1082,9 +1019,6 @@ lexical analyzer	leksika analizilo
 light pen	lumplumo
 lightweight	plumpeza
 like button	ŝatbutono
-line break	linisalto
-line end	linifino
-line feed	linisalto
 line printer	polinia presilo
 line segment	linisegmento
 line spacing	interlinia distanco
@@ -1092,7 +1026,6 @@ linear expression	lineara esprimo
 linear grammar	lineara gramatiko
 linear list	linia listo
 linear order	linia ordo
-linefeed	linisalto
 lining figure	majuskla cifero
 list box	listujo
 load balancer	ŝarĝodistribuilo
@@ -1125,8 +1058,6 @@ lowres	malaltdistingiva
 lurker	kaŭranto
 machine address	fakta adreso
 machine-readable	maŝinlegebla
-macro command	makrokomando
-macro instruction	makrokomando
 magnifier (function)	pligrandigilo
 magnifying prefix	obloprefikso
 mail exploder	dissendilo
@@ -1137,18 +1068,15 @@ main diagonal	ĉefa diagonalo
 main store	ĉefa memoro
 maintain (keep working)	funkciteni
 maintainability	prizorgeblo
-maintenance	funkcitena
 maintenance	funkcitenado
+maintenance (adj.)	funkcitena
 make a video call	videovoki
 malformed	misformita
 malicious user	fiuzanto
 manager (admin tool)	administrilo
-manually	permane
-marketplace	retvendejo
 mass storage device	amaskonservejo
 master file	ĉefdosiero
 master index	ĉefindekso
-mathematical programming	matematika programado
 matrix printer	nadlara presilo
 maximise	maksimumigi
 maximize	maksimumigi
@@ -1156,8 +1084,6 @@ media (audio & video)	aŭdvidaĵoj
 media clip	aŭdvidaĵo
 media items	aŭdvidaĵoj
 media player	aŭdvidludilo
-medium gray	mezgriza
-medium grey	mezgriza
 megahertz	megaherco
 member request	aliĝopeto
 memory address	memoradreso
@@ -1173,15 +1099,6 @@ mesh network	maŝa reto
 message board	mesaĝtabulo
 message body	mesaĝokorpo
 message header	mesaĝokapo
-meta	metadatumoj
-meta data	metadatumoj
-meta file	metadosiero
-meta symbol	metasimbolo
-meta tag	metamarko
-metadata	metadatumoj
-metafile	metadosiero
-metasymbol	metasimbolo
-metatag	metamarko
 metropolitan area network	urbega reto
 microcomputer	mikrokomputilo
 microprocessor	mikroprocesoro
@@ -1225,7 +1142,6 @@ multipart	plurparta
 multiple choice	plurelekta
 multiple-choice	plurelekta
 multiplication	obligo
-multiplicative group	obliga grupo
 multiplier	obligilo
 multipost	plurafiŝi
 multipurpose	plurcela
@@ -1240,7 +1156,6 @@ nerd (person into knowledge)	sciemulo
 nesting	ingado
 net neutrality	interreta neŭtraleco
 netiquette	retmoroj
-netizen	retlandano
 network access	retaliro
 network bridge	retponto
 network card	retkarto
@@ -1249,7 +1164,6 @@ network layer	reta tavolo
 network mask	retmasko
 network neutrality	interreta neŭtraleco
 network service	retservo
-newline	linifino
 news aggregator	novaĵokolektilo
 news feed	novaĵlisto
 news group	novaĵogrupo
@@ -1283,20 +1197,19 @@ object code	celkodo
 object module	celmodulo
 object oriented	objektema
 object-oriented	objektema
-OCR software	tekstlegilo
 octal representation	okuma nombrosistemo
 office software	oficeja programaro
 office suite	oficeja programaro
 on site	surloka
 on-screen keyboard	ekranklavaro
 onion routing	cepa enkursigado
-online auction website	aŭkciretejo
 online meeting	retkunsido
+online shop	retvendejo
+online store	retvendejo
 open source	malfermitkoda
 open-source	malfermitkoda
 operator (person)	funkciigisto
 operator (sign)	operacisimbolo
-optical character recogniser (OCR software)	tekstlegilo
 optional hyphen	nedeviga streketo
 organiser	organizilo
 organizer	organizilo
@@ -1311,7 +1224,7 @@ outer join	ekstera kunligo
 outline view	arbovido
 overclocking	trorapidigo
 overhang	kunŝovo
-overloading	homonimigo
+overloading (programming – defining multiple functions sharing one name but different parameters)	homonimigo
 overprint	surpreso
 overtype mode	anstataŭiga skribreĝimo
 overwrite mode	anstataŭiga skribreĝimo
@@ -1335,15 +1248,12 @@ paperjam	paperŝtopiĝo
 paragraph mark (§ or ¶)	paragrafo-signo
 parallel processing	paralelado
 parent process	patra procezo
-parental control software	gepatraj kontroliloj
-parental controls	gepatraj kontroliloj
 parity check	pareckontrolo
 parse	sintakse analizi
 parse tree	derivarbo
 passcode	atingokodo
 patching	flikado
 pattern (code to unlock)	desegnokodo
-pattern-matching character	ĵokera signo
 pay wall	pagomuro
 payment card	pagokarto
 payment method	pagomaniero
@@ -1403,29 +1313,23 @@ port number	porda numero
 portability	porteblo
 portable	portebla komputilo
 portable computer	portebla komputilo
-post editing	postredaktado
 post it	glunoto
 post office protocol	poŝtoficeja protokolo
+post-editing	postredaktado
 post-it note	glunoto
 postcondition	postkondiĉo
 postdecrement	postdekremento
 postit	glunoto
 postmaster	poŝtestro
 power button	ŝaltbutono
-power failure	kurentpaneo
-power management	kurentomastrumado
 power on self test	starta memtesto
-power outage	kurentpaneo
 power save mode	energiŝpara reĝimo
 power saving mode	energiŝpara reĝimo
-power supply	kurentprovizo
 power-on self test	starta memtesto
 pre-emptive multitasking	akapara plurtaskado
 predictive text	prognoza teksto
 preemptive multitasking	akapara plurtaskado
-prefetch	antaŭŝargi
 preinstalled	antaŭinstalita
-preload	antaŭŝargi
 prepaid	antaŭpagita
 prepress	prespreparado
 preprocess	antaŭtrakti
@@ -1461,7 +1365,6 @@ program library	programbiblioteko
 programming environment	programada medio
 progress bar	plenumskalo
 progressive web app	instalebla retaplikaĵo
-project leader	projektestro
 project stakeholder	koncernato
 promote (to admin)	administrantigi
 promotion	gradaltigo
@@ -1470,8 +1373,6 @@ proofreading	provlegado
 protected mode	protektita reĝimo
 proximity sensor (iPhone)	proksimeca sentilo
 pruning	pritondado
-pseudo code	pseŭdokodo
-pseudocode	pseŭdokodo
 public cloud	publika nubo
 public key cryptography	publikŝlosila ĉifro
 public key encryption	publikŝlosila ĉifro
@@ -1547,13 +1448,9 @@ relative error	relativa eraro
 relative link	relativa ligilo
 relative path	relativa dosierindiko
 relative reference	relativa referenco
-relay server	relajsa servilo
 release candidate	testa antaŭversio
-release date	eldondato
 release notes	eldonaj notoj
-release year	eldonjaro
 reminder	memorigo
-remote computer	fora komputilo
 remote desktop	fora labortablo
 remote working	telelaboro
 removable disk	demetebla disko
@@ -1571,7 +1468,6 @@ reset (computer)	restartigo
 reset button	restartiga butono
 resistive touchscreen	rezistanca tuŝekrano
 resize	aligrandigi
-resolution	distingivo
 response time	respondotempo
 responsive	sinadapta
 responsive website	sinadapta retejo
@@ -1582,7 +1478,6 @@ return (soft)	mola linifino
 return address	revenadreso
 return statement	revenordono
 return status	elirstato
-reusable	reuzebla
 reverse lookup	inversa serĉo
 reversible counter	dudirekta nombrilo
 revision control system	versiadministra sistemo
@@ -1647,7 +1542,6 @@ screen reader	ekranlegilo
 screen recording	ekranregistrado
 screen saver	ekrankurteno
 screen sharing	ekrandividado
-screen size	ekrangrando
 screen time	ekrantempo
 screencast	ekranregistraĵo
 screencast	ekranregistri
@@ -1655,13 +1549,11 @@ screenfont	ekrantiparo
 screenreader	ekranlegilo
 screensaver	ekrankurteno
 screensharing	ekrandividado
-screensize	ekrangrando
 screentime	ekrantempo
 script file	skriptodosiero
 scripting	skriptado
 scroll ball (mouse)	rulumilo
 scroll button	rulumilo
-scrollable	rulumebla
 scrollball	rulumilo
 search as you type	dumtajpa serĉo
 search bar	serĉbreto
@@ -1681,7 +1573,6 @@ seed (torrent)	fontsendi
 segfault	segmenta eraro
 segmentation fault	segmenta eraro
 selection (choice)	elektaĵo
-self-adjoint matrix	memadjunkta matrico
 self-destruct	memdetrua
 self-destruct	memdetrui
 self-destructing	memdetrua
@@ -1694,7 +1585,6 @@ self-hosting	memgastigado
 self-signed certificate	memsubskribita atestilo
 semi bold (font)	duongrasa
 semi light (font)	duonmalgrasa
-semi-conductor	duonkonduktilo
 semiautomatic	duonaŭtomata
 sending server	senda servilo
 sent items folder	elirkesto
@@ -1704,7 +1594,6 @@ sequential processing	laŭvica traktado
 serial processing	laŭvica traktado
 serialisation	seriigo
 serialization	seriigo
-serif	serifa
 server farm	servilaro
 server virtualization	virtualigado
 server-side	servilflanka
@@ -1734,7 +1623,6 @@ singleplayer mode	unuludanta reĝimo
 site map	paĝarmapo
 sitemap	paĝarmapo
 sitewide	tutreteja
-sleep mode	dormeta reĝimo
 slide show (person)	lumbilda prezento
 slider	ŝovilo
 slideshow	lumbilda prezento
@@ -1742,7 +1630,6 @@ slot (expansion)	kompletiga fendo
 small capitals	majuskletoj
 small caps	majuskletoj
 smart card	inteligenta memorkarto
-SMS	tekstmesaĝi
 SMS	tekstmesaĝo
 SMTP server	senda servilo
 SMTP-server	senda servilo
@@ -1788,16 +1675,12 @@ spam folder	trudmesaĝujo
 spamfilter	kontraŭtrudilo
 spammer	trudmesaĝisto
 sparse matrix	maldensa tabelo
-speaking rate	parolrapideco
 special character	speciala signo
 speech input	voĉ-enigo
 speech recogniser	parolrekonilo
 speech recognizer	parolrekonilo
 spell check	literumada kontrolo
-spell checker	literumada kontrolilo
-speller	literumada kontrolilo
 spelling check	literumada kontrolo
-spelling checker	literumada kontrolilo
 spider (webcrawler)	ret-araneo
 splash page	salutŝildo
 splash screen	salutŝildo
@@ -1818,7 +1701,6 @@ stack underflow	stakmaltroo
 stakeholder	koncernato
 stand by	pretstara
 stand-by	pretstara
-standard deviation	norma devio
 standby	pretstara
 start button	startbutono
 static allocation	statika asigno
@@ -1846,7 +1728,6 @@ streamlined	flulinia
 stress test	streĉo-testo
 string terminator	ĉenfinilo
 stroke weight	tipara pezo
-strong password	forta pasvorto
 sub level	subnivelo
 subclass	subklaso
 subcontractor	subkontraktulo
@@ -1858,11 +1739,9 @@ subnet	subreto
 subnet mask	subreta masko
 subnetwork	subreto
 subroutine	subrutino
-subscript	malalta skribo
 subsequence	subsekvenco
 substring	subĉeno
 super admin	superadministranto
-superscript	alta skribo
 supervisor mode	mastruma reĝimo
 surround sound	ĉirkaŭa sono
 swap file	permutodosiero
@@ -1909,7 +1788,6 @@ technical writer	teknika verkisto
 tele-conferencing	telekonferenco
 teleconference	telekonferenco
 telemarketing	pertelefona vendado
-television series	televida serio
 temporary file	provizora dosiero
 terminal emulator	terminalimitilo
 terminating symbol	finilo
@@ -1920,6 +1798,7 @@ test driven development	test-stirata programado
 test-driven development	test-stirata programado
 tester (tool)	testilo
 testing	testado
+text (send an SMS)	tekstmesaĝi
 text box	tekstujo
 text field	tekstokampo
 text file	teksta dosiero
@@ -1975,7 +1854,7 @@ top-down	desupra
 top-down analysis	desupra analizo
 top-down parsing	desupra analizo
 touchless (technology)	sentuŝa
-touchscreen	tuŝekrana
+touchscreen (adj.)	tuŝekrana
 tower case	tura komputilujo
 trace program	spurilo
 tracing	spurado
@@ -1992,9 +1871,6 @@ transcode	transkodi
 transfer (data)	transmeto
 transient	dummomenta
 translation memory	tradukmemoro
-translation software	traduka programaro
-transliterate	transliterumi
-transliteration	transliterumado
 transmission	transsendo
 transmitter	transsendilo
 transport layer	transporta tavolo
@@ -2004,14 +1880,10 @@ trigger	ekagigi
 trigger	ekagilo
 troubleshoot	problemsolvi
 troubleshooting	problemsolvado
-truth table	verectabelo
 TUI	teksta uzantinterfaco
 tunneling (network)	tunelado
-Turing machine	turinga maŝino
-TV series	televida serio
 two factor authentication	dupaŝa aŭtentigo
 two-factor authentication	dupaŝa aŭtentigo
-type conversion	specokonverto
 type definition	specodeklaro
 type face	tipara fasono
 type family	tipara familio
@@ -2036,7 +1908,6 @@ unfriend	eksamikigi
 ungroup	malgrupigi
 unhandled exception	netraktita escepto
 unified messaging	unuigita mesaĝado
-uninterruptible power supply	daŭra kurentprovizo
 union query	kuniga informpeto
 unique identifier	unika identigilo
 unique index	unika indekso
@@ -2045,7 +1916,6 @@ unpublish	malpublikigi
 unselect	malelekti
 unsend	malsendi
 unshare	malkomunigi
-untitled	sentitola
 untrash	malrubujigi
 update package	ĝisdatiga pako
 update query	ĝisdatiga informpeto
@@ -2118,7 +1988,6 @@ voltage level	tensinivelo
 VRAM	videomemoro
 vulnerability	vundeblo
 wait state	atendostato
-walled garden	fermita platformo
 warm reboot	varma restartigo
 warm start	varma starto
 watch dog	tempogardilo
@@ -2150,8 +2019,6 @@ wholesaler	pograndisto
 wholesaling	pogranda komerco
 widescreen	larĝekrana
 wikitext	vikiteksto
-wildcard character	ĵokera signo
-wildcard expression	ĵokera esprimo
 window system	fenestrosistemo
 wire frame	drata kadro
 wiring	dratado
@@ -2163,7 +2030,6 @@ word length	vortlongo
 word prediction	vortprognozo
 word processing	dokumentoredaktado
 work area	laborzono
-workaround	provizora solvo
 workflow	laborfluo
 working area	laborzono
 working copy	laborkopio
@@ -2172,7 +2038,6 @@ worksheet	laborfolio
 workshop (knowledge transfer)	laborsesio
 workstation	laborstacio
 world-wide web	tuttera teksaĵo
-writable	skribebla
 writable disc	skribebla disko
 write access	skribaliro
 write head	skribkapo

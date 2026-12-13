@@ -1,7 +1,8 @@
 # The Komputeko pilot (GitHub issue #4): the short Esperanto terms that Komputeko (komputeko.net, a project of E@I,
 # CC BY-SA 4.0; its data.json of 2021-05-28) prefers and that neither Reta Vortaro nor the
 # Wiktionaries had, 6,101 of them, each reviewed under the rules of "La bona lingvo" on 2026-12-12 (ten AI reviewers),
-# their calls evened out, then reviewed by the user on 2026-12-13. KEEP: added, with its English, by
+# their calls evened out, then reviewed by the user on 2026-12-13; then the kept terms rechecked (parts of words, free
+# combinations, competition with Reta Vortaro, meaning; four AI reviewers), decided by the user. KEEP: added, with its English, by
 # scripts/komputeko.py; DROP: left out, with why.
 # Columns: Komputeko's ids, the Esperanto term, its English words (" | " between them), KEEP or DROP, why.
 9377	abona transakcio	subscription transaction	DROP	transakcio advised against
@@ -182,8 +183,8 @@
 10240	alŝuti bildon	upload image	DROP	interface command
 10243	alŝuti etoson	upload theme	DROP	interface command
 10242	alŝuti kromprogramon	upload plugin	DROP	interface command
-9408	alta skribo	superscript	KEEP	
-4489	altdistingiva	high resolution | highres | high-resolution	KEEP	
+9408	alta skribo	superscript	DROP	second review (competes-revo): indic.xml indic.0o KOMP: "supra indico" (en: superscript; "suba indico" = subscript)
+4489	altdistingiva	high resolution | highres | high-resolution	DROP	second review (part-advice): bl.tsv: "-iv- → -pov-"
 4490	altdistingiva enhavo	high-definition content	DROP	free combination
 10854	alteksti	text (message)	DROP	doubtful formation
 5287	alteriĝa paĝo	landing page	KEEP	
@@ -274,7 +275,7 @@
 7337	antaŭrigarda reĝimo	preview mode	DROP	free combination
 7338	antaŭrigardejo	preview pane | preview window	KEEP	
 7335	antaŭrigardi ŝanĝojn	preview changes	DROP	interface command
-7298,7305	antaŭŝargi	prefetch | preload	KEEP	
+7298,7305	antaŭŝargi	prefetch | preload	DROP	second review (part-advice): bl.tsv: "ŝargi (pri komputiloj) → alŝuti / enlegi"
 7274	antaŭtesta	pre-alpha | prealpha	DROP	meaning mismatch
 7312	antaŭtrakti	preprocess	KEEP	
 9152	antaŭ-produkta	staging	DROP	clumsy hyphenated coinage
@@ -386,7 +387,7 @@
 62	atingorajto	access right	KEEP	
 61	atingorapido	access rate	DROP	free combination
 315	atm	am	DROP	unknown abbreviation for am
-485	atribua instrukcio	assignment statement	KEEP	
+485	atribua instrukcio	assignment statement	DROP	second review (competes-revo): valoriz.xml valoriz.0a KOMP: "valoriza ordono" (en: assignment statement)
 484	atribuilo	assignment operator	DROP	obscure, misleading
 481	atribuita agordo	assigned configuration	DROP	free combination
 482	atribuita tasko	assigned task	DROP	free combination
@@ -414,7 +415,7 @@
 5890	aŭdvida servilo	media server	DROP	free combination
 5889	aŭdvidludilo	media player	KEEP	
 1928	aŭdviduja formo	container format	DROP	clumsy, mismatch
-6576	aŭkciretejo	online auction website | bidding site	KEEP	
+6576	aŭkciretejo	online auction website | bidding site	DROP	second review (free-combination): auction website; transparent
 560	aŭtentigaj ŝlosiloj	authentication keys	DROP	free combination
 558	aŭtentiga datumbazo	authentication database	DROP	free combination
 561	aŭtentiga metodo	authentication method	DROP	free combination
@@ -471,7 +472,7 @@
 585	aŭtomate sinadapti	auto-adjust	DROP	free combination
 637	aŭtomate streĉi	autostretch	DROP	command string
 5516	aŭtonoma poŝmemorilo	live USB	DROP	Bona lingvo advises against aŭtonoma; clumsy
-2068	aŭtorrajta leĝo	copyright law	KEEP	
+2068	aŭtorrajta leĝo	copyright law	DROP	second review (free-combination): law about aŭtorrajto; transparent
 2069	aŭtorrajta permesilo	copyright licence | copyright license	DROP	free combination
 2072	aŭtorrajta simbolo	copyright symbol	DROP	free combination
 635	aŭtovastiĝado	autoscaling (cloud) | automatic elasticity	DROP	misleading: aŭto is car
@@ -546,7 +547,7 @@
 4700	bildalŝutilo	image uploader	DROP	free combination
 4674	bilda aldonaĵomodelo	image attachment template	DROP	interface string
 7080	bilda breto	picture bar	DROP	free combination
-4692	bilda distingivo	image resolution	KEEP	
+4692	bilda distingivo	image resolution	DROP	second review (part-advice): bl.tsv: "-iv- → -pov-"
 11066	bilda tegolo	image tile	DROP	free combination
 10983	bildenbilda	picture in picture	KEEP	
 7085	bildenbildo	picture-in-picture	KEEP	
@@ -574,7 +575,7 @@
 4702,7083	bildmontrilo	image viewer | picture viewer | photo viewer	KEEP	
 4675	bildobazo	image base	DROP	obscure
 7084	bildoĉirkaŭfluo	picture wrapping	DROP	obscure
-4683	bildodosiero	image file	KEEP	
+4683	bildodosiero	image file	DROP	second review (free-combination): file holding an image; transparent
 4688	bildoelektilo	image picker	KEEP	
 4684	bildogalerio	image gallery	KEEP	
 4685	bildolisto	image list	DROP	free combination
@@ -582,9 +583,9 @@
 4687	bildomapo	image map	KEEP	
 4676,4680	bildopriskribo	image caption | image description	KEEP	
 4682	bildoredaktilo	image editor	KEEP	
-4694	bildoserĉo	image search	KEEP	
+4694	bildoserĉo	image search	DROP	second review (free-combination): search for images; transparent
 2159	bildostucilo	crop tool | cropping tool | croptool	DROP	Bona lingvo: stuci → pritondi
-4678	bildostuco	image crop	KEEP	
+4678	bildostuco	image crop	DROP	second review (part-advice): bl.tsv: "stuci (pri kreskaĵoj aŭ bildoj) → pritondi / pritranĉi" (the very sense: cropping a picture)
 4689	bildotraktado	image processing	KEEP	
 10863	bildsimbola nombrilo	badge counter	DROP	interface element, clumsy
 4640	bildsimbola redaktilo	icon editor	DROP	free combination
@@ -616,7 +617,7 @@
 2760	bitigi	digitize | digitise	KEEP	
 329,2761	bitigilo	analog-to-digital converter | digitizer | digitiser	KEEP	
 2748	bitinko	digital ink	DROP	obscure coinage
-3215	bitĵurnalo	electronic newspaper | e-newspaper	KEEP	
+3215	bitĵurnalo	electronic newspaper | e-newspaper	DROP	second review (part-advice): bl.tsv: "ĵurnalo → gazeto / taggazeto / revuo" (no condition)
 2744	bitkoverto	digital envelope	DROP	obscure coinage
 6369	bitkvaro	nibble	KEEP	
 3402	bitlibra legilo	e-reader | e-book reader	KEEP	
@@ -851,7 +852,7 @@
 2351	datumfonto	data source	KEEP	
 2308	datumforko	data fork (Mac)	DROP	platform-specific
 2309	datumformularo	data form	DROP	free combination
-2313	datumintegreco	data integrity	KEEP	
+2313	datumintegreco	data integrity	DROP	second review (part-advice): bl.tsv: "integra → tuta / kompleta / sendifekta" (no condition; sendifekta is exactly the data sense)
 2306	datumkampo	data field	DROP	free combination
 2296	datumkanalo	data channel	DROP	free combination
 2300	datumkohero	data consistency	DROP	clumsy
@@ -882,10 +883,10 @@
 2342	datumrikordo	data record	DROP	redundant; rikordo alone is the term
 2372	datumsektoraro	database cluster	DROP	does not match "database cluster"
 3185	datumsekurigo	EDP security	KEEP	
-2363	datumspeco	data type (image or text)	KEEP	
+2363	datumspeco	data type (image or text)	DROP	second review (competes-revo): tip.xml tip.datum0o "datumtipo" KOMP (en: data type); the list itself has dosiertipo
 2369	datumstokejo	data warehouse | datawarehouse	KEEP	
 2349	datumŝparado	data saver	DROP	interface feature name
-2359	datumŝtelo	data theft	KEEP	
+2359	datumŝtelo	data theft	DROP	second review (free-combination): theft of data; transparent
 2358	datumtabelo	data table	KEEP	
 9917	datumtrafika manipulado	traffic shaping | packet shaping	DROP	clumsy
 9916	datumtrafika mastrumado	traffic management	DROP	free combination
@@ -896,7 +897,7 @@
 2391	datum-stirata	data-driven	DROP	hyphenated form; datumstirata would be the word
 2392	datum-stirata abonraporto	data-driven subscription	DROP	product UI term
 2390	datum-ŝanĝa informpeto	data-definition query	DROP	clumsy, hyphenated, Access UI term
-10127	daŭra kurentprovizo	uninterruptible power supply	KEEP	
+10127	daŭra kurentprovizo	uninterruptible power supply	DROP	second review (part-advice): bl.tsv: "kurento → elektro / elektrofluo" (no condition)
 8230	daŭriga eldono	rolling release | rolling update	KEEP	
 1989	daŭriga linio	continuation line	DROP	near-duplicate
 1988	daŭriga signo	continuation character	KEEP	
@@ -1122,12 +1123,12 @@
 5696	dissendilo	mail exploder	KEEP	
 9558	distaba dosiero	tab-delimited file | tab-separated file	DROP	obscure coinage
 2729	distinga faktoro	differentiating factor	DROP	free combination
-2825,8091	distingivo	discrimination | resolution	KEEP	
+2825,8091	distingivo	discrimination | resolution	DROP	second review (part-advice): bl.tsv: "-iv- → -pov-" (unofficial suffix; distingiv- not in ReVo, only one mention in rastr.xml)
 10002	distranĉado	truncating	DROP	dis- is wrong for truncate
 10003	distranĉeraro	truncation error	DROP	dis- is wrong for truncate
 2899	distribua punkto	distribution point	DROP	free combination
 2900	distribua servilo	distribution server	DROP	free combination
-2903	distribueblo	distributivity	KEEP	
+2903	distribueblo	distributivity	DROP	second review (mismatch): -ebl- means "can be distributed"; the math property is ReVo distri.xml distri.0eca "distribueca", "distribueco" (en: distributivity)
 2902	distribuebloregulo	distributive law	DROP	clumsy; distribua leĝo is the term
 8765	distribuota eldono	shipping build	DROP	vague
 7501	disvastigita eraro	propagated error	DROP	free combination
@@ -1162,7 +1163,7 @@
 4255	donaceto	goodie	DROP	general word
 4267,6624	doni permeson	grant | opt in	DROP	interface command
 11134	Doodle	Doodle (scheduling tool)	DROP	brand name
-8905	dormeta reĝimo	sleep mode	KEEP	
+8905	dormeta reĝimo	sleep mode	DROP	second review (competes-revo): dorm.xml dorm.0oregximo "dormoreĝimo" KOMP (en: sleep mode); ReVo's dormeti is one kind of it (suspend to RAM)
 5266	dorssakproblemo	knapsack problem	KEEP	
 3727	dosieradministrado	file management	DROP	near-duplicate of dosiermastrumilo
 3731,3759	dosieraranĝo	file organization | file organisation | filer	DROP	general free compound
@@ -1181,7 +1182,7 @@
 3300,3377	dosierfino	end of file | EOF	KEEP	
 3726	dosierflegado	file maintenance	DROP	free compound
 3721,3982	dosierformo	file format | format (file)	KEEP	
-3739	dosiergrando	file size	KEEP	
+3739	dosiergrando	file size	DROP	second review (free-combination): size of a file; transparent
 3722	dosiergrupo	file group	DROP	free compound
 3713	dosierkolekto	file collection	DROP	free compound
 3714	dosierkonverto	file conversion	DROP	free compound
@@ -1225,7 +1226,7 @@
 823	dulineara filtrado	bilinear filtering	KEEP	
 824	dulineara funkcio	bilinear form	DROP	funkcio does not match form
 825	dulingva difinvortaro	bilingual glossary	DROP	free combination
-838	duloka rilato	binary relation	KEEP	
+838	duloka rilato	binary relation	DROP	second review (competes-revo): rilat.xml rilat.n_argumenta_0o: "duargumenta rilato" (en: binary relation)
 4570	dumkura permuteblaĵo	hot plug device	DROP	clumsy
 4571,4573,4574	dumkure permutebla	hot plugging | hot swappable | hot swapping	DROP	clumsy
 9946	dummomenta	transient	KEEP	
@@ -1238,7 +1239,7 @@
 11084	duoble tuŝeti	double tap	DROP	free phrase
 8577	duonaŭtomata	semiautomatic	KEEP	
 8575	duongrasa	semi bold (font)	KEEP	
-8579	duonkonduktilo	semi-conductor	KEEP	
+8579	duonkonduktilo	semi-conductor	DROP	second review (competes-revo): konduk.xml konduk.duon0anto "duonkondukanto", konduk3.xml "duonkonduktanto" (en: semiconductor); also bl.tsv "kondukti → (elektro)konduki"
 8576	duonmalgrasa	semi light (font)	KEEP	
 8580	duonprotektita	semi-protected	DROP	wiki-specific, niche
 4340	duonsumilo	half-adder	KEEP	
@@ -1277,7 +1278,7 @@
 2866	ekrana doko	display dock	DROP	doko advised against; mismatch
 8397	ekrandistingivo	screen resolution	DROP	obscure suffix iv
 8399	ekrandividado	screen sharing | screensharing	KEEP	
-8400	ekrangrando	screen size | screensize	KEEP	
+8400	ekrangrando	screen size | screensize	DROP	second review (free-combination): size of a screen; transparent
 6587	ekranklavaro	on-screen keyboard	KEEP	
 8955	ekrankopia difino	snapshot definition	DROP	meaning mismatch
 8385	ekrankopiilo	screen capture tool	KEEP	
@@ -1350,8 +1351,8 @@
 6990	elcenta signo	percent sign	DROP	elcent- not in Reta Vortaro
 3489	elĉerpa testado	exhaustive testing	KEEP	
 7939	eldonaj notoj	release notes	KEEP	
-7938,10910	eldondato	release date | issue date	KEEP	
-7940	eldonjaro	release year	KEEP	
+7938,10910	eldondato	release date | issue date	DROP	second review (free-combination): date of the edition; transparent
+7940	eldonjaro	release year	DROP	second review (free-combination): year of the edition; transparent
 8550	elektaĵo	selection (choice)	KEEP	
 7693	elekta butono	radio button	KEEP	
 8548	elekta informpeto	select query	DROP	obscure calque
@@ -1366,7 +1367,7 @@
 8547	elekti monaton	select month	DROP	interface string
 8549	elekti tekstokoloron	select text color | select text colour	DROP	interface string
 8537	elekti urbon	select a city	DROP	interface string
-1400	elektobutono	checkbox | check box, tickbox, tick box	KEEP	
+1400	elektobutono	checkbox | check box, tickbox, tick box	DROP	second review (mismatch): elekto-butono says nothing of ticking and is near-identical to "elekta butono" = radio button in the same list; a reader can't tell the tw
 3210	elektronika datum-interŝanĝo	electronic data exchange	DROP	elektronika advised against; hyphenated
 3369	elemento bezonata	entry required	DROP	interface string
 3044	elfalo	drop out	DROP	vague
@@ -1420,7 +1421,7 @@
 2998	elŝutebla tiparo	downloadable font	DROP	free combination
 2988	elŝutejo	download center | download location | download centre	KEEP	
 2990	elŝutoligilo	download link	DROP	free combination
-2995	elŝutrapido	download speed	KEEP	
+2995	elŝutrapido	download speed	DROP	second review (free-combination): elŝuto + rapido, transparent
 3000	elŝutujo	downloads folder	KEEP	
 9686	eltestiĝi	test out (Duolingo)	DROP	product-specific
 3572	eltirregulo	extraction rule	DROP	obscure
@@ -1582,7 +1583,7 @@
 10672	en fenestro	windowed (not fullscreen)	DROP	free phrase
 3380	epoĥo	epoch	DROP	root not in ReVo; say epoko
 3406	erarbreto	error bar	DROP	does not match "error bar"
-3410	erardetektado	error detection	KEEP	
+3410	erardetektado	error detection	DROP	second review (part-advice): bl.tsv: "detekti
 3936	erarimuna	foolproof	KEEP	
 3415	erarindikilo	error indicator	DROP	vague
 3408	erarkodo	error code	KEEP	
@@ -1607,7 +1608,7 @@
 2661	estigo	development (phase 1)	DROP	vague, not a term
 6003	eta redakto	minor edit	DROP	free combination
 3552	Etendebla Marklingvo	Extensible Markup Language	DROP	translated standard name, unused
-3549	etendeblo	extensibility	KEEP	
+3549	etendeblo	extensibility	DROP	second review (mismatch): -eblo = a possibility (eblo), not the quality; extensibility = etendebleco
 3538	etendita adresado	extended addressing	KEEP	
 3546	etendita elekto	extended selection	DROP	interface term
 3543	etendita klavaro	extended keyboard	KEEP	
@@ -1654,7 +1655,7 @@
 3645	faksservilo	fax server	KEEP	
 3646	faksservo	fax service	DROP	free compound
 128,3190,5660	fakta adreso	actual address | effective address | machine address	KEEP	
-3913	faldmaŝino	folding machine	KEEP	
+3913	faldmaŝino	folding machine	DROP	second review (free-combination): faldi + maŝino, transparent and not computing
 3050	fallista menuo	drop-down list box	DROP	interface widget
 1651,3049	fallisto	combo box | combobox | drop-down list	KEEP	
 3047,3051	falmenuo	drop-down box | drop-down menu	KEEP	
@@ -1669,7 +1670,7 @@
 1633	farboproblemo	coloring problem | colouring problem	DROP	farbo is paint; misleading for graph coloring
 9842	farbopulvora kartoĉo	toner cartridge	KEEP	
 9841	farbopulvoro	toner	KEEP	
-3647	fareblo	feasibility	KEEP	
+3647	fareblo	feasibility	DROP	second review (mismatch): -eblo = a possibility, a thing one can do; feasibility = farebleco
 5684	farita per	made with	DROP	interface string
 2955	farite	done	DROP	interface string
 937	fari rendevuon	book appointment	DROP	verb phrase, not computer term
@@ -1691,7 +1692,7 @@
 10343	feria mesaĝo	vacation message	KEEP	
 4528	feritago	holiday	DROP	general word, not a term
 1530	fermita betaversio	closed beta	KEEP	
-1532	fermita platformo	closed platform | walled garden | closed ecosystem	KEEP	
+1532	fermita platformo	closed platform | walled garden | closed ecosystem	DROP	second review (part-advice): bl.tsv: "platformo
 1534	fermita proceduro	closed subroutine	DROP	obscure
 1531	fermita sistemo	closed circuit system	DROP	meaning mismatch with closed circuit
 1533	fermitkoda	closed source (program)	KEEP	
@@ -1744,7 +1745,7 @@
 3777	fina eldono	final release	DROP	free combination
 3305	fina marko	end tag	DROP	vague for end tag
 3778	fina valoro	final value	DROP	free combination
-3298	findato	end date	KEEP	
+3298	findato	end date	DROP	second review (free-combination): fin + dato, transparent, nothing to look up
 10924	Finder	Finder (macOS)	DROP	brand name
 5764	fineglekto	malpractice	DROP	doesn't mean malpractice
 9922	finetikedo	trailer label	DROP	obscure
@@ -1832,7 +1833,7 @@
 7967	fora datumtraktado	remote data processing	DROP	free combination
 7972	fora eldonado	remote publishing	DROP	free combination
 7979	fora ilaro	remote tools	DROP	free combination
-7963	fora komputilo	remote computer	KEEP	
+7963	fora komputilo	remote computer	DROP	second review (free-combination): adjective + noun, transparent
 7976	fora konservado	remote storage	DROP	free combination
 7969	fora labortablo	remote desktop	KEEP	
 7973	fora referenco	remote reference	DROP	free combination
@@ -1870,7 +1871,7 @@
 3993	formula breto	formula bar	DROP	interface element
 5249	forpeli kundividanton	kick peer (torrent)	DROP	interface command
 9324	forta nomo	strong name	DROP	product-specific
-9325	forta pasvorto	strong password	KEEP	
+9325	forta pasvorto	strong password	DROP	second review (free-combination): adjective + noun, transparent
 9301	forteca indikilo	strength indicator	DROP	interface element
 2654	fortimigilo	deterrent	KEEP	
 6286,10289	forumaro	netnews | Usenet	DROP	doesn't render Usenet
@@ -1883,7 +1884,7 @@
 7055	fotoblogo	photoblog	KEEP	
 7054	fotofluo	photo stream	DROP	product feature, free compound
 7059	fotoportilo	photowallet	DROP	obscure coinage
-1195	fotopreta printaĵo	camera-ready copy	KEEP	
+1195	fotopreta printaĵo	camera-ready copy	DROP	second review (part-advice): bl.tsv: "printi
 7058	foto-fuŝigo	photobombing	DROP	clumsy hyphenated coinage
 4013	fragmentita	fragmented (files)	DROP	general participle
 4008	frakcia breto	fraction bar	DROP	misleading; a stroke, not a bar
@@ -1933,7 +1934,7 @@
 3662	funkcio-peto	feature request	DROP	hyphenated, interface-ish
 4120	funkciparametra specifo	functional parameter specification	DROP	obscure
 4104	funkciriĉa retejo	fully-featured site	DROP	free combination
-5745	funkcitena	maintenance	KEEP	restored: another part of speech of a kept term (reviewer: duplicate of funkcitenado)
+5745	funkcitena	maintenance (adj.)	KEEP	second review: English corrected
 5744	funkcitenado	maintenance	KEEP	
 5743	funkcitena eldono	maintenance release	DROP	free combination
 5746	funkcitena kontrakto	maintenance contract	DROP	free combination
@@ -1957,13 +1958,13 @@
 4172	Gaŭsa eliminado	Gaussian elimination	KEEP	
 4185	generantaro	generating set	DROP	non-official root, obscure
 1829	generebla klaso	concrete class	DROP	obscure coinage
-4197	geoblokado	geo-blocking | geoblocking	KEEP	
+4197	geoblokado	geo-blocking | geoblocking	DROP	Bona lingvo: geo- → ter- (user, 2026-12-13)
 4198	geokaŝado	geocaching	DROP	Bona lingvo advises against, same sense
-4201	geolokigo	geolocation	KEEP	
+4201	geolokigo	geolocation	DROP	Bona lingvo: geo- → ter- (user, 2026-12-13)
 4199	geomedalo	geocoin	DROP	obscure
-6857,6858	gepatraj kontroliloj	parental control software | parental controls	KEEP	
+6857,6858	gepatraj kontroliloj	parental control software | parental controls	DROP	second review (part-advice): bl.tsv: "kontroli
 4205	gestobazita klavaro	gesture-based keyboard	DROP	free combination
-4217	gibibajto	gibibyte	KEEP	established unit
+4217	gibibajto	gibibyte	DROP	second review (part-advice): bl.tsv: "bajto
 8941	glata filmeto	smooth video	DROP	free combination
 8940	glata rulumo	smooth scroll	DROP	free combination
 4585	glisado	hovering	DROP	glisi means glide, not hover
@@ -2096,7 +2097,7 @@
 4537,5604	hejma dosierujo	home directory | login directory	KEEP	
 4536	hejma kopiilo	home copy machine	DROP	free combination
 4535	hejma kopio	home copy	DROP	free combination
-4539	hejma reto	home network	KEEP	
+4539	hejma reto	home network	DROP	second review (free-combination): adjective + noun, transparent
 4538	hejmen-klavo	home key	DROP	clumsy hyphenated
 5405	hela etoso	light theme	DROP	interface string
 6818	hele bluverda	pale cyan	DROP	colour name, no terminological value
@@ -2110,7 +2111,7 @@
 4456	helpdosiero	help file	DROP	free compound
 4453	helpejo	help center | help centre	KEEP	
 4578	helplineo	hotline | hot line	DROP	clumsy, non-official root line
-4323,4324	helplinio	guidance | guide (drawing)	KEEP	
+4323,4324	helplinio	guidance | guide (drawing)	DROP	second review (competes-revo): ReVo lini.xml sense lini.gvid0o.desegnita: "gvidlinio" = line drawn beforehand to guide writing/drawing; "helplinio" also reads as a phone h
 9417	helpoforumo	support forum	DROP	free compound
 9419	helposesio	support session	DROP	interface string
 488	helpoteknologio	assistive technology	KEEP	
@@ -2126,16 +2127,16 @@
 4485	hierarkia dosiersistemo	hierarchical file system	KEEP	
 3026	hierarkia informatingo	drill down	DROP	paraphrase, not a term
 6671	hierarkia skemo	organization chart | organisation chart	DROP	doesn't match organization chart
-4617	hipermedio	hypermedia	KEEP	
+4617	hipermedio	hypermedia	DROP	Bona lingvo: hiper- → super- (user, 2026-12-13)
 4619	HiperTeksta MarkLingvo	hypertext markup language | HTML	DROP	odd capitalised name form
 4620	hiperteksta referenco	hypertext reference	DROP	free combination
 4612	hiper-klavo	hyper key	DROP	hiper- alone, hyphenated; obscure key
 4507	historilisto	history list	DROP	interface term
 4508	historiprotokolo	history log	DROP	free compound
 4603	homa-komputila interfaco	human-computer interface	DROP	clumsy hyphenated adjective
-4604	homlegebla	human-readable	KEEP	
+4604	homlegebla	human-readable	DROP	free combination (user, 2026-12-13)
 4543	homomorfa	homomorphic	DROP	root unconfirmed; wrong pos
-6750	homonimigo	overloading	KEEP	apt built term for overloading
+6750	homonimigo	overloading (programming – defining multiple functions sharing one name but different parameters)	KEEP	user: kept, with their gloss (2026-12-13)
 267	horizontala centrigo	align center horizontally	DROP	command string
 4551	horizontala deŝovo	horizontal offset	DROP	free combination
 4550	horizontala linio	horizontal line	DROP	free combination
@@ -2193,7 +2194,7 @@
 2619	indikita konto	designated account	DROP	free combination
 11108	indikita uzantnomo	specified username	DROP	free combination
 4818	industria normo	industry standard	KEEP	
-4830	influanto	influencer (social media)	KEEP	
+4830	influanto	influencer (social media)	DROP	second review (competes-revo): ReVo influ.xml drv influ.0isto (RET): "influisto" = influencer
 4831	influanto-merkatiko	influencer marketing	DROP	Bona lingvo advises against merkatiko
 11152	informadikisto	information technologist | information scientist	DROP	doubtful formation
 4834	informa ilustraĵo	infographic	KEEP	
@@ -2203,7 +2204,7 @@
 4840	informkontrola bloko	information control block	DROP	obscure free combination
 4844	informoj bezonitaj	information needed	DROP	interface string
 4839	informokiomo	information content	DROP	clumsy
-4841	informorivelado	information disclosure	KEEP	
+4841	informorivelado	information disclosure	DROP	second review (part-advice): bl.tsv: "riveli
 4846	informoŝoseo	information super highway	KEEP	
 7635	informpeta asistanto	query wizard	DROP	asistanto ~ helpanto; free combination
 7629	informpeta dosiero	query file	DROP	free combination
@@ -2309,9 +2310,9 @@
 7585	interpunkcia signo	punctuation mark	KEEP	
 7586	interpunkcia simbolo	punctuation symbol	DROP	near-duplicate
 5066	interpunkto	interpunct | interpoint, middle dot, middot, centered dot, centred dot	DROP	misleading (evokes interpunkcio)
-5039	interretaliro	internet access	KEEP	
+5039	interretaliro	internet access	DROP	second review (free-combination): interreto + aliro, transparent
 5048	Interreta adresaro	internet directory	DROP	free combination
-5045	interreta cenzuro	internet censorship	KEEP	
+5045	interreta cenzuro	internet censorship	DROP	second review (free-combination): adjective + noun, transparent
 5049	Interreta Esplorilo	Internet Explorer	DROP	product name
 2965	interreta firmao	dotcom	DROP	free paraphrase
 9698	interreta konektigilo	tethered modem	DROP	meaning mismatch
@@ -2353,8 +2354,8 @@
 11222	justuza politiko	fair use policy	DROP	obscure
 5153	ĵamado	jamming	DROP	doubtful root ĵam
 3045	ĵetita ombro	drop shadow	KEEP	
-10663	ĵokera esprimo	wildcard expression	KEEP	
-6943,10662	ĵokera signo	pattern-matching character | wildcard character	KEEP	
+10663	ĵokera esprimo	wildcard expression	DROP	second review (part-advice): bl.tsv: "ĵokero
+6943,10662	ĵokera signo	pattern-matching character | wildcard character	DROP	second review (competes-revo): ReVo jxoker.xml sense jxoker.0o.KOMP "ĵokero" = wildcard character; bl.tsv: "ĵokero → ajnosigno (pri komputiloj)"
 1142	kabla atingopovo	cable range	DROP	meaning does not match
 1141	kabla modemo	cable modem	KEEP	
 1002	kadroaranĝo	box model	DROP	obscure, misleading
@@ -2394,7 +2395,7 @@
 2112	karbonkopio	courtesy copy	DROP	mismatch: courtesy copy is not carbon copy
 1229	kartingo	card slot	KEEP	
 1228	kartlegilo	card reader	KEEP	
-11035	kartnumero	card number	KEEP	
+11035	kartnumero	card number	DROP	second review (free-combination): karto + numero, transparent
 10908	kartoposedanto	cardholder	KEEP	
 1227	kartujo	card cage	DROP	obscure, kartujo is a card holder
 1233	karusela memoro	carousel storage	DROP	obscure
@@ -2571,8 +2572,8 @@
 1689	komerca presilo	commercial press	DROP	free combination
 9912	komerca sekreto	trade secret	KEEP	
 1718	kompaktiga makulaturtraktado	compacting garbage collection	DROP	obscure; makulaturo is waste paper
-1714	kompaktigi	compact	KEEP	
-1719	kompaktigo	compaction	KEEP	restored: another part of speech of a kept term (reviewer: near-duplicate of kompaktigi)
+1714,1770	kompaktigi	compact | compress	KEEP	user: compress too, as Komputeko gives (2026-12-13)
+1719,1771	kompaktigo	compaction | compression	KEEP	user: compression too, as Komputeko gives (2026-12-13)
 4819	komparaĵo	inequality	DROP	komparaĵo doesn't mean inequality
 704	komparanta testado	back-to-back testing	DROP	free combination
 1725	kompara operacio	comparison operation	DROP	free combination
@@ -2601,7 +2602,7 @@
 1779	komputa reĝimo	compute mode	DROP	free combination
 3193	komputebla aro	effectively computable set	KEEP	
 1777,3192	komputebla funkcio	computable function | effectively computable function	KEEP	
-3191	komputeblo	effective computability	KEEP	
+3191	komputeblo	effective computability	DROP	second review (mismatch): -eblo = a possibility; computability = komputebleco
 1817	komputejo	computing center | computing centre	DROP	near-duplicate of komputilejo
 4154	komputilaj ludoj	gameware	DROP	plural free combination
 1782	komputila administranto	computer administrator	DROP	free combination
@@ -2612,7 +2613,7 @@
 1789	komputila grafiko	computer graphics	KEEP	
 3557,6955	komputila karto	extension card | PC card	DROP	vague, meaning unclear
 1781	komputila konto	computer account	DROP	free combination
-1786	komputila krimo	computer crime	KEEP	
+1786	komputila krimo	computer crime	DROP	second review (free-combination): adjective + noun, transparent
 1790	komputila laiko	computer illiterate user	DROP	clumsy
 1791	komputila lingvo	computer language	DROP	free combination
 1818	komputila povo	computing power	KEEP	
@@ -2784,7 +2785,7 @@
 11053	kont-identigilo	account ID	DROP	clumsy hyphenation
 11116	konvena dosiero	appropriate file	DROP	free combination
 2035	konverta bildero	conversion pixel	DROP	obscure
-2037	konverta tabelo	conversion table	KEEP	
+2037	konverta tabelo	conversion table	DROP	second review (part-advice): bl.tsv: "konverti
 2038	konvertiĝo-spurado	conversion tracking	DROP	clumsy free combination
 2036	konvertrapido	conversion rate	DROP	speed, not ratio: mismatch
 2050	koordinata paro	coordinate pair	DROP	free combination
@@ -2879,11 +2880,11 @@
 10392	kun versikontrolo	versioned	DROP	free phrase
 1552	kuplita retadaptilo	cluster adapter	DROP	obscure coinage
 7263	kurentmalŝalto	power off	DROP	interface action
-7262	kurentomastrumado	power management	KEEP	
+7262	kurentomastrumado	power management	DROP	second review (part-advice): bl.tsv: "kurento
 7267	kurentoskemo	power scheme	DROP	obscure
-7261	kurentpaneo	power failure | power outage	KEEP	
+7261	kurentpaneo	power failure | power outage	DROP	second review (part-advice): bl.tsv: "kurento
 416	kurentprovizi	apply power to	DROP	clumsy, little terminological value
-7268	kurentprovizo	power supply	KEEP	
+7268	kurentprovizo	power supply	DROP	second review (part-advice): bl.tsv: "kurento
 7264	kurentŝalto	power on	DROP	interface action
 5141	kursivigita	italicized | italicised	DROP	plain participle
 2111	kursredaktilo	course editor (Duolingo)	DROP	product feature
@@ -3045,13 +3046,13 @@
 5443	linia travideblo	line transparency	DROP	free combination
 3316	linifina marko	end-of-line marker	DROP	near-duplicate of linifino
 5438	linifinilo	line separator	DROP	obscure
-3301,5430,6356	linifino	end of line | line end | newline	KEEP	
+3301,5430,6356	linifino	end of line | line end | newline	DROP	second review (competes-revo): ReVo lini.xml drv lini.nov0o (KOMP): "novlinio" = newline, end of line, line break
 5439	linigrando	line size	DROP	free combination
 5428	linikoloro	line color | line colour	DROP	free combination
 5433	linikomenco	line head	DROP	obscure
 5426	linisalta marko	line break tag	DROP	free combination
 5432	linisalta signo	line feed character	DROP	near-duplicate of linisalto
-5425,5431	linisalto	line break | line feed | linefeed	KEEP	
+5425,5431	linisalto	line break | line feed | linefeed	DROP	second review (competes-revo): ReVo lini.xml: "novlinio" (KOMP) = line break; "liniavanco" (KOMP, KompLeks) = line feed, LF
 5437	linisegmento	line segment	KEEP	
 5500	listado	listing	DROP	generic
 5499	lista vidigo	list view	DROP	interface string
@@ -3063,7 +3064,7 @@
 2268	literoj cirilaj	Cyrillic letters	DROP	free combination, odd word order
 4446	literoj hebreaj	Hebrew letters	DROP	free phrase
 5377	litersimila	letterlike (symbol)	DROP	obscure
-9093	literumada kontrolilo	spell checker | speller | spelling checker	KEEP	
+9093	literumada kontrolilo	spell checker | speller | spelling checker	DROP	second review (competes-revo): ReVo liter.xml (KOMP): "literumilo" = speller, spelling checker, spell-checker
 9092	literumada kontrolo	spell check | spelling check	KEEP	
 9094	literumada vortaro	spellcheck dictionary	DROP	low value
 9095	literumilaj agordoj	spellchecker settings	DROP	interface string
@@ -3109,7 +3110,7 @@
 7133	ludigonombrilo	play count	DROP	clumsy, interface string
 4150	ludila konektejo	game port	DROP	obsolete, clumsy
 10872	ludi denove	replay	DROP	free phrase; denove advised against
-430	ludmaŝino	arcade | arcade game	KEEP	
+430	ludmaŝino	arcade machine | arcade game	KEEP	second review: English corrected
 4157	ludokomputilo	gaming computer	DROP	free compound
 4151	ludo-fluo	game stream	DROP	clumsy hyphenated
 4145,4152	ludregilo	game controller | gamepad | joypad	KEEP	
@@ -3143,7 +3144,7 @@
 5677	makroa projekto	macro project	DROP	free combination
 5678	makroa sekureco	macro security	DROP	free combination
 5226,7466	makroklavo	key sequence | programmed key	DROP	meaning mismatch, non-official makro
-5669,5676	makrokomando	macro command | macro instruction	KEEP	
+5669,5676	makrokomando	macro command | macro instruction	DROP	Bona lingvo: makro- → eg-, grand- (user, 2026-12-13)
 5670	makroodifino	macro declaration | macro definition	DROP	clumsy
 5674	makroogenerilo	macro generator | macro processor	DROP	clumsy, non-official roots
 5681	makro-permesa	macro-enabled	DROP	clumsy hyphenated form
@@ -3154,7 +3155,7 @@
 3110	maks-min rejŝo	dynamic range	DROP	root not in ReVo; rejŝo advised against
 7903	malakcepti komentojn	reject comments	DROP	interface string
 926	malakra bildo	blurry image | blurred image	DROP	free combination
-9374	malalta skribo	subscript	KEEP	
+9374	malalta skribo	subscript	DROP	second review (competes-revo): indic.xml: "indico" (TIP, KOMP) = en "subscript"
 5640	malaltdistingiva	low resolution | lowres | low-resolution	KEEP	
 8161	malantaŭa flanko	reverse side	DROP	free combination
 10948	malantaŭa kamerao	rear-facing camera	DROP	kamerao advised against
@@ -3186,7 +3187,7 @@
 8164,8223	malfari ŝanĝojn	revert changes | roll back | rollback	DROP	interface string
 10897	malferma studgrupo	unconference | barcamp	DROP	meaning mismatch
 6602	malfermenhava modelo	open content model	DROP	clumsy
-4581	malfermhoroj	hours of operation	KEEP	
+4581	malfermhoroj	hours of operation	DROP	second review (free-combination): malferm·hor·oj = opening hours, transparent, not a computing term
 6599	malfermita betaversio	open beta	DROP	free combination
 6601	malfermita enhavo	open content	DROP	free combination
 4888	malfermita proceduro	in-line subroutine	DROP	obscure, misleading coinage
@@ -3205,7 +3206,7 @@
 2511	malfragmentiĝo	defragmentation	DROP	should be malfragmentigo (-ig, not -iĝ)
 6700	malfreŝa traduko	outdated translation	DROP	free combination
 10115	malfrostigi panelojn	unfreeze panes	DROP	interface command
-2812	malgarantio	disclaimer	KEEP	
+2812	malgarantio	disclaimer (of warranty)	KEEP	second review: English corrected
 4301	malgrandiga stango	gripper bar	DROP	interface term, meaning mismatch
 3785	malgrasaj punktoj	fine dotted	DROP	interface option
 3784	malgrasaj streketoj	fine dashed	DROP	interface option
@@ -3337,7 +3338,7 @@
 5658	maŝinadreso	mac-address | machine address	DROP	doesn't match MAC address
 5665	maŝinlegebla	machine-readable	KEEP	
 6339	maŝinsendependa	network-transparent | network transparent	DROP	meaning doesn't match
-5857	matematika programado	mathematical programming	KEEP	
+5857	matematika programado	mathematical programming	DROP	second review (competes-revo): optimum.xml: "optimumigo" (MAT) = en "mathematical optimization, mathematical programming"
 5860	matrica organizaĵo	matrix organization | matrix organisation	DROP	organizaĵo is an entity, not a structure
 5871	Mbajt	Mbyte	DROP	abbreviation
 5875	mebibajto	mebibyte	DROP	on a root Reta Vortaro lacks (the rule of Wiktionary's words: such a word needs an Esperanto definition, which Komputeko has not)
@@ -3346,7 +3347,7 @@
 5881	medikonverto	media conversion	DROP	medi- means environment
 3376	medivariablo	environment variable	KEEP	restored: technical sense the Bona lingvo alternative does not cover (reviewer: variablo advised against, say variaĵo)
 10870	megaherco	megahertz	KEEP	
-4461,8555	memadjunkta matrico	Hermitian matrix | self-adjoint matrix	KEEP	
+4461,8555	memadjunkta matrico	Hermitian matrix | self-adjoint matrix	DROP	second review (competes-revo): hermit.xml: "hermita" (MAT) = en "hermitian (matrix), self-adjoint (matrix)"
 8573	memaliĝo	self-join	DROP	obscure coinage
 5905	membrorilato	membership relation	DROP	obscure
 8557,8560	memdetrua	self-destruct | self-destructing | self-erasing	KEEP	
@@ -3426,12 +3427,12 @@
 5960	mesaĝovosto	message trailer	DROP	obscure coinage
 5948	mesaĝtabula sistemo	message board system	DROP	free combination
 5947	mesaĝtabulo	message board	KEEP	
-5963	metadatumoj	meta data | metadata | meta	KEEP	
-5964	metadosiero	meta file | metafile	KEEP	
+5963	metadatumoj	meta data | metadata | meta	DROP	Bona lingvo: meta- → trans- (user, 2026-12-13)
+5964	metadosiero	meta file | metafile	DROP	Bona lingvo: meta- → trans- (user, 2026-12-13)
 5971	metaesprimo	meta-expression | meta expression	DROP	obscure
 5972	metafaktoro	meta-factor	DROP	obscure
-5968	metamarko	meta tag | metatag	KEEP	
-5967	metasimbolo	meta symbol | metasymbol	KEEP	
+5968	metamarko	meta tag | metatag	DROP	Bona lingvo: meta- → trans- (user, 2026-12-13)
+5967	metasimbolo	meta symbol | metasymbol	DROP	Bona lingvo: meta- → trans- (user, 2026-12-13)
 5965	meta-klavo	meta key | metakey	DROP	hyphenated form
 5974	meta-serĉilo	metasearch engine | meta-search engine | meta search engine	DROP	hyphenated form
 5976	Meta-Vikio	Meta-Wiki	DROP	brand name
@@ -3439,7 +3440,7 @@
 5896	meza grando	medium size	DROP	free combination
 5988	meza nivelo	middle tier	DROP	free combination
 5989	meza programaro	middleware	KEEP	
-5895	mezgriza	medium gray | medium grey	KEEP	
+5895	mezgriza	medium gray | medium grey	DROP	second review (free-combination): mez·griz·a = medium grey, transparent
 6215	miaj ejoj	my sites	DROP	interface string
 6213	mia konto	my account	DROP	interface string
 6214	mia retejo	my site	DROP	interface string
@@ -3653,7 +3654,7 @@
 5083	nevalida dosiertipo	invalid file type	DROP	interface message
 5084	nevalida ŝlosilo	invalid key	DROP	interface message
 5090	nevalida taksonomio	invalid taxonomy	DROP	interface message; taksonomio advised against
-5091	nevalidigi	invalidate	KEEP	
+5091	nevalidigi	invalidate	DROP	second review (competes-revo): valid.xml: "malvalidigi, senvalidigi" = en "invalidate" (ne-…-igi is the odd form)
 10167	nevidebla signo	unprintable character	DROP	invisible is not unprintable
 10200	nevizitita ligilo	unvisited link	DROP	free combination
 4371	nevola halto	hang up	DROP	free combination
@@ -3698,7 +3699,7 @@
 6220	nom-solvado	name resolution	DROP	hyphenated form
 6428	normala savkopio	normal backup	DROP	free combination
 6429	normala vido	normal view	DROP	free combination
-9168	norma devio	standard deviation	KEEP	restored: technical sense the Bona lingvo alternative does not cover (reviewer: devio advised against in this sense)
+9168	norma devio	standard deviation	DROP	second review (competes-revo): devi.xml: "varianca devio" (MAT) = en "standard deviation"; also bl.tsv "devio → diseco (en statistiko)" / "devio → diferenco (en statis
 9167	norma difino	standard definition	DROP	ambiguous, meaning unclear
 9177	norma proceduro	standard procedure	DROP	free combination
 6435	normhava spaco	normed space	DROP	unusual; normita spaco
@@ -3783,7 +3784,7 @@
 6498	objektoklaso	object class	DROP	free compound
 6504	objektomodela diagramo	object model diagram	DROP	free combination
 6506	objekto-grupigo	object pooling	DROP	meaning doesn't match
-6185	obliga grupo	multiplicative group	KEEP	math term
+6185	obliga grupo	multiplicative group	DROP	second review (competes-revo): grup.xml: "multiplika grupo" = en "multiplicative group"
 6188	obliga simbolo	multiplying operator	DROP	meaning doesn't match
 6186	obligilo	multiplier	KEEP	
 6183	obligo	multiplication	KEEP	
@@ -3931,7 +3932,7 @@
 6865	parecosigno	parity sign	DROP	obscure, unclear meaning
 1768	parenteza ordono	compound statement	DROP	obscure coinage
 10342	parolero	utterance	KEEP	
-9076	parolrapideco	speaking rate	KEEP	
+9076	parolrapideco	speaking rate	DROP	second review (free-combination): parol·rapid·ec·o, transparent
 10503	parolregata	voicecontrol | voice control	DROP	pos/meaning mismatch
 9088	parolrekona profilo	speech recognition profile	DROP	interface string
 9089	parolrekonilo	speech recognizer | speech recogniser	KEEP	
@@ -4020,7 +4021,7 @@
 5808	permana paĝosalto	manual page break	DROP	free combination
 5806	permana paperenmeto	manual feed	DROP	free combination
 5801	permana salto	manual break	DROP	free combination
-5809	permane	manually	KEEP	
+5809	permane	manually	DROP	second review (free-combination): per·man·e = by hand, transparent everyday adverb
 7016	permesagordo	permission setting	DROP	free combination
 296	permesitaj dosieroj	allowed files	DROP	UI string
 9053	permesita grando	space allowed	DROP	interface string
@@ -4087,7 +4088,7 @@
 4090	plena konfido	full trust	DROP	free combination
 4089,11103	plena teksto	full text | full post	DROP	free combination
 4087	plenekrana reĝimo	full screen	DROP	near-duplicate of tutekrana reĝimo
-4081	plene ambaŭdirekta	full duplex | full-duplex	KEEP	
+4081	plene ambaŭdirekta	full duplex | full-duplex	DROP	second review (competes-revo): duplek.xml: "dupleksa" (TEL) = en "full duplex", def. "samtempan ambaŭdirektan transsendon"
 3765	pleniga koloro	fill color | fill colour	DROP	interface option
 3769	pleniga reĝimo	fill mode	DROP	interface term
 3764	pleniga signo	fill character	KEEP	
@@ -4242,7 +4243,7 @@
 2132	postkolapsa restaŭro	crash recovery	DROP	restaŭro is restoration of buildings; clumsy
 7243	postkondiĉo	postcondition	KEEP	
 7247	postmeta operaciskribo	postfix notation	DROP	obscure
-3175,7238	postredaktado	editing | post editing	KEEP	
+3175,7238	postredaktado	post-editing	KEEP	second review: English corrected
 3314	postteksto	end-matter	DROP	obscure
 8054	postulata	required (argument)	DROP	general word
 3535,8059	postulspecifo	expression of requirements | requirement specification	KEEP	
@@ -4431,7 +4432,7 @@
 7046	progresive forigi	phase out	DROP	free combination
 7485	projektadministrilo	project manager	DROP	tool name, mismatches the person sense
 7481	projektdosiero	project file	DROP	free compound
-7484	projektestro	project leader	KEEP	
+7484	projektestro	project leader	DROP	second review (free-combination): projekt·estr·o, transparent, not a computing term
 7482	projektforko	project fork | fork | forking	DROP	calque of fork, obscure
 7483	projektgrupo	project group	DROP	free compound
 987	prokrastaj klavoj	bounce keys	DROP	prokrastaj does not render bounce
@@ -4499,14 +4500,14 @@
 9658	provizora dosiero	temporary file	KEEP	
 8975	provizora forigo	soft delete	DROP	meaning mismatch
 9659	provizora memoro	temporary storage	DROP	free combination
-10710	provizora solvo	workaround | bypass	KEEP	
+10710	provizora solvo	workaround | bypass	DROP	second review (competes-revo): turn.xml: "elturnaĵo" / "elturniĝo" = en "expedient, makeshift, workaround"; "provizora solvo" is otherwise a free combination
 4548	provizujo	hopper (card)	DROP	obscure
 10010	provi denove	try again	DROP	interface command
 7499	provlegado	proofreading	KEEP	
 2558,9985	provoversio	demo version | trial version	KEEP	
 9685	provreĝimo	test mode	DROP	free compound
 7161	pruna	plum	DROP	colour name, wrong part of speech
-7540	pseŭdokodo	pseudocode | pseudo code	KEEP	
+7540	pseŭdokodo	pseudocode | pseudo code	DROP	Bona lingvo: pseŭdo- → ŝajn- (user, 2026-12-13)
 7541	pseŭdomaŝino	pseudomachine	DROP	obscure
 4414	pseŭdosumo	hash total	DROP	non-official root; misleading
 7165	ptm	pm	DROP	abbreviation, not in Reta Vortaro
@@ -4688,7 +4689,7 @@
 2162	rektkonekta kablo	cross-cable	DROP	meaning mismatch (crossover cable)
 3702,3805	rektvica memoro	FIFO | first in, first out	KEEP	
 7930	relajsa gastiganto	relay host	DROP	odd combination
-7931	relajsa servilo	relay server	KEEP	
+7931	relajsa servilo	relay server	DROP	second review (part-advice): bl.tsv: "relajso
 7920	relativa adresado	relative addressing	KEEP	
 7919	relativa adreso	relative address	KEEP	
 3891	relativa aranĝo	fluid layout	DROP	vague
@@ -4814,7 +4815,7 @@
 10574	retkliento	web client	KEEP	
 6581	retkunsido	online meeting	KEEP	
 1844,1845,10575	retkunveno	conference (online) | conference call | web conference	KEEP	
-6285	retlandano	netizen	KEEP	
+6285	retlandano	netizen	DROP	second review (competes-revo): ReVo ret.xml ret.0ano "retano" KOMP = netter, netizen
 2260	retlando	cyberspace	KEEP	
 3205	retlernado	e-learning	KEEP	
 10606	retligilo	weblink	KEEP	
@@ -4853,17 +4854,17 @@
 10591	retrikoltado	web scraping	KEEP	
 3614	retrodefaŭlta lingvo	fallback language	DROP	clumsy; doubtful root defaŭlt
 5094	retroĵeto	inverse function	DROP	obscure coinage, non-official root retro
-719	retrokongrua	backward compatible	KEEP	restored: another part of speech of a kept term (reviewer: near-duplicate of retrokongruo)
-718	retrokongruo	backward compatibility	KEEP	
+719	retrokongrua	backward compatible	DROP	Bona lingvo: retro- → reen (user, 2026-12-13)
+718	retrokongruo	backward compatibility	DROP	Bona lingvo: retro- → reen (user, 2026-12-13)
 3675	retrokuplado	feedback (from a machine) | feed back	DROP	Bona lingvo advises against, same sense
 3613	retropaŝa ago	fallback action	DROP	clumsy interface term
-703	retropaŝa klavo	backspace key	KEEP	
+703	retropaŝa klavo	backspace key	DROP	Bona lingvo: retro- → reen (user, 2026-12-13)
 699	retroportoj	backports	DROP	plain plural, obscure
 8159	retroprojektado	reverse engineering	DROP	learned prefix, confusable with projector
 8158	retroprojekti	reverse engineer	DROP	learned prefix, confusable with projector
-705	retrospurado	backtrace	KEEP	
-2807	retrotraduki	disassemble	KEEP	
-2808	retrotraduko	disassembly	KEEP	
+705	retrospurado	backtrace	DROP	Bona lingvo: retro- → reen (user, 2026-12-13)
+2807	retrotraduki	disassemble	DROP	Bona lingvo: retro- → reen (user, 2026-12-13)
+2808	retrotraduko	disassembly	DROP	Bona lingvo: retro- → reen (user, 2026-12-13)
 8310	retrovo	salvage	DROP	vague
 10579	retservilaro	web farm	KEEP	
 10592,10612	retservilo	web server | webserver	KEEP	
@@ -4872,12 +4873,12 @@
 6316	retŝarĝa ekvilibrigo	network load balancing	DROP	clumsy
 1059	retuma historio	browsing history	KEEP	
 1056	retumila pozicio	browser location	DROP	free combination
-5822	retvendejo	marketplace	KEEP	
+5822	retvendejo	online shop | online store	KEEP	second review: English corrected
 9097	ret-araneo	spider (webcrawler)	KEEP	
 1700	ret-komunika protokolo	communication protocol	DROP	root not in Reta Vortaro
 6304	ret-regado	network control	DROP	hyphenated form
 3197	ret-registara projekto	e-gov-project	DROP	hyphenated, clumsy
-8152	reuzebla	reusable	KEEP	
+8152	reuzebla	reusable	DROP	second review (free-combination): re- + uz- + -ebl-: transparent, like the dropped "homlegebla"
 11098	reuzebla bloko	reusable block	DROP	WordPress-specific
 8153	reuzebla papero	reusable paper	DROP	free combination
 1086	reuzebla sekcio	building block (Word)	DROP	meaning does not match
@@ -4969,7 +4970,7 @@
 8422	ruluma baskulo	scroll lock	DROP	niche key name
 8423	ruluma langeto	scroll tab	DROP	interface element
 8417	ruluma sago	scroll arrow	DROP	interface element
-8424	rulumebla	scrollable	KEEP	
+8424	rulumebla	scrollable	DROP	second review (free-combination): rulumi (ReVo rul.xml KOMP) + -ebl-: transparent
 8419,8421	rulumilo	scroll ball (mouse) | scrollball | scroll button	KEEP	
 8418	rulumsaga butono	scroll arrow button	DROP	interface element
 8191	sago dekstren	right arrow	DROP	free combination
@@ -5133,7 +5134,7 @@
 9258	senstokiĝo	stockout	KEEP	
 1421	senstreĉumi	chill	DROP	unneeded coinage; malstreĉiĝi exists
 2512	sensvagigi	defuzzify | de-fuzzify	DROP	obscure; non-official root svag
-10195	sentitola	untitled	KEEP	
+10195	sentitola	untitled	DROP	second review (free-combination): sen- + titolo + -a: transparent
 7583	sentrua	punchless	DROP	obscure, wrong part of speech
 9882	sentuŝa	touchless (technology)	KEEP	
 8176	senvalidigo	revocation	KEEP	
@@ -5173,7 +5174,7 @@
 8614	seriaj klavoj	serial keys	DROP	obscure
 8613	seria atingo	serial access	DROP	atingo is not access
 8618	seria serĉo	serial search	DROP	free combination
-8621	serifa	serif	KEEP	
+8621	serifa	serif	DROP	second review (part-advice): bl.tsv: "serifo
 8619	seriigo	serialization | serialisation	KEEP	
 8643	servalira punkto	service access point	DROP	clumsy coinage
 8651	serva vivdaŭro	service life	DROP	free combination
@@ -5295,7 +5296,7 @@
 10755	skribagordoj	writing settings | writing	DROP	interface label
 10743	skribaliro	write access	KEEP	
 10756	skriba konsento	written consent	DROP	free combination
-10739	skribebla	writable	KEEP	
+10739	skribebla	writable	DROP	second review (free-combination): skribi + -ebl-: transparent
 10750	skribebla disko	writable disc	KEEP	
 1187	skribesko	calligraphic face	DROP	obscure coinage with -esk-
 10745	skribkapo	write head	KEEP	
@@ -5353,7 +5354,7 @@
 8313	specimeniga asistanto	sample data wizard	DROP	clumsy, interface
 8317	specimenrapido	sampling rate	KEEP	
 10045	specodeklaro	type definition	KEEP	
-10044	specokonverto	type conversion	KEEP	
+10044	specokonverto	type conversion	DROP	second review (part-advice): bl.tsv: "konverti
 6013	spegulplato	mirror plate	DROP	obscure
 851	spektegado	binge-watching | bingewatching	KEEP	
 11154	spekti realtempe	watch live	DROP	free phrase
@@ -5456,7 +5457,7 @@
 1653	subkomo	comma accent	KEEP	
 6729	subkontrakti	outsource	DROP	subcontract, not outsource
 9335	subkontraktulo	subcontractor	KEEP	
-2599	subliniaĵo	descender	KEEP	
+2599	subliniaĵo	descender	DROP	second review (competes-revo): ReVo pend.xml pend.liter0ajxo "literpendaĵo" = descender; subliniaĵo also reads as "something underlined / below the line"
 9350	submenuo	submenu	KEEP	
 9358	submodelo	submodel	DROP	obscure
 9348	subnivelo	sublevel | sub level	KEEP	
@@ -5597,7 +5598,7 @@
 9555	tabeliga signo	tab stop (character)	DROP	obscure
 446	tabeltipo	array type	DROP	free combination
 9561	tabeltraserĉo	table lookup	KEEP	
-2626	tabla komputilo	desktop computer	KEEP	
+2626	tabla komputilo	desktop computer	DROP	second review (competes-revo): ReVo komput.xml "surtabla komputilo" = desktop computer
 9546	tabopaŝi	tab (word processing) | tabulate	DROP	obscure coinage
 9547	tabopaŝo	tab (word processing) | tabulation	DROP	obscure coinage, meaning confused
 9567	tabulkomputila butono	tablet button	DROP	product interface
@@ -5655,8 +5656,8 @@
 9718	teksta lokokupilo	text placeholder	DROP	interface element
 9717	teksta objekto	text object	DROP	free combination
 9725	teksta uzantinterfaco	text user interface | TUI	KEEP	
-6521,6626	tekstlegilo	OCR software | optical character recogniser (OCR software)	KEEP	
-8943	tekstmesaĝi	SMS	KEEP	
+6521,6626	tekstlegilo	OCR software | optical character recogniser (OCR software)	DROP	second review (competes-revo): ReVo kon.xml "signorekono, tekstorekono" = optical character recognition, OCR; tekstlegilo reads as a text reader/viewer
+8943	tekstmesaĝi	text (send an SMS)	KEEP	second review: English corrected
 8944	tekstmesaĝo	SMS	KEEP	
 9726	tekstmontrilo	text viewer	KEEP	
 9317	tekstoĉena blokiĝo	string freezer	DROP	unclear meaning
@@ -5687,7 +5688,7 @@
 7965	telerega programaro	remote control software	DROP	free combination
 9650	teletrakti	teleprocess	DROP	obscure coinage
 10026	televida karto	TV tuner card	DROP	meaning mismatch
-11038	televida serio	television series | TV series	KEEP	
+11038	televida serio	television series | TV series	DROP	second review (free-combination): televida + serio: transparent, not computing
 10914	televokilo	pager (device)	KEEP	
 5238	tema prelego	keynote address	DROP	free combination
 9345	temlinio	subject line	KEEP	
@@ -5751,7 +5752,7 @@
 9879	torenta ligilo	torrent link	DROP	free combination
 7086	torta diagramo	pie chart	KEEP	
 7087	torta menuo	pie menu	DROP	obscure
-9956	traduka programaro	translation software	KEEP	
+9956	traduka programaro	translation software	DROP	second review (free-combination): traduka + programaro: transparent
 5554	traduka projekto	localization project | localisation project	DROP	free combination
 5553	tradukdosiero	localization file | localisation file	KEEP	
 9954,9958	tradukejo	translation platform | translations application	DROP	misleading (tradukejo = translation office)
@@ -5775,8 +5776,8 @@
 9933	transkludita	transcluded	DROP	invented root
 9934	transkludo	transclusion	DROP	invented root
 9935	transkodi	transcode	KEEP	
-9963	transliterumado	transliteration	KEEP	
-9962	transliterumi	transliterate	KEEP	
+9963	transliterumado	transliteration	DROP	second review (competes-revo): ReVo liter.xml liter.trans0i "transliteri, transliterigi" = transliterate
+9962	transliterumi	transliterate	DROP	second review (competes-revo): ReVo liter.xml liter.trans0i "transliteri, transliterigi" = transliterate
 9941	transmetebla	transferable (Office license)	DROP	product-specific
 9938	transmeto	transfer (data)	KEEP	
 6757	transpasaj kriterioj	override criteria	DROP	obscure free combination
@@ -5838,14 +5839,14 @@
 10016	tuneloservilo	tunnel server	DROP	free compound
 9888	tura komputilujo	tower case	KEEP	
 9099	turboŝloso	spinlock	DROP	obscure coinage
-10019	turinga maŝino	Turing machine	KEEP	
+10019	turinga maŝino	Turing machine	DROP	second review (mismatch): ReVo turing.xml: turinga = "Thuringian" (of Thuringia); Turing machine in ReVo auxtom.xml (aŭtomato, en "Turing machine")
 8250	turnangulo	rotation angle	KEEP	
 8248	turni dekstren	rotate clockwise	DROP	interface string
 8253	turnobjekto	rotation object	DROP	obscure
 8252	turnoŝlosiga butono	rotation lock button	DROP	interface element
 8251	turnoŝlosigo	rotation lock	DROP	interface feature
 4520,9590	tuŝadi	hold (finger) | tap and hold	DROP	meaning mismatch (tuŝadi = keep touching)
-9884	tuŝekrana	touchscreen	KEEP	
+9884	tuŝekrana	touchscreen (adj.)	KEEP	second review: English corrected
 9880	tuŝstrio	touch bar (Mac)	DROP	brand-specific
 4374	tuŝ-retrokuplado	haptic feedback	DROP	missing root; Bona lingvo advises against retrokuplado
 3357	tuta variablo	entire variable	DROP	variablo advised against; obscure
@@ -5963,7 +5964,7 @@
 10377	vendisto-dependa	vendor-dependent	DROP	free compound, clumsy
 10376	vendisto-dependiĝo	vendor lock-in	DROP	clumsy hyphenated coinage
 4293	verda bonmarko	green check mark	DROP	free combination
-10009	verectabelo	truth table	KEEP	
+10009	verectabelo	truth table	DROP	second review (competes-revo): ReVo tabel.xml "vertabelo" (PIV2), "tabelo de vereco" (MatVort) = truth table
 568	verkita	authored	DROP	general participle
 8174	versiadministra sistemo	revision control system	KEEP	
 10390	versia malkongruo	version incompatibility	DROP	free combination
@@ -6012,7 +6013,7 @@
 11138	vidi tujvide	open in Instant View	DROP	interface command
 5641	vidmalsufiĉo	low vision	KEEP	
 10417	vidmemoro	video RAM	DROP	duplicate of videomemoro
-2759	vidodisko	digital versatile disk (TV)	KEEP	
+2759	vidodisko	digital versatile disk (TV)	DROP	second review (competes-revo): ReVo disk.xml disk.lum0ego "lumdiskego, DVD-disko" KOMP = DVD; also the gloss "(TV)" is odd
 10435	vidostato	view state	DROP	product jargon
 3974	vido Formularo	form view	DROP	interface string
 10416	vidpodkasto	video podcast | VODcast	DROP	obscure
