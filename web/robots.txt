@@ -1,0 +1,9 @@
+# Bona vortaro: every page of a word is welcome; the export writes the
+# sitemap. Left out: the random word (a new redirect at each visit) and the
+# parts of words, which only the pages' script asks for. A search's results
+# are marked noindex in the page itself, so that their links are followed.
+User-agent: *
+Disallow: /hazarda.php
+Disallow: /eroj.php
+
+Sitemap: {{SITE}}sitemap.xml

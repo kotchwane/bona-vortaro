@@ -83,8 +83,8 @@ private fun appText(text: String, links: List<Pair<String, String>> = emptyList(
     return html.replace("\n", "<br>")
 }
 
-private fun page(title: String, body: String): String =
-    pageStart(escapeHtml(title), "../") + "<article class=\"pagxo\">\n<h1>${escapeHtml(title)}</h1>\n$body</article>\n" + pageEnd()
+private fun page(title: String, body: String, path: String): String =
+    pageStart(escapeHtml(title), "../", path = path) + "<article class=\"pagxo\">\n<h1>${escapeHtml(title)}</h1>\n$body</article>\n" + pageEnd()
 
 /* A part of a page: its title, its text, and a link after it */
 private fun part(title: String, text: String, link: Pair<String, String>? = null): String =
@@ -101,7 +101,8 @@ private const val CC_BY_SA = "https://creativecommons.org/licenses/by-sa/4.0/"
  * the long press) is left out; its privacy is the website's.
  */
 class InfoPages(private val strings: AppStrings, private val assets: Assets, private val links: Links) {
-    fun write(folder: File) {
+    /** Writes the pages; returns their paths, for the sitemap */
+    fun write(folder: File): List<String> {
         val pages = File(folder, "pri")
         pages.mkdirs()
         File(pages, "apo.html").writeText(about())
@@ -109,6 +110,7 @@ class InfoPages(private val strings: AppStrings, private val assets: Assets, pri
         File(pages, "nomo.html").writeText(name())
         File(pages, "kontribui.html").writeText(contribute())
         File(pages, "oficialeco.html").writeText(officiality())
+        return listOf("apo", "gvidilo", "nomo", "kontribui", "oficialeco").map { "pri/$it.html" }
     }
 
     private fun about(): String = page(strings["about_app"], buildString {
@@ -135,7 +137,7 @@ class InfoPages(private val strings: AppStrings, private val assets: Assets, pri
         append(part(strings["about_copyright_title"], appText(strings["about_copyright"])))
         append(part(strings["about_warranty_title"], appText(strings["about_warranty"]),
             strings["about_license_link"] to "https://www.gnu.org/licenses/old-licenses/gpl-2.0-standalone.html"))
-    })
+    }, "pri/apo.html")
 
     private fun guide(): String = page(strings["guide_title"], buildString {
         append("<p class=\"enkonduko\">${appText(strings["guide_search"])}</p>\n")
@@ -147,7 +149,7 @@ class InfoPages(private val strings: AppStrings, private val assets: Assets, pri
          * "*" is the wildcard */
         for (topic in listOf("links", "translations", "vikivortaro", "bl", "official", "neighbours"))
             append(part(strings["guide_${topic}_title"], appText(strings["guide_$topic"], marker = '_')))
-    })
+    }, "pri/gvidilo.html")
 
     private fun name(): String = page(strings["name_title"], buildString {
         append("<blockquote class=\"citajxo\"><p>${appText(strings["name_quote"])}</p><footer>${appText(strings["name_quote_source"])}</footer></blockquote>\n")
@@ -155,7 +157,7 @@ class InfoPages(private val strings: AppStrings, private val assets: Assets, pri
             append("<p>${appText(strings[paragraph])}</p>\n")
         append("<p><a class=\"ekstera\" href=\"http://claudepiron.free.fr/livres/bonalingvo.htm\">${appText(strings["name_read_book"])}</a><br>")
         append("<span class=\"konsilo\">${appText(strings["name_read_book_where"])}</span></p>\n")
-    })
+    }, "pri/nomo.html")
 
     private fun contribute(): String = page(strings["contribute_title"], buildString {
         append("<p class=\"enkonduko\">${appText(strings["contribute_intro"])}</p>\n")
@@ -176,7 +178,7 @@ class InfoPages(private val strings: AppStrings, private val assets: Assets, pri
             append(partLinks.joinToString(" ") { (label, url) -> "<a class=\"ekstera\" href=\"${escapeHtml(url)}\">${escapeHtml(strings[label])}</a>" })
             append("</p></section>\n")
         }
-    })
+    }, "pri/kontribui.html")
 
     private fun officiality(): String {
         val entries = Officiality.parse(assets.openText("officiality.txt").readText())
@@ -219,6 +221,6 @@ class InfoPages(private val strings: AppStrings, private val assets: Assets, pri
                 append("</ul></details></section>\n")
             }
             append("<p class=\"konsilo\">${escapeHtml(strings["officiality_source"])}</p>\n")
-        })
+        }, "pri/oficialeco.html")
     }
 }

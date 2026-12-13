@@ -162,6 +162,7 @@ private class Export(val assets: Assets, val folder: File, val kept: (String) ->
                         }
                     }
                 }
+                sitemap.add("vortoj/$file.html")
                 File(pages, "$file.html").writeText(articlePage(data, number, links, languageNames, kept, notes, advice, dictionary,
                     summaries.getOrNull(number - 1) to summaries.getOrNull(number + 1)))
                 articleRows.add("$number, ${quote(file)}, ${quote(eo.firstOrNull()?.let { plainTitle(it.value.header) } ?: plainTitle(data.title))}, ${if ('/' in data.title.text) 1 else 0}, ${firstWords[number]}")
@@ -182,8 +183,11 @@ private class Export(val assets: Assets, val folder: File, val kept: (String) ->
             val vikiEsperanto = Vikivortaro.allEsperanto(dictionary)
             val vikiPages = File(folder, "vikivortaro")
             vikiPages.mkdirs()
-            for (word in vikiEsperanto.keys)
-                File(vikiPages, "${pageNames.of(word)}.html").writeText(vikiPage(dictionary, esperantoIndex, links, word, languageNames, analysis))
+            for (word in vikiEsperanto.keys) {
+                val path = "vikivortaro/${pageNames.of(word)}.html"
+                sitemap.add(path)
+                File(folder, path).writeText(vikiPage(dictionary, esperantoIndex, links, word, languageNames, analysis, path))
+            }
             println("${vikiEsperanto.size} pages of Vikivortaro")
             /* The words only "Vortoj de la bona lingvo" has: a page each */
             listOnly = BonaLingvo.allEntries(dictionary)
@@ -191,8 +195,11 @@ private class Export(val assets: Assets, val folder: File, val kept: (String) ->
                 .associateBy { it.word }
             val listPages = File(folder, "bonalingvo")
             listPages.mkdirs()
-            for (entry in listOnly.values)
-                File(listPages, "${pageNames.of(entry.word)}.html").writeText(listOnlyPage(entry, esperantoIndex, links))
+            for (entry in listOnly.values) {
+                val path = "bonalingvo/${pageNames.of(entry.word)}.html"
+                sitemap.add(path)
+                File(folder, path).writeText(listOnlyPage(entry, esperantoIndex, links, path))
+            }
             println("${listOnly.size} pages of Vortoj de la bona lingvo")
             this.vikiEsperanto = vikiEsperanto
             val listRows = ArrayList<String>()
@@ -248,7 +255,8 @@ private class Export(val assets: Assets, val folder: File, val kept: (String) ->
         }
         writeLanguages()
         /* The pages "Pri", from the app's texts */
-        InfoPages(strings, assets, links).write(folder)
+        sitemap.addAll(InfoPages(strings, assets, links).write(folder))
+        writeSitemap()
         copyIcons()
         copyWeb()
         println("Written in $folder")
@@ -494,6 +502,23 @@ private class Export(val assets: Assets, val folder: File, val kept: (String) ->
             module.copyTo(File(target, module.name), overwrite = true)
     }
 
+    /* The pages search engines may list, from the site's root: robots.txt
+     * (web/) points to the sitemap made of them */
+    val sitemap = ArrayList<String>()
+
+    /** sitemap.xml: the home page, then every page of a word and the pages
+     * "Pri" (the file names are plain ASCII, nothing to escape) */
+    fun writeSitemap() {
+        check(sitemap.size < 50_000) { "A sitemap holds 50,000 addresses at most: split it" }
+        File(folder, "sitemap.xml").bufferedWriter().use { out ->
+            out.write("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n")
+            for (path in listOf("") + sitemap)
+                out.write("<url><loc>$SITE$path</loc></url>\n")
+            out.write("</urlset>\n")
+        }
+        println("${sitemap.size + 1} pages in sitemap.xml")
+    }
+
     fun copyIcons() {
         val target = File(folder, "fakoj")
         target.mkdirs()
@@ -518,7 +543,10 @@ private class Export(val assets: Assets, val folder: File, val kept: (String) ->
                     .replace("{{KAPA_SKRIPTO}}", HEAD_SCRIPT)
                     /* What the home page says of the dictionary, counted */
                     .replace("{{VORTOJ}}", "%,d".format(Locale.ROOT, wordCount).replace(",", "\u202f"))
-                    .replace("{{LINGVOJ}}", languageNames.keys.count { it != "eo" && kept(it) }.toString()))
+                    .replace("{{LINGVOJ}}", languageNames.keys.count { it != "eo" && kept(it) }.toString())
+                    .replace("{{SITE}}", SITE))
+            else if (it.name == "robots.txt")
+                target.writeText(it.readText().replace("{{SITE}}", SITE))
             else if (it.name == "komuna.php")
                 target.writeText(it.readText().replace("{{CSP}}", CONTENT_SECURITY_POLICY))
             else
