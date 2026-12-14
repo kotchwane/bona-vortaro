@@ -664,6 +664,7 @@ main.sxargas { opacity: 0.5; }
 .pagxo h1 { color: var(--kapvorto); font-size: 1.8rem; margin: 8px 0 12px; }
 .pagxo h2 { color: var(--kapvorto); font-size: 1.25rem; margin: 24px 0 6px; }
 .pagxo h3 { color: var(--kapvorto); font-size: 1.1rem; margin: 18px 0 4px; }
+.pagxo h4 { color: var(--kapvorto); font-size: 1rem; margin: 14px 0 4px; }
 .pagxo .jaro { color: var(--pala); font-weight: 400; }
 .pagxo .ligiloj { display: flex; flex-wrap: wrap; gap: 4px 16px; }
 .citajxo { margin: 16px 0; padding: 0 0 0 16px; border-left: 3px solid var(--ligilo); }

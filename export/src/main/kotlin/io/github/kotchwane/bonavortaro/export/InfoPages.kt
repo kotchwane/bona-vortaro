@@ -99,7 +99,9 @@ private const val CC_BY_SA = "https://creativecommons.org/licenses/by-sa/4.0/"
  * The pages of the app's settings, "Pri", in pri/: as its AboutActivity,
  * GuideActivity, NameActivity, ContributeActivity and OfficialityActivity,
  * from its texts. What only the app has (working offline, its permissions,
- * the long press) is left out; its privacy is the website's.
+ * the long press) is left out. The privacy page, for both the website and
+ * the app, is written here, in Esperanto then English (Google Play's
+ * reviewers read English); the app's "Pri" links to it.
  */
 class InfoPages(private val strings: AppStrings, private val assets: Assets, private val links: Links) {
     /** Writes the pages; returns their paths, for the sitemap */
@@ -111,7 +113,8 @@ class InfoPages(private val strings: AppStrings, private val assets: Assets, pri
         File(pages, "nomo.html").writeText(name())
         File(pages, "kontribui.html").writeText(contribute())
         File(pages, "oficialeco.html").writeText(officiality())
-        return listOf("apo", "gvidilo", "nomo", "kontribui", "oficialeco").map { "pri/$it.html" }
+        File(pages, "privateco.html").writeText(page("Privateco", PRIVACY, "pri/privateco.html"))
+        return listOf("apo", "gvidilo", "nomo", "kontribui", "oficialeco", "privateco").map { "pri/$it.html" }
     }
 
     private fun about(): String = page(strings["about_app"], buildString {
@@ -122,7 +125,7 @@ class InfoPages(private val strings: AppStrings, private val assets: Assets, pri
         append(part(strings["about_privacy_title"],
             "La retejo uzas neniujn kuketojn nek spurilojn: viaj agordoj kaj via historio restas nur en via retumilo. " +
                 "La apo kolektas neniujn datumojn pri vi, kaj kunhavigas nenion.",
-            strings["about_privacy_link"] to "https://kotchwane.github.io/bona-vortaro/privacy"))
+            strings["about_privacy_link"] to "privateco.html"))
         append(part(strings["about_viki_title"], appText(strings["about_viki"], listOf(
             "fr.wiktionary.org" to "https://fr.wiktionary.org/", "en.wiktionary.org" to "https://en.wiktionary.org/",
             "de.wiktionary.org" to "https://de.wiktionary.org/", "eo.wiktionary.org" to "https://eo.wiktionary.org/",
@@ -228,3 +231,54 @@ class InfoPages(private val strings: AppStrings, private val assets: Assets, pri
         }, "pri/oficialeco.html")
     }
 }
+
+private const val ISSUES = "https://github.com/kotchwane/bona-vortaro/issues"
+private const val EMAIL = "bonavortaro@pm.me"
+
+/* The privacy page, pri/privateco.html: for the website and the app (since
+ * 2026-12, before on GitHub Pages, docs/privacy.md) */
+private val PRIVACY = """
+<p class="konsilo"><i>Valida ekde la 4-a de decembro 2026.</i> <a href="#english" hreflang="en" lang="en">English below</a></p>
+<p class="enkonduko"><b>Mallonge: Bona vortaro nek spuras vin, nek montras reklamojn, nek vendas ion ajn. La apo sendas nenion ien. La retejo memoras viajn agordojn nur en via retumilo, sen kuketoj.</b></p>
+<p>Ĉi tiu paĝo validas por la retejo bona-vortaro.org kaj por la apo Bona vortaro por Android, de kie ajn vi ricevis ĝin (Google Play, F-Droid, GitHub). Ambaŭ estas libera programaro laŭ la GNU General Public License, versio 2: ilia <a href="https://github.com/kotchwane/bona-vortaro">fontokodo</a> estas publika, kaj ĉiu povas kontroli, kion ili faras.</p>
+<section><h2>La retejo</h2>
+<h3>Kial neniu averto pri kuketoj?</h3>
+<p>Ĉar la retejo uzas neniun kuketon. Por memori viajn agordojn kaj vian historion, ĝi uzas la lokan memoron de via retumilo (<i>localStorage</i>). La diferenco gravas: kuketo vojaĝas al la servilo kun ĉiu peto, dum la loka memoro restas hejme, en via retumilo, kaj la servilo neniam vidas ĝin. Ĝi servas nur al tio, kion vi mem petas: ke la retejo memoru viajn elektojn de unu vizito al la alia. Neniu spurado, do neniu averto.</p>
+<p>Nur unu elekto vojaĝas kun viaj serĉoj: la lingvoj, en kiuj vi serĉas. Ili aperas en la adreso de la serĉo (ekzemple <i>?l=fr,en</i>), por ke la servilo sciu, kie serĉi.</p>
+<h3>Kio restas en via retumilo</h3>
+<ul>
+<li>viaj <b>agordoj</b>: la lingvoj de serĉo kaj de tradukoj, hela aŭ malhela etoso, la grandeco de la teksto, kaj kion montri en la artikoloj;</li>
+<li>via <b>historio</b>: la lastaj 50 vortoj, kiujn vi malfermis el serĉo. Vi povas forviŝi ĝin aŭ tute malŝalti ĝin en la agordoj.</li>
+</ul>
+<p>Ili restas en tiu retumilo de tiu aparato: alia aparato aŭ privata fenestro komencas malplena. Forviŝi la datumojn de la retejo en via retumilo forigas ambaŭ.</p>
+</section>
+<section><h2>La apo</h2>
+<p>La apo ne rajtas aliri la interreton: ĝi povas sendi nenion ien. Ĝi havas nek konton, nek reklamojn, nek statistikojn, kaj petas neniun permeson.</p>
+<p>Ĝi konservas viajn agordojn kaj vian historion nur en via telefono. Ili ne iras en la savkopiojn de Android en la nubo (translokigo de telefono al telefono, kiun vi mem faras, povas kunporti ilin), kaj malinstali la apon forviŝas ambaŭ.</p>
+<p>Kelkaj agoj transdonas ion al aliaj apoj, nur kiam vi tuŝas ilin: <b>ligiloj</b> malfermiĝas en via retumilo, <b>kunhavigi</b> sendas la elektitan tekston al la apo, kiun vi elektas, kaj <b>kopii</b> metas vorton en la tondejon de via telefono.</p>
+</section>
+<section><h2>Kontakto</h2>
+<p>Demandoj: skribu al <a href="mailto:$EMAIL">$EMAIL</a> aŭ malfermu „issue“ ĉe <a href="$ISSUES">GitHub</a>.</p>
+</section>
+<section id="english" lang="en"><h2>English</h2>
+<p class="konsilo"><i>Effective 4 December 2026.</i></p>
+<p class="enkonduko"><b>In short: Bona vortaro doesn't track you, show ads or sell anything. The app sends nothing anywhere. The website remembers your settings only in your browser, without cookies.</b></p>
+<p>This page applies to the website bona-vortaro.org and to the Bona vortaro app for Android, wherever you got it (Google Play, F-Droid, GitHub). Both are free software under the GNU General Public License, version 2: their <a href="https://github.com/kotchwane/bona-vortaro">source code</a> is public, and anyone can check what they do.</p>
+<h3>The website</h3>
+<h4>Why no cookie banner?</h4>
+<p>Because the website uses no cookies. To remember your settings and your history, it uses your browser's local storage (<i>localStorage</i>). The difference matters: a cookie travels to the server with every request, while local storage stays at home, in your browser, and the server never sees it. It only does what you ask for: that the website remembers your choices from one visit to the next. No tracking, so no banner.</p>
+<p>Only one choice travels with your searches: the languages you search in. They appear in the search's address (for example <i>?l=fr,en</i>), so that the server knows where to look.</p>
+<h4>What stays in your browser</h4>
+<ul>
+<li>your <b>settings</b>: the languages of the search and of the translations, light or dark theme, the text size, and what to show in the entries;</li>
+<li>your <b>history</b>: the last 50 words you opened from a search. You can clear it, or switch it off entirely, in the settings.</li>
+</ul>
+<p>They stay in that browser on that device: another device or a private window starts empty. Clearing the website's data in your browser removes both.</p>
+<h3>The app</h3>
+<p>The app has no permission to access the Internet: it can't send anything anywhere. It has no account, no ads and no analytics, and asks for no permission.</p>
+<p>It keeps your settings and your history only on your phone. They are left out of Android's cloud backups (a phone-to-phone transfer you start yourself may take them along), and uninstalling the app deletes both.</p>
+<p>Some actions hand things over to other apps, only when you tap them: <b>links</b> open in your browser, <b>share</b> sends the text you chose to the app you pick, and <b>copy</b> puts a word on your phone's clipboard.</p>
+<h3>Contact</h3>
+<p>Questions: write to <a href="mailto:$EMAIL">$EMAIL</a> or open an issue on <a href="$ISSUES">GitHub</a>.</p>
+</section>
+"""

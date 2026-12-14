@@ -397,7 +397,7 @@
           element('ul', { class: 'pri-listo' }, ...[
             ['pri/apo.html', 'Pri Bona vortaro'], ['pri/gvidilo.html', 'Kiel uzi Bonan vortaron'],
             ['pri/nomo.html', 'Kial „Bona vortaro“?'], ['pri/kontribui.html', 'Plibonigi la vortaron'],
-            ['pri/oficialeco.html', 'Oficialeco de la vortoj'],
+            ['pri/oficialeco.html', 'Oficialeco de la vortoj'], ['pri/privateco.html', 'Privateco'],
           ].map(([page, label]) => element('li', {}, element('a', { href: new URL(page, searchPage).href }, label))))),
         element('p', { class: 'klarigo' }, 'La agordoj restas nur en ĉi tiu retumilo.'),
         element('button', { class: 'fermi', value: 'fermi' }, 'Fermi')));

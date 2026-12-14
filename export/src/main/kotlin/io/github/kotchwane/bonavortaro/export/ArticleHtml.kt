@@ -691,7 +691,7 @@ fun pageEnd(root: String = "../"): String = "</main>\n${footer(root)}</body>\n</
 /** The foot of every page: what the site is, and where its parts come
  * from. index.php has the same. */
 fun footer(root: String): String = """<footer class="piedo">
-<p class="pri-ligiloj"><a href="${root}pri/apo.html">Pri Bona vortaro</a> · <a href="${root}pri/gvidilo.html">Kiel uzi Bonan vortaron</a> · <a href="${root}pri/nomo.html">Kial „Bona vortaro“?</a> · <a href="${root}pri/kontribui.html">Plibonigi la vortaron</a> · <a href="${root}pri/oficialeco.html">Oficialeco de la vortoj</a></p>
+<p class="pri-ligiloj"><a href="${root}pri/apo.html">Pri Bona vortaro</a> · <a href="${root}pri/gvidilo.html">Kiel uzi Bonan vortaron</a> · <a href="${root}pri/nomo.html">Kial „Bona vortaro“?</a> · <a href="${root}pri/kontribui.html">Plibonigi la vortaron</a> · <a href="${root}pri/oficialeco.html">Oficialeco de la vortoj</a> · <a href="${root}pri/privateco.html">Privateco</a></p>
 <p>Preskaŭ ĉiuj artikoloj venas el <a href="https://reta-vortaro.de/">Reta Vortaro</a> (GPL 2), verkita de ĝiaj volontulaj redaktantoj. <a href="$root">Bona vortaro</a> estas ankaŭ Android-apo. La punktite substrekitaj vortoj kaj tradukoj venas el <a href="https://eo.wiktionary.org/">Vikivortaro</a> kaj <a href="https://komputeko.net/">Komputeko</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.eo">CC BY-SA 4.0</a>), elektitaj kaj adaptitaj por Bona vortaro. La devenoj de la vortoj: <a href="https://archive.org/details/EsperantoEtymologicalDictionary">Rajki</a> (CC0) kaj Vikivortaro. $BONA_LINGVO_CREDIT <a href="https://github.com/kotchwane/bona-vortaro">Fontkodo kaj la apo</a>.</p>
 </footer>
 """

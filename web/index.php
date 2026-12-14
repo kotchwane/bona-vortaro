@@ -655,7 +655,7 @@ $nomo_de = fn(string $lingvo) => $lingvo === 'eo' ? 'Esperanto' : $lingvoj[$ling
 <?php if (!$parto): ?>
 </main>
 <footer class="piedo">
-<p class="pri-ligiloj"><a href="pri/apo.html">Pri Bona vortaro</a> · <a href="pri/gvidilo.html">Kiel uzi Bonan vortaron</a> · <a href="pri/nomo.html">Kial „Bona vortaro“?</a> · <a href="pri/kontribui.html">Plibonigi la vortaron</a> · <a href="pri/oficialeco.html">Oficialeco de la vortoj</a></p>
+<p class="pri-ligiloj"><a href="pri/apo.html">Pri Bona vortaro</a> · <a href="pri/gvidilo.html">Kiel uzi Bonan vortaron</a> · <a href="pri/nomo.html">Kial „Bona vortaro“?</a> · <a href="pri/kontribui.html">Plibonigi la vortaron</a> · <a href="pri/oficialeco.html">Oficialeco de la vortoj</a> · <a href="pri/privateco.html">Privateco</a></p>
 <?php if ($serco === ''): ?>
 <?php /* Lighter on the home page, which shows nothing of the sources yet:
        * their names, and their licences on the pages that show them */ ?>
