@@ -4,6 +4,10 @@ title: Bona vortaro – Privacy policy
 
 # Bona vortaro: privacy policy
 
+**This policy has moved to <https://bona-vortaro.org/pri/privateco.html>, which covers both the app and the
+website. La politiko translokiĝis al <https://bona-vortaro.org/pri/privateco.html>, por la apo kaj por la retejo.**
+The text below stays for the app's versions up to 1.0, which link here; it is still true for the app.
+
 *Effective 7 October 2026. [Esperanto below](#esperanto).*
 
 **In short: Bona vortaro collects no data. Nothing you do in the app leaves your phone, unless you choose to share
