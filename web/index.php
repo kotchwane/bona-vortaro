@@ -573,7 +573,7 @@ $nomo_de = fn(string $lingvo) => $lingvo === 'eo' ? 'Esperanto' : $lingvoj[$ling
 <p class="konsilo">Kontrolu la literumon, aŭ provu pli mallongan vorton: la serĉo trovas la vortojn, kiuj komenciĝas per ĝi. Por la ĉapelitaj literoj, vi povas tajpi <i>cx</i>, <i>gx</i>, <i>ux</i>… La lingvojn de la serĉo vi elektas per la butono „+“ aŭ en la agordoj.</p>
 <?php else: ?>
 <?php if ($trovita !== $provitaj[0]): ?>
-<p class="konsilo alia-lingvo">Neniu vorto troviĝis en <?= h($nomo_de($provitaj[0])) ?>, jen vortoj en <?= h($nomo_de($trovita)) ?>.</p>
+<p class="konsilo alia-lingvo">Neniu vorto troviĝis en <?= h(listo_de_lingvoj([$nomo_de($provitaj[0])])) ?>, jen vortoj en <?= h(listo_de_lingvoj([$nomo_de($trovita)])) ?>.</p>
 <?php endif ?>
 <ul class="rezultoj">
 <?php foreach ($rezultoj as $r): ?>
