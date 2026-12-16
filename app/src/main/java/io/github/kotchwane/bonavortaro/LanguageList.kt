@@ -66,9 +66,11 @@ class LanguageList(context: Context) {
         languageCode == "eo" || find(languageCode) != null
 
     /** The name of the language, an adjective as the others: "esperanta,
-     * franca", "la esperanta" */
+     * franca"; [withArticle], as a noun after "en": "la franca", but
+     * "Esperanto", never "la esperanta" (issue #5) */
     @JvmOverloads
     fun getLanguageName(languageCode: String, withArticle: Boolean = false): String {
+        if (withArticle && languageCode == "eo") return "Esperanto"
         val name = if (languageCode == "eo") "esperanta" else find(languageCode)?.name ?: return languageCode
         return if (withArticle) "la $name" else name
     }
