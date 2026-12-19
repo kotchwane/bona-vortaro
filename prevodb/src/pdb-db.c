@@ -3415,6 +3415,38 @@ pdb_db_handle_var (PdbDb *db,
   return TRUE;
 }
 
+/* Whether [element] is a <url> whose previous element is a <ref> or a
+ * <refgrp>, with only spaces between them */
+static gboolean
+pdb_db_follows_references (PdbDocElementNode *element)
+{
+  PdbDocNode *prev;
+
+  if (strcmp (element->name, "url"))
+    return FALSE;
+
+  for (prev = element->node.prev; prev; prev = prev->prev)
+    {
+      if (prev->type == PDB_DOC_NODE_TYPE_ELEMENT)
+        {
+          const char *name = ((PdbDocElementNode *) prev)->name;
+
+          return !strcmp (name, "ref") || !strcmp (name, "refgrp");
+        }
+      else
+        {
+          PdbDocTextNode *text = (PdbDocTextNode *) prev;
+          int i;
+
+          for (i = 0; i < text->len; i++)
+            if (!g_ascii_isspace (text->data[i]))
+              return FALSE;
+        }
+    }
+
+  return FALSE;
+}
+
 /* A link to a page outside the dictionary, in the text: its address,
  * once the entities are expanded ("&PMEG;…"), when it is one */
 static gboolean
@@ -3755,6 +3787,14 @@ pdb_db_parse_node (PdbDb *db,
                 if (!strcmp (elem_span->name, element->name))
                   {
                     PdbSpan *span;
+
+                    /* A link outside the dictionary right after a
+                     * list of references ("vidu esperantigo, nerekta
+                     * parolo" then "PMEG: Vortfarado") goes in its own
+                     * paragraph: else it reads as one more of them */
+                    if (pdb_db_follows_references (element))
+                      state->queued_space =
+                        PDB_DB_QUEUED_SPACE_TYPE_PARAGRAPH;
 
                     if (elem_span->paragraph)
                       {
