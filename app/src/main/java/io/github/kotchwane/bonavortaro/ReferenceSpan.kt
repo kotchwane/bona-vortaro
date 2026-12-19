@@ -19,7 +19,6 @@
 package io.github.kotchwane.bonavortaro
 
 import android.content.Intent
-import android.text.style.ClickableSpan
 import android.util.Log
 import android.view.View
 
@@ -29,7 +28,7 @@ class ReferenceSpan @JvmOverloads constructor(
     val articleNumber: Int,
     val sectionNumber: Int,
     private val senseNumber: Int = -1,
-) : ClickableSpan() {
+) : QuietLinkSpan() {
     override fun onClick(view: View) {
         Log.i(TAG, "Jumping to article ($articleNumber,$sectionNumber)")
 

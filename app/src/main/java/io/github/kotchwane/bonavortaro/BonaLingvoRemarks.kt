@@ -21,7 +21,6 @@ import android.content.Context
 import android.graphics.Typeface
 import android.text.SpannableStringBuilder
 import android.text.Spanned
-import android.text.style.ClickableSpan
 import android.text.style.StyleSpan
 import android.view.View
 import java.io.IOException
@@ -74,7 +73,7 @@ object BonaLingvoRemarks {
         }
 
     /** Opens the search on a word that Reta Vortaro doesn't have */
-    private class SearchSpan(private val word: String) : ClickableSpan() {
+    private class SearchSpan(private val word: String) : QuietLinkSpan() {
         override fun onClick(view: View) = Screens.searchFor(view.context, word)
     }
 
