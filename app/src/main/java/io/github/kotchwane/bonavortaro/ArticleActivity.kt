@@ -866,7 +866,7 @@ private fun Section(section: ArticleSection, onLongPress: () -> Unit) {
         )
         AndroidView(
             factory = { context ->
-                TextView(context).apply {
+                LinkTextView(context).apply {
                     movementMethod = LinkMovementMethod.getInstance()
                     setLineSpacing(0f, 1.2f)
                 }

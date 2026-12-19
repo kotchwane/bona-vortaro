@@ -95,7 +95,7 @@ class SourceLinkSpan(val number: Int) : ClickableSpan(), ExampleSource {
 /** A link in the text to a page outside the app, ReVo's <url> ("PMEG:
  * Neoficialaj vortetoj"), its [number] in assets/sources.txt, in the
  * colour of the links, followed by "↗". */
-class OutsideLinkSpan(val number: Int) : ClickableSpan() {
+class OutsideLinkSpan(val number: Int) : QuietLinkSpan() {
     override fun onClick(view: View) = openSource(view, number)
 }
 
@@ -165,7 +165,7 @@ class MisuseSpan : MetricAffectingSpan() {
 
 /** A link to another section of the same article. The translations use
  * them to point back to the word they translate. */
-class SectionLinkSpan(val section: Int, private val onShowSection: (Int) -> Unit) : ClickableSpan() {
+class SectionLinkSpan(val section: Int, private val onShowSection: (Int) -> Unit) : QuietLinkSpan() {
     override fun onClick(widget: View) = onShowSection(section)
 }
 
