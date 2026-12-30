@@ -10,6 +10,7 @@ The dictionary is also on the web, for any computer and browser: <a href="https:
 • Meet a word that isn't in the dictionary? The search suggests the roots and affixes it may be built from: "malsanulejestrano" = malsanulej + estr + ano.
 • More translations in French, English and German: thousands of words that Reta Vortaro lacks, from Wiktionary, with a dotted underline in the articles.
 • Definitions from the Esperanto Wiktionary for hundreds of words that Reta Vortaro lacks.
+• Computing terms from Komputeko, with their English translations.
 • Words advised against by "Vortoj de la bona lingvo" (labonalingvo.org), with what to say instead: "eskalatoro", preferably "rulŝtuparo".
 • The origins of the words, which you can turn off: "akvo", from Italian "acqua", Latin "aqua" (Rajki's etymological dictionary, Wiktionary).
 • After each example, the work it comes from; icons for the fields.
