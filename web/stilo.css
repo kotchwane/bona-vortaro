@@ -257,7 +257,7 @@ main { max-width: 720px; margin: 0 auto; padding: 8px 16px 48px; }
 .enkonduko { color: var(--pala); font-style: italic; margin-top: 24px; }
 
 /* The articles: a card for each word, as in the app */
-.artikolo-titolo { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; margin: 8px 2px 16px; }
+.artikolo-titolo { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 12px; margin: 8px 2px 16px; }
 .artikolo-titolo h1 { margin: 0; color: var(--teksto); font-size: 1.6rem; font-weight: 400; }
 .vorto {
   position: relative;
@@ -283,11 +283,14 @@ main { max-width: 720px; margin: 0 auto; padding: 8px 16px 48px; }
 .vorto-kapo .alineo, .vorto-kapo br { display: none; }
 .oficiala {
   text-decoration: none;
-  padding: 1px 9px;
-  border-radius: 8px;
+  /* Smaller than the labels beside it: it marks, it doesn't speak first
+   * (user, 2026-12-21) */
+  padding: 0 7px;
+  border-radius: 6px;
   background: var(--ligilo);
   color: var(--sur-ligilo);
-  font-size: 0.95rem;
+  font-size: 0.78rem;
+  line-height: 1.5;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -357,7 +360,7 @@ i .mis, .ekz .mis { font-style: normal; }
 }
 .tradukoj > .tradukoj-titolo, .tradukoj > .pliaj-lingvoj { grid-column: 1 / -1; }
 .traduko { display: contents; }
-.tradukoj-titolo { margin: 0 0 2px; color: var(--ligilo); font-size: 0.85rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.tradukoj-titolo { margin: 0 0 2px; color: var(--pala); font-size: 0.85rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
 .traduko .lingvo { color: var(--pala); font-style: italic; }
 .traduko .senco { color: var(--pala); font-size: 0.8em; vertical-align: 0.1em; }
 .traduko .ekz { display: inline; margin: 0; padding: 0; border: 0; font-style: italic; }
@@ -493,6 +496,9 @@ main.sxargas { opacity: 0.5; }
 .vortlisto.faldita .pli { display: none; }
 /* A list of 2 or 3 words: only in the margin */
 .vortlisto.mallonga { display: none; }
+/* On a phone, no list above the cards: the page starts with the words
+ * themselves (user, 2026-12-21) */
+@media (max-width: 760px) { .vortlisto { display: none; } }
 /* The root of the article in each word (rootMarked); the title and the
  * groups only in the margin */
 .vortlisto .rad { color: var(--kapvorto); font-weight: 700; }
@@ -549,6 +555,8 @@ main.sxargas { opacity: 0.5; }
 /* The page of a word only Vikivortaro has */
 .kapvorto-viki { margin: 0; color: var(--kapvorto); font-size: 1.6rem; font-weight: 400; }
 .fonto-linio { margin: 0 0 8px; color: var(--pala); font-size: 0.9rem; font-style: italic; }
+/* "el Reta Vortaro" at the end of the title's line (user, 2026-12-21) */
+.artikolo-titolo .fonto-linio { margin: 0 0 0 auto; }
 .sencoj { margin: 8px 0; padding-left: 1.5em; }
 /* How a word only Wiktionary has is built, under its words, as the app's
  * CompactAnalysis */

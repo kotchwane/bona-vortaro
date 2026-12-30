@@ -18,6 +18,8 @@
 package io.github.kotchwane.bonavortaro
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Assert.assertNull
 import org.junit.Test
 
@@ -95,5 +97,25 @@ class OfficialityTest {
         assertEquals("ŭ", Officiality.initial("ŭa"))
         assertEquals("s", Officiality.initial("-sufiks/o"))
         assertEquals("a", Officiality.initial("Ann/o"))
+    }
+
+    @Test
+    fun theRootsOwnWordWithTheSameMarksRepeatsItsBadge() {
+        assertTrue(repeatsRootOfficiality(listOf("kat/o"), listOf("*"), listOf("kato"), listOf("*")))
+        assertTrue(repeatsRootOfficiality(listOf("rus/o"), listOf("*", "7"), listOf("ruso"), listOf("7", "*")))
+    }
+
+    @Test
+    fun aBadgeThatSaysMoreThanTheRootsStays() {
+        /* Other marks: "templo" in the Fundamento, its root in the 1st addition */
+        assertFalse(repeatsRootOfficiality(listOf("templ/o"), listOf("1"), listOf("templo"), listOf("*")))
+        assertFalse(repeatsRootOfficiality(listOf("rus/o"), listOf("*", "7"), listOf("ruso"), listOf("*")))
+        /* A derived word, itself in the Fundamento */
+        assertFalse(repeatsRootOfficiality(listOf("pes/i"), listOf("*"), listOf("pesilo"), listOf("*")))
+        /* Several forms: the panel tells which has which */
+        assertFalse(repeatsRootOfficiality(listOf("arĥaism/o", "arkaism/o"), listOf("*"), listOf("arĥaismo"), listOf("*")))
+        assertFalse(repeatsRootOfficiality(listOf("kat/o"), listOf("*"), listOf("kato", "kaco"), listOf("*")))
+        /* No badge to drop */
+        assertFalse(repeatsRootOfficiality(listOf("lagun/o"), listOf("*"), listOf("laguno"), emptyList()))
     }
 }

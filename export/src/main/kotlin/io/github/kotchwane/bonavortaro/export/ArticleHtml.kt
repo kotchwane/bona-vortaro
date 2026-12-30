@@ -18,6 +18,7 @@
 package io.github.kotchwane.bonavortaro.export
 
 import io.github.kotchwane.bonavortaro.ArticleData
+import io.github.kotchwane.bonavortaro.repeatsRootOfficiality
 import io.github.kotchwane.bonavortaro.SectionData
 import io.github.kotchwane.bonavortaro.TextData
 import io.github.kotchwane.bonavortaro.Dictionary
@@ -253,6 +254,12 @@ private fun officialMarks(data: TextData) = data.spans.filter { it.type == Span.
             (span.start == 0 || !data.text[span.start - 1].isLetter()))
     }
 
+/** The officiality marks of a title, as written: "*", "9" */
+private fun markTexts(data: TextData) = officialMarks(data).map { data.text.substring(it.start, it.start + it.length).trim() }
+
+/** The forms of a title without their marks: "arĥaism/o", "arkaism/o" */
+private fun titleForms(data: TextData) = withoutMarks(data).split(',').map { it.trim() }.filter { it.isNotEmpty() }
+
 /** A title without its officiality marks: "* hund/o" → "hund/o" */
 private fun withoutMarks(data: TextData): String {
     val text = StringBuilder(data.text)
@@ -268,7 +275,7 @@ fun plainTitle(data: TextData): String = withoutMarks(data).replace("/", "")
 /** The badge of the oldest officiality mark of a title, as the app shows
  * it: "Fundamento" for "*", "9a Oficiala Aldono" for "9" */
 private fun officialBadge(data: TextData): String {
-    val marks = officialMarks(data).map { data.text.substring(it.start, it.start + it.length).trim() }.distinct()
+    val marks = markTexts(data).distinct()
     val oldest = marks.minByOrNull { if (it == "*") 0 else it.toInt() } ?: return ""
     val label = if (oldest == "*") "Fundamento" else "${oldest}a Oficiala Aldono"
     /* As in the app, it tells what it means: the page about officiality */
@@ -495,12 +502,16 @@ fun articlePage(
     return buildString {
         val description = words.firstOrNull()?.let { definitionOf(it.value.content) }.orEmpty()
         append(pageStart(escapeHtml(title), "../", description = description, path = "vortoj/${links.file(number)}.html"))
-        append("<article>\n<div class=\"artikolo-titolo\"><h1>${escapeHtml(withoutMarks(data.title))}</h1>${officialBadge(data.title)}</div>\n")
+        append("<article>\n<div class=\"artikolo-titolo\"><h1>${escapeHtml(withoutMarks(data.title))}</h1>${officialBadge(data.title)}")
         /* Where it comes from, at once, as the pages of Vikivortaro say
-         * theirs: Reta Vortaro, put forward (user, 2026-12-06) */
+         * theirs: Reta Vortaro, put forward (user, 2026-12-06); on the
+         * title's line, at its end (user, 2026-12-21) */
         links.file(number)?.let {
-            append("<p class=\"fonto-linio\">el <a class=\"ekstera\" href=\"https://reta-vortaro.de/revo/art/${escapeHtml(it)}.html\">Reta Vortaro</a></p>\n")
+            append("<p class=\"fonto-linio\">el <a class=\"ekstera\" href=\"https://reta-vortaro.de/revo/art/${escapeHtml(it)}.html\">Reta Vortaro</a></p>")
         }
+        append("</div>\n")
+        val rootForms = titleForms(data.title)
+        val rootMarks = markTexts(data.title)
         /* The words of a long article, to go to one: the cards are many */
         val cards = words.filter { it.value.content.text.isNotBlank() }
         /* In the margin from 2 words, so that every article has it (user,
@@ -540,7 +551,10 @@ fun articlePage(
             /* As in the app, the word, its badge and its labels on one
              * line; the badge after the heading, which is the word alone */
             val (labels, content) = leadingLabels(section.content)
-            append("<section class=\"vorto\" id=\"s$index\"><div class=\"vorto-kapo\"><h2>${escapeHtml(withoutMarks(section.header))}</h2>${officialBadge(section.header)}")
+            append("<section class=\"vorto\" id=\"s$index\"><div class=\"vorto-kapo\"><h2>${escapeHtml(withoutMarks(section.header))}</h2>${
+                /* No badge that only repeats the root's, as in the app */
+                if (repeatsRootOfficiality(rootForms, rootMarks, titleForms(section.header), markTexts(section.header))) ""
+                else officialBadge(section.header)}")
             labels?.let { append(" ${textHtml(it, links, number)}") }
             append("</div>")
             origins[index]?.let { append("<p class=\"deveno\"><span class=\"deveno-etikedo\">deveno</span> $it</p>") }

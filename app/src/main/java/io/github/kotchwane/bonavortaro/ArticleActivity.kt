@@ -91,6 +91,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
@@ -668,6 +669,10 @@ private fun ArticleScreen(
         }
     }
 
+    /* Whether the bar shows only the sign of the root's badge ("3"): the
+     * card then keeps its whole badge, which says it in words */
+    var barBadgeCompact by remember { mutableStateOf(false) }
+
     BonaScaffold(
         topBar = {
             BonaTopBar(
@@ -692,6 +697,7 @@ private fun ArticleScreen(
                             (8 + 5 + 3 + 8).dp.toPx() + 13.sp.toPx()
                         root + badge > constraints.maxWidth
                     }
+                    SideEffect { barBadgeCompact = compact }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         /* The first form only ("monarĥ/o" for "monarĥ/o,
                          * ⁸monark/o"): the variants, with their own marks,
@@ -756,6 +762,7 @@ private fun ArticleScreen(
                     ),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
+                    val rootTitle = article?.title?.let { parseOfficial(it) }
                     items(words, key = { it.section }) { word ->
                         /* A sub-article's number as a line across; its
                          * text, if any, in a card below, without the number */
@@ -764,8 +771,16 @@ private fun ArticleScreen(
                             SubArticleNumber(word.title.toString().trim())
                         if (subArticle && !word.hasContent)
                             return@items
+                        /* No badge that only repeats the root's ("kato" in
+                         * "kat/o"): the bar shows it, unless the bar shows
+                         * only its sign */
+                        val shown = if (!subArticle && rootTitle != null && !barBadgeCompact && repeatsRootOfficiality(
+                                rootTitle.forms.map { it.text }, rootTitle.forms.flatMap { it.marks },
+                                word.forms.forms.map { it.text }, word.official))
+                            WordEntry(word.section, word.source, emptyList(), word.forms, word.title, word.labels, word.blocks, word.translations)
+                        else word
                         WordCard(
-                            if (subArticle) word.untitled() else word, unfoldExamples, foldTranslations,
+                            if (subArticle) word.untitled() else shown, unfoldExamples, foldTranslations,
                             vikiSearch = vikiSearch,
                             vikiLanguages = vikiLanguages,
                             example = example.takeIf { word.section == searched?.section },

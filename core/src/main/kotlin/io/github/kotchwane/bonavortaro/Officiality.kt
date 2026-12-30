@@ -33,6 +33,23 @@ fun officialLevel(official: String): Int? = when {
     else -> official.toIntOrNull()?.takeIf { it in 1 until OFFICIAL_YEARS.size }
 }
 
+/** Whether a word's badge would only repeat its root's, so that its card
+ * shows none: "kato" in "kat/o", both in the Fundamento, say the same and
+ * open the same panel (user, 2026-12-21). Only the root's own word, with
+ * one form, as its root, and the same marks: "templo" (Fundamento) in
+ * "templ/o" (1st addition) and a derived word, "pesilo" in "pes/i", say
+ * more than the root, and keep theirs. Forms as written ("kat/o", "kato"),
+ * marks as in the data ("*", "9"). */
+fun repeatsRootOfficiality(
+    rootForms: List<String>,
+    rootMarks: Collection<String>,
+    wordForms: List<String>,
+    wordMarks: Collection<String>,
+): Boolean =
+    rootForms.size == 1 && wordForms.size == 1 && wordMarks.isNotEmpty() &&
+        wordForms[0].trim().equals(rootForms[0].replace("/", "").trim(), ignoreCase = true) &&
+        wordMarks.toSet() == rootMarks.toSet()
+
 /** A root or a word made official by the Fundamento (level 0) or an
  * Oficiala Aldono (level n), with where its article is. */
 data class OfficialEntry(

@@ -891,8 +891,9 @@ fun OfficialBadge(
             onClick = { explain = true },
             modifier = modifier.semantics { contentDescription = label },
             shape = CircleShape,
-            color = MaterialTheme.colorScheme.primary,
-            contentColor = MaterialTheme.colorScheme.onPrimary,
+            color = Color.Transparent,
+            contentColor = MaterialTheme.colorScheme.primary,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
         ) {
             Box(contentAlignment = Alignment.Center, modifier = Modifier.defaultMinSize(28.dp, 28.dp)) {
                 Text(
@@ -908,8 +909,11 @@ fun OfficialBadge(
         enabled = level != null,
         modifier = modifier,
         shape = RoundedCornerShape(8.dp),
-        color = MaterialTheme.colorScheme.primary,
-        contentColor = MaterialTheme.colorScheme.onPrimary,
+        /* Its outline only, in the green of the links: quieter than a
+         * green block (user, 2026-12-21) */
+        color = Color.Transparent,
+        contentColor = MaterialTheme.colorScheme.primary,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -1231,7 +1235,9 @@ private fun TranslationsBox(
             Text(
                 stringResource(R.string.translations),
                 style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                color = MaterialTheme.colorScheme.primary,
+                /* Grey, as "deveno": the green is for what can be tapped
+                 * (user, 2026-12-21) */
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             /* A third of the box at most for the names */
             BoxWithConstraints {
