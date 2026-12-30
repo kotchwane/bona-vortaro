@@ -111,7 +111,8 @@ kies historio estas konservita en ĉi tiu deponejo. Ĝi havas novan interfacon
 redaktoroj de [Reta Vortaro](https://github.com/revuloj/revo-fonto); la aldonaj
 francaj, anglaj kaj germanaj tradukoj, de la kontribuantoj de la franca [Vikivortaro](https://fr.wiktionary.org/),
 de la angla [Vikivortaro](https://en.wiktionary.org/) kaj de la germana [Vikivortaro](https://de.wiktionary.org/), per la eltiroj de [Kaikki](https://kaikki.org/); la esperantaj difinoj, de la
-kontribuantoj de la esperanta [Vikivortaro](https://eo.wiktionary.org/); la
+kontribuantoj de la esperanta [Vikivortaro](https://eo.wiktionary.org/); kelkaj
+komputilaj fakvortoj kun siaj anglaj tradukoj, de [Komputeko](https://komputeko.net/) (CC BY-SA 4.0); la
 malrekomendoj, de [La Bona Lingvo](https://labonalingvo.org/); la deveno de la vortoj,
 el la [*Etimologia Vortaro de Esperanto*](https://archive.org/details/EsperantoEtymologicalDictionary)
 de András Rajki kaj el la esperanta Vikivortaro; la ofteco de la vortoj,
@@ -176,6 +177,7 @@ python3 scripts/frequency.py epo_mixed_2012_1M-words.txt
 | `prevodb/` | la konvertilo de la XML de ReVo al la dosieroj de la apo (C) |
 | `extern/revo-fonto`, `extern/voko-grundo` | la fontoj de Reta Vortaro (submoduloj) |
 | `app/src/main/assets/vikivortaro/` | la francaj, anglaj kaj germanaj tradukoj kaj la esperantaj difinoj el Vikivortaro (CC BY-SA 4.0) |
+| `app/src/main/assets/komputeko/` | la komputilaj fakvortoj kun siaj anglaj tradukoj el Komputeko (CC BY-SA 4.0) |
 | `app/src/main/assets/bonalingvo/` | la listo de La Bona Lingvo (CC BY-SA 4.0) |
 | `app/src/main/assets/deveno/` | la deveno de la vortoj: de Rajki (CC0 1.0) kaj el Vikivortaro (CC BY-SA 4.0) |
 | `app/src/main/assets/frequency/` | la ofteco de la kapvortoj, el la Leipzig Corpora Collection (CC BY) |
@@ -285,7 +287,8 @@ French, English and German translations, from the contributors of the French
 [Wiktionary](https://fr.wiktionary.org/), the English [Wiktionary](https://en.wiktionary.org/)
 and the German [Wiktionary](https://de.wiktionary.org/),
 through [Kaikki](https://kaikki.org/)'s extracts; the Esperanto definitions, from the
-contributors of the Esperanto [Wiktionary](https://eo.wiktionary.org/); the advice,
+contributors of the Esperanto [Wiktionary](https://eo.wiktionary.org/); some
+computing terms with their English translations, from [Komputeko](https://komputeko.net/) (CC BY-SA 4.0); the advice,
 from [La Bona Lingvo](https://labonalingvo.org/); the origins of the words, from
 András Rajki's [*Etimologia Vortaro de Esperanto*](https://archive.org/details/EsperantoEtymologicalDictionary)
 and the Esperanto Wiktionary; how often the words are used, for the order of the
@@ -350,6 +353,7 @@ python3 scripts/frequency.py epo_mixed_2012_1M-words.txt
 | `prevodb/` | the converter from ReVo's XML to the app's files (C) |
 | `extern/revo-fonto`, `extern/voko-grundo` | the sources of Reta Vortaro (submodules) |
 | `app/src/main/assets/vikivortaro/` | the French, English and German translations and the Esperanto definitions from Wiktionary (CC BY-SA 4.0) |
+| `app/src/main/assets/komputeko/` | the computing terms with their English translations from Komputeko (CC BY-SA 4.0) |
 | `app/src/main/assets/bonalingvo/` | La Bona Lingvo's list (CC BY-SA 4.0) |
 | `app/src/main/assets/deveno/` | the origins of the words: Rajki's (CC0 1.0) and from Wiktionary (CC BY-SA 4.0) |
 | `app/src/main/assets/frequency/` | how often the headwords are used, from the Leipzig Corpora Collection (CC BY) |
